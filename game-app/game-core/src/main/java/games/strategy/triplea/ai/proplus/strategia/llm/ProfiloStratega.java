@@ -59,6 +59,14 @@ public final class ProfiloStratega {
         // choice, its switches gain the new one)
         setPonteAlleato(true);
       }
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ASSE_CONSIGLIATO, "").strip())
+          && !values.containsKey(KEY_GERMANIA_VELOCE)) {
+        // step P16b: a PF1 profile with the Axis box saved on gets germania_veloce and
+        // guerra_russia_r3 (as ponte_alleato in step P15)
+        setGermaniaVeloce(true);
+        setGuerraRussiaR3(true);
+      }
     }
   }
 
@@ -283,6 +291,27 @@ public final class ProfiloStratega {
     values.setProperty(KEY_PONTE_ALLEATO, on ? "si" : "no");
   }
 
+  static final String KEY_GERMANIA_VELOCE = "germania_veloce";
+  static final String KEY_GUERRA_RUSSIA_R3 = "guerra_russia_r3";
+
+  /** Step P16b: "germania_veloce" for the Axis (part of "Asse consigliato"). Off unless set. */
+  public boolean germaniaVeloce() {
+    return si(KEY_GERMANIA_VELOCE);
+  }
+
+  public void setGermaniaVeloce(final boolean on) {
+    values.setProperty(KEY_GERMANIA_VELOCE, on ? "si" : "no");
+  }
+
+  /** Step P16b: "guerra_russia_r3" for the Axis (part of "Asse consigliato"). Off unless set. */
+  public boolean guerraRussiaR3() {
+    return si(KEY_GUERRA_RUSSIA_R3);
+  }
+
+  public void setGuerraRussiaR3(final boolean on) {
+    values.setProperty(KEY_GUERRA_RUSSIA_R3, on ? "si" : "no");
+  }
+
   private static final String KEY_REGNO_UNITO_P3 = "regno_unito_p3";
 
   /**
@@ -383,16 +412,22 @@ public final class ProfiloStratega {
 
   /**
    * Step PF1: the box "Asse consigliato (assedio di Mosca)": on by default (no profile, old
-   * profile, never set). On = {@code impegno} + {@code assedio} for the Axis.
+   * profile, never set). On = {@code impegno} + {@code assedio} + {@code germania_veloce} (share
+   * 90) + {@code guerra_russia_r3} for the Axis (step P16b).
    */
   public boolean asseConsigliato() {
     return !"no".equalsIgnoreCase(values.getProperty(KEY_ASSE_CONSIGLIATO, "").strip());
   }
 
-  /** Step PF1: the box and the profile's Axis switches: on = impegno + assedio, off = Hard. */
+  /**
+   * Step PF1: the box and the profile's Axis switches: on = impegno + assedio + germania_veloce +
+   * guerra_russia_r3 (step P16b), off = Hard.
+   */
   public void setAsseConsigliato(final boolean on) {
     values.setProperty(KEY_ASSE_CONSIGLIATO, on ? "si" : "no");
     setAssedio(on);
+    setGermaniaVeloce(on);
+    setGuerraRussiaR3(on);
     setItaliaConvoglio(false);
     setImpegno(false);
   }

@@ -70,7 +70,7 @@ final class StrategistPanel {
 
   /**
    * Step PF1: the box "Asse consigliato (assedio di Mosca)" of "Pro+ (Europe 1940)": on (default) =
-   * impegno + assedio; off = Hard.
+   * impegno + assedio + germania_veloce (quota 90) + guerra_russia_r3 (step P16b); off = Hard.
    */
   @Getter private final javax.swing.JCheckBox asseConsigliato = new javax.swing.JCheckBox();
 
@@ -160,7 +160,8 @@ final class StrategistPanel {
             + " concentrato, attacco a Taranto al round 1, truppe britanniche d'America sui"
             + " trasporti USA; spenta = Alleati come Hard</html>");
     asseConsigliato.setSelected(profile.asseConsigliato());
-    asseConsigliato.setText("<html>Impegno e assedio di Mosca; spenta = Asse come Hard</html>");
+    asseConsigliato.setText(
+        "<html>Impegno, assedio di Mosca, Germania veloce (90% di carri e meccanizzate) e guerra alla Russia non prima del round 3; spenta = Asse come Hard</html>");
     consigliatiPanel.setLayout(new BoxLayout(consigliatiPanel, BoxLayout.Y_AXIS));
     consigliatiPanel.setBorder(BorderFactory.createTitledBorder("Pro+ (Europe 1940)"));
     consigliatiPanel.add(row("Alleati consigliati:", alleatiConsigliati));

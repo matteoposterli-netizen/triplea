@@ -58,7 +58,8 @@ class LeveP16Test extends AbstractClientSettingTestCase {
     for (final StrategaInterruttori s : LeveP16.LEVE) {
       assertThat(s.predefinito()).as(s.id()).isFalse();
       assertThat(StrategaInterruttori.of(s.id())).contains(s);
-      assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(s);
+      // step P16b: both levers are part of "Asse consigliato"
+      assertThat(Stratega.ASSE_CONSIGLIATO).contains(s);
     }
     for (final String file : List.of("LeveP16", "GermaniaVeloce")) {
       final String src =

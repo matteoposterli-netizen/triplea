@@ -17,7 +17,9 @@ COME GIOCARE CONTRO PRO+  (step PF1)
         niente guerre ai neutrali, Norvegia presto e anche con i trasporti
         esposti, ponte britannico concentrato, attacco a Taranto al round 1,
         truppe britanniche d'America portate in Europa dai trasporti USA;
-     "Asse consigliato"    = impegno + assedio di Mosca.
+     "Asse consigliato"    = impegno + assedio di Mosca + Germania veloce
+        (90% degli acquisti di terra in carri e meccanizzate) + guerra alla
+        Russia non prima del round 3 (in prova).
    Spenta = quella parte gioca come Hard. Premi OK: la scelta resta salvata
    su questo PC (se non riesce a salvarla te lo dice con un messaggio).
 3. Gioca. "Pro+ (Europe 1940)" gioca esattamente come le partite misurate in

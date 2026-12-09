@@ -104,7 +104,9 @@ public final class Stratega {
     // per game and alliance, unless the game turned it off explicitly
     final games.strategy.triplea.ai.proplus.strategia.llm.ProfiloStratega profile =
         games.strategy.triplea.ai.proplus.strategia.llm.ProfiloStratega.carica();
-    aggiungi(props, alliance.get(), interruttoriDelProfilo(profile, alliance.get()));
+    final List<StrategaInterruttori> wanted = interruttoriDelProfilo(profile, alliance.get());
+    aggiungi(props, alliance.get(), wanted);
+    quotaConsigliata(props, alliance.get(), wanted);
   }
 
   /**
@@ -131,7 +133,22 @@ public final class Stratega {
       games.strategy.triplea.ai.proplus.strategia.Decisori.set(
           props, alliance.get(), games.strategy.triplea.ai.proplus.strategia.Decisore.REGOLE, "");
     }
-    aggiungi(props, alliance.get(), interruttoriConsigliati(alliance.get(), alleati, asse));
+    final List<StrategaInterruttori> wanted =
+        interruttoriConsigliati(alliance.get(), alleati, asse);
+    aggiungi(props, alliance.get(), wanted);
+    quotaConsigliata(props, alliance.get(), wanted);
+  }
+
+  /**
+   * Step P16b: with germania_veloce from a box, the share 90 unless the game already has one (the
+   * autoplay's {@code --quota-veloce}, an earlier registration).
+   */
+  private static void quotaConsigliata(
+      final GameProperties props, final String alliance, final List<StrategaInterruttori> wanted) {
+    if (wanted.contains(StrategaInterruttori.GERMANIA_VELOCE)
+        && !(props.get(LeveP16.QUOTA_KEY + alliance) instanceof String s && !s.isBlank())) {
+      LeveP16.setQuota(props, alliance, QUOTA_VELOCE_CONSIGLIATA);
+    }
   }
 
   /**
@@ -149,9 +166,19 @@ public final class Stratega {
           StrategaInterruttori.TARANTO,
           StrategaInterruttori.PONTE_ALLEATO);
 
-  /** Step PF1: "Asse consigliato" = impegno + assedio (step P11). */
+  /**
+   * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
+   * (share {@link #QUOTA_VELOCE_CONSIGLIATA}) + guerra_russia_r3.
+   */
   public static final List<StrategaInterruttori> ASSE_CONSIGLIATO =
-      List.of(StrategaInterruttori.IMPEGNO, StrategaInterruttori.ASSEDIO);
+      List.of(
+          StrategaInterruttori.IMPEGNO,
+          StrategaInterruttori.ASSEDIO,
+          StrategaInterruttori.GERMANIA_VELOCE,
+          StrategaInterruttori.GUERRA_RUSSIA_R3);
+
+  /** Step P16b: the share of fast units of germania_veloce in "Asse consigliato". */
+  public static final double QUOTA_VELOCE_CONSIGLIATA = 90;
 
   /** The switches of the two boxes for {@code alliance}. */
   static List<StrategaInterruttori> interruttoriConsigliati(
@@ -288,6 +315,13 @@ public final class Stratega {
     // step PF1: "Alleati consigliati" also has taranto (step P13)
     if ("Allies".equals(alliance.get()) && profile.taranto()) {
       wanted.add(StrategaInterruttori.TARANTO);
+    }
+    // step P16b: "Asse consigliato" also has germania_veloce and guerra_russia_r3
+    if ("Axis".equals(alliance.get()) && profile.germaniaVeloce()) {
+      wanted.add(StrategaInterruttori.GERMANIA_VELOCE);
+    }
+    if ("Axis".equals(alliance.get()) && profile.guerraRussiaR3()) {
+      wanted.add(StrategaInterruttori.GUERRA_RUSSIA_R3);
     }
     // step P15: "Alleati consigliati" also has ponte_alleato (step PV1)
     if ("Allies".equals(alliance.get()) && profile.ponteAlleato()) {

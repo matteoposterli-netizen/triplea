@@ -35,6 +35,8 @@ import org.triplea.io.IoUtils;
 class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
   private static final List<String> NATIONS =
       List.of("Americans", "British", "Russians", "Germans", "Italians");
+  private static final Set<String> AXIS =
+      Set.of("impegno", "assedio", "germania_veloce", "guerra_russia_r3");
   private static final Set<String> EIGHT =
       Set.of(
           "usa_proporzione",
@@ -148,8 +150,7 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
     final GameProperties props = data.getProperties();
 
     assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Allies"))).isEqualTo(EIGHT);
-    assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Axis")))
-        .containsExactlyInAnyOrder("impegno", "assedio");
+    assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Axis"))).isEqualTo(AXIS);
     for (final String alliance : List.of("Allies", "Axis")) {
       assertThat(Ablazione.spenti(props, alliance))
           .isEqualTo(EnumSet.allOf(Ablazione.Componente.class));
@@ -188,8 +189,7 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
     final GameProperties props = registeredEuropa1940().getProperties();
 
     assertThat(StrategaInterruttori.accesi(props, "Allies")).isEmpty();
-    assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Axis")))
-        .containsExactlyInAnyOrder("impegno", "assedio");
+    assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Axis"))).isEqualTo(AXIS);
   }
 
   /**
@@ -210,7 +210,8 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
       StrategaInterruttori.set(a, alliance, "");
     }
     StrategaInterruttori.accendi(a, "Allies", String.join(",", EIGHT));
-    StrategaInterruttori.accendi(a, "Axis", "impegno,assedio");
+    StrategaInterruttori.accendi(a, "Axis", String.join(",", AXIS));
+    LeveP16.setQuota(a, "Axis", 90.0);
     for (final String n : NATIONS) {
       Stratega.registra(autoplay, autoplay.getPlayerList().getPlayerId(n));
     }
@@ -227,6 +228,7 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           .isEqualTo(DecisoreOperazione.modello(a, alliance));
       assertThat(Decisori.getModalita(e, alliance)).isEqualTo(Decisori.getModalita(a, alliance));
       assertThat(Stratega.nazioni(e, alliance)).isEqualTo(Stratega.nazioni(a, alliance));
+      assertThat(LeveP16.quota(e, alliance)).isEqualTo(LeveP16.quota(a, alliance));
     }
   }
 
@@ -299,8 +301,7 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
     final GameProperties props = registeredOld().getProperties();
 
     assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Allies"))).isEqualTo(EIGHT);
-    assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Axis")))
-        .containsExactlyInAnyOrder("impegno", "assedio");
+    assertThat(Set.copyOf(StrategaInterruttori.accesi(props, "Axis"))).isEqualTo(AXIS);
   }
 
   // ------------------------------------------------------------ step P15: ponte_alleato
@@ -390,6 +391,113 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
     assertThat(p.ponteAlleato()).isFalse();
     assertThat(StrategaInterruttori.accesi(registeredEuropa1940().getProperties(), "Allies"))
         .isEmpty();
+  }
+
+  // ------------------------------------------- step P16b: germania_veloce and guerra_russia_r3
+
+  @Test
+  void theAxisBoxSetsTheShare90UnlessTheGameHasOne() {
+    assertThat(LeveP16.quota(registeredEuropa1940().getProperties(), "Axis")).isEqualTo(90.0);
+
+    final GameData data = TestMapGameData.GLOBAL1940.getGameData();
+    LeveP16.setQuota(data.getProperties(), "Axis", 70.0);
+    for (final String n : NATIONS) {
+      Stratega.registraEuropa1940(data, data.getPlayerList().getPlayerId(n), true, true);
+    }
+    assertThat(LeveP16.quota(data.getProperties(), "Axis")).isEqualTo(70.0);
+  }
+
+  @Test
+  void aPf1ProfileWithTheAxisBoxOnTurnsOnTheTwoNewSwitches() throws IOException {
+    oldProfile(
+        """
+        pannello=pf1
+        alleati_consigliati=no
+        asse_consigliato=si
+        assedio=si
+        """);
+
+    final ProfiloStratega p = ProfiloStratega.carica();
+
+    assertThat(p.asseConsigliato()).isTrue();
+    assertThat(p.germaniaVeloce()).isTrue();
+    assertThat(p.guerraRussiaR3()).isTrue();
+    assertThat(Set.copyOf(StrategaInterruttori.accesi(registeredOld().getProperties(), "Axis")))
+        .isEqualTo(AXIS);
+    assertThat(
+            Set.copyOf(StrategaInterruttori.accesi(registeredEuropa1940().getProperties(), "Axis")))
+        .isEqualTo(AXIS);
+  }
+
+  @Test
+  void anOldProfileLoadsWithTheAxisBoxAndTheTwoNewSwitchesOn() throws IOException {
+    oldProfile(
+        """
+        pannello=p12
+        asse_consigliato=no
+        assedio=no
+        """);
+
+    final ProfiloStratega p = ProfiloStratega.carica();
+
+    assertThat(p.asseConsigliato()).isTrue();
+    assertThat(p.germaniaVeloce()).isTrue();
+    assertThat(p.guerraRussiaR3()).isTrue();
+  }
+
+  @Test
+  void aGameSavedWithImpegnoAssedioGetsTheTwoNewSwitchesAfterLoading() throws Exception {
+    final GameData data = TestMapGameData.GLOBAL1940.getGameData();
+    StrategaInterruttori.accendi(data.getProperties(), "Axis", "impegno,assedio");
+    final byte[] bytes = IoUtils.writeToMemory(os -> GameDataManager.saveGame(os, data));
+    final GameData loaded = IoUtils.readFromMemory(bytes, GameDataManager::loadGame).orElseThrow();
+
+    for (final String n : NATIONS) {
+      new ProPlusEuropa1940Ai(n, ProPlusEuropa1940Ai.PLAYER_LABEL)
+          .registra(loaded, loaded.getPlayerList().getPlayerId(n));
+    }
+
+    assertThat(Set.copyOf(StrategaInterruttori.accesi(loaded.getProperties(), "Axis")))
+        .isEqualTo(AXIS);
+    assertThat(LeveP16.quota(loaded.getProperties(), "Axis")).isEqualTo(90.0);
+  }
+
+  /**
+   * Step P16b: the autoplay configurations G0, G90, G90R are explicit, not the box: the runner
+   * writes the profile with "Asse consigliato" off (--profilo-caselle Allies=si,Axis=no), turns on
+   * the Axis switches of --stratega-acceso and writes --quota-veloce before the players register.
+   * G0 = impegno + assedio only.
+   */
+  @Test
+  void theAutoplayConfigurationsOfP16bAreExplicit() throws IOException {
+    final ProfiloStratega p = ProfiloStratega.carica();
+    p.setAlleatiConsigliati(true);
+    p.setAsseConsigliato(false);
+    p.salva();
+    final java.util.Map<String, Set<String>> expected =
+        java.util.Map.of(
+            "impegno+assedio", Set.of("impegno", "assedio"),
+            "impegno+assedio+germania_veloce", Set.of("impegno", "assedio", "germania_veloce"),
+            "impegno+assedio+germania_veloce+guerra_russia_r3", AXIS);
+    for (final var c : expected.entrySet()) {
+      final GameData data = TestMapGameData.GLOBAL1940.getGameData();
+      StrategaInterruttori.accendi(data.getProperties(), "Axis", c.getKey().replace('+', ','));
+      LeveP16.setQuota(data.getProperties(), "Axis", 90.0);
+      final ProfiloStratega read = ProfiloStratega.carica();
+      for (final String n : NATIONS) {
+        Stratega.registraEuropa1940(
+            data,
+            data.getPlayerList().getPlayerId(n),
+            read.alleatiConsigliati(),
+            read.asseConsigliato());
+      }
+
+      assertThat(Set.copyOf(StrategaInterruttori.accesi(data.getProperties(), "Axis")))
+          .as(c.getKey())
+          .isEqualTo(c.getValue());
+      assertThat(Set.copyOf(StrategaInterruttori.accesi(data.getProperties(), "Allies")))
+          .isEqualTo(EIGHT);
+    }
   }
 
   private void oldProfile(final String text) throws IOException {

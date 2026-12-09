@@ -153,6 +153,9 @@ class StrategistPanelTest {
     assertThat(saved.ponteUk()).isFalse();
     assertThat(saved.impegno()).isFalse();
     assertThat(saved.assedio()).isTrue();
+    // step P16b: germania_veloce and guerra_russia_r3 are part of "Asse consigliato"
+    assertThat(saved.germaniaVeloce()).isTrue();
+    assertThat(saved.guerraRussiaR3()).isTrue();
     assertThat(saved.italiaConvoglio()).isFalse();
     assertThat(saved.alleatiConsigliati()).isTrue();
     assertThat(saved.asseConsigliato()).isTrue();
