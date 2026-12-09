@@ -200,6 +200,33 @@ public final class ProPlusTuning implements ProTuning {
     }
   }
 
+  /** Step P16 (A): Germany's fast purchase (calculator of the turn, outcome for the register). */
+  private final GermaniaVeloce.Stato p16 = new GermaniaVeloce.Stato();
+
+  public GermaniaVeloce.Stato p16() {
+    return p16;
+  }
+
+  /** Step P16 (A): the share of fast units in Germany's land purchase (switch off: nothing). */
+  @Override
+  public boolean reviewPurchase(
+      final ProData proData,
+      final Map<Territory, games.strategy.triplea.ai.pro.data.ProPurchaseTerritory>
+          purchaseTerritories,
+      final games.strategy.triplea.ai.pro.data.ProPurchaseOptionMap purchaseOptions,
+      final int remainingPus) {
+    if (!GermaniaVeloce.attivo(proData.getData(), proData.getPlayer())) {
+      return false;
+    }
+    try {
+      return GermaniaVeloce.rivedi(
+          proData, p16, purchaseTerritories, purchaseOptions, remainingPus);
+    } catch (final RuntimeException e) {
+      games.strategy.triplea.ai.pro.logging.ProLogger.warn("[Pro+] P16 germania_veloce: " + e);
+      return false;
+    }
+  }
+
   /** Step P12: Italy's turn (capital, sea task, balance). */
   private final LeveItalia.Stato p12 = new LeveItalia.Stato();
 
@@ -1035,6 +1062,12 @@ public final class ProPlusTuning implements ProTuning {
    */
   @Override
   public ProWarDecision warDecision(final ProData proData, final GamePlayer enemy) {
+    // step P16 (B): no German (and Italian) war on Russia before round 3 (switch off: nothing)
+    final Optional<ProWarDecision> p16war =
+        LeveP16.guerra(proData.getData(), proData.getPlayer(), enemy);
+    if (p16war.isPresent()) {
+      return p16war.get();
+    }
     // step PROVA DI VALORE: the war the joint operation needs (only with its switch on)
     final Optional<ProWarDecision> war = OperazioniCongiunte.guerra(proData, enemy);
     if (war.isPresent()) {

@@ -71,6 +71,9 @@ import java.util.Optional;
  *   <li>{@link #UCRAINA_CONTRATTACCO}, {@link #UCRAINA_PRESIDIO} (step P15, defaults from {@code
  *       p15.json}: OFF): Russia's extra attacks on Ukraine and its neighbours, Ukraine reinforced
  *       only when it holds ({@link LeveP15}).
+ *   <li>{@link #GERMANIA_VELOCE}, {@link #GUERRA_RUSSIA_R3} (step P16, defaults from {@code
+ *       p16.json}: OFF): a share of Germany's land purchase in fast units, no German war on Russia
+ *       before round 3 ({@link LeveP16}).
  * </ul>
  */
 public enum StrategaInterruttori {
@@ -108,7 +111,9 @@ public enum StrategaInterruttori {
   CAPITALE_OLTRANZA("capitale_oltranza", false),
   PONTE_ALLEATO("ponte_alleato", false),
   UCRAINA_CONTRATTACCO("ucraina_contrattacco", false),
-  UCRAINA_PRESIDIO("ucraina_presidio", false);
+  UCRAINA_PRESIDIO("ucraina_presidio", false),
+  GERMANIA_VELOCE("germania_veloce", false),
+  GUERRA_RUSSIA_R3("guerra_russia_r3", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";
@@ -190,6 +195,9 @@ public enum StrategaInterruttori {
     if (LeveP15.LEVE.contains(this)) {
       return LeveP15.Config.get().diDefault(this);
     }
+    if (LeveP16.LEVE.contains(this)) {
+      return LeveP16.Config.get().diDefault(this);
+    }
     if (LevePv1.LEVE.contains(this)) {
       return LevePv1.Config.get().diDefault(this);
     }
@@ -266,7 +274,9 @@ public enum StrategaInterruttori {
                                         + " italia_africa, capitale_minima,"
                                         + " italia_gibilterra, taranto, fabbriche_tenute,"
                                         + " bombardamento_mosca, aerei_corretti, usa_carico,"
-                                        + " capitale_oltranza, ponte_alleato)"))
+                                        + " capitale_oltranza, ponte_alleato,"
+                                        + " ucraina_contrattacco, ucraina_presidio,"
+                                        + " germania_veloce, guerra_russia_r3)"))
                         .id())
             .distinct()
             .toList();

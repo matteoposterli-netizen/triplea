@@ -122,6 +122,9 @@ public final class RegistroDecisioni {
           "p15_contrattacco",
           "p15_presidio",
           "p15_ucraina",
+          // step P16
+          "p16_veloce",
+          "p16_guerra",
           // step PF1
           "tracciamento");
 
@@ -164,6 +167,12 @@ public final class RegistroDecisioni {
           "P15_B_PIAZZA_RINUNCIA",
           "P15_B_PIAZZATE",
           "P15_FINE_TURNO",
+          // step P16
+          "P16_VELOCE",
+          "P16_VELOCE_MINACCIA",
+          "P16_VELOCE_SOSPESA",
+          "P16_GUERRA_VIETATA",
+          "P16_GUERRA_DECADUTA",
           "P13_BOMBARDIERE_BASE",
           // step P12
           "P12_BILANCIO",

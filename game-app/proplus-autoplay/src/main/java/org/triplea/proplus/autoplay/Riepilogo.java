@@ -216,6 +216,14 @@ final class Riepilogo {
       err.addProperty("errore", e.toString());
       json.add("pv1", err);
     }
+    // step P16: Germany fast, the war on Russia from round 3 (every configuration)
+    try {
+      json.add("p16", ConfrontoP16.blocco(json));
+    } catch (final RuntimeException e) {
+      final JsonObject err = new JsonObject();
+      err.addProperty("errore", e.toString());
+      json.add("p16", err);
+    }
     // step P15: Russia, Ukraine (every configuration)
     try {
       json.add("p15", ConfrontoP15.blocco(json));
@@ -585,6 +593,16 @@ final class Riepilogo {
     }
     if (shares.size() > 0) {
       p.add("quota_operazione", shares);
+    }
+    // step P16: the share of fast units per alliance when not the data file's
+    final JsonObject fast = new JsonObject();
+    for (final String a : monitor.alliances().keySet()) {
+      if (!AutoplayOptions.HARD.equals(o.tipo(a)) && o.quotaVeloce(a) != null) {
+        fast.addProperty(a, o.quotaVeloce(a));
+      }
+    }
+    if (fast.size() > 0) {
+      p.add("quota_veloce", fast);
     }
     if (strategist) {
       p.addProperty("chiave_llm", llmKeyPresent());

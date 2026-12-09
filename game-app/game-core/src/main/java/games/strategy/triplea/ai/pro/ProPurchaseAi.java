@@ -661,6 +661,17 @@ class ProPurchaseAi {
     // Add factory purchase territory to list
     purchaseTerritories.putAll(factoryPurchaseTerritories);
 
+    // Pro+ step P16: a variant may change the land units bought (Hard: nothing)
+    if (proData
+        .getTuning()
+        .reviewPurchase(
+            proData,
+            purchaseTerritories,
+            purchaseOptions,
+            resourceTracker.getRemaining(pusResource))) {
+      proData.getRecorder().purchaseStep(proData, "review", purchaseTerritories, Map.of());
+    }
+
     // Determine final count of each production rule
     final IntegerMap<ProductionRule> purchaseMap =
         populateProductionRuleMap(purchaseTerritories, purchaseOptions);

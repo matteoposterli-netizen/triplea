@@ -1,0 +1,35 @@
+{
+  "nota": "Step P16: Germania veloce e guerra alla Russia non prima del R3. Due interruttori per l'alleanza Asse, default spenti, fuori dalla casella, sopra impegno + assedio. germania_veloce (A: dei PU tedeschi spesi in unita' di terra una quota Q va in carri e fanteria meccanizzata, dal R1 alla caduta di Mosca; sospesa solo per la difesa che serve contro una minaccia reale >= 40% su Germany, Western Germany o France) e guerra_russia_r3 (B: niente guerra tedesca alla Russia prima del turno tedesco del R3, l'Italia segue la Germania; decade se la Russia e' in guerra per prima o se Londra cade). Nessun nome di nazione, territorio o tipo di unita' nel codice: stanno qui.",
+  "acceso_di_default": {
+    "valore": {"germania_veloce": false, "guerra_russia_r3": false},
+    "origine": "richiesta dello step P16 (default spenti: l'autoplay vecchio e la casella restano identici)"
+  },
+  "nazioni": {
+    "valore": {
+      "germania": "Germans",
+      "italia": "Italians",
+      "russia": "Russians",
+      "regno_unito": "British",
+      "capitale_russa": "Russia",
+      "londra": "United Kingdom"
+    },
+    "origine": "dalla mappa (WW2 Europe 1940 2nd Edition)"
+  },
+  "veloce": {
+    "valore": {
+      "quota_pct": 70,
+      "carro": "armour",
+      "meccanizzata": "mech_infantry",
+      "meccanizzate_per_carro": 2,
+      "territori_minaccia": ["Germany", "Western Germany", "France"],
+      "soglia_minaccia_pct": 40
+    },
+    "origine": "richiesta dello step P16 (Q 70% di default, misurata anche a 90% con --quota-veloce; almeno 1 carro ogni 2 meccanizzate; minaccia = miglior attacco alleato al giro dopo con vittoria stimata >= 40% su uno dei tre territori)"
+  },
+  "guerra": {
+    "valore": {
+      "dal_round": 3
+    },
+    "origine": "richiesta dello step P16 (la Germania non dichiara guerra alla Russia prima del suo turno R3)"
+  }
+}

@@ -8,6 +8,8 @@ import games.strategy.engine.data.properties.GameProperties;
 import games.strategy.triplea.Properties;
 import games.strategy.triplea.ai.pro.data.ProBattleResult;
 import games.strategy.triplea.ai.pro.data.ProOtherMoveOptions;
+import games.strategy.triplea.ai.pro.data.ProPurchaseOptionMap;
+import games.strategy.triplea.ai.pro.data.ProPurchaseTerritory;
 import games.strategy.triplea.ai.pro.data.ProTerritory;
 import games.strategy.triplea.ai.pro.util.ProOddsCalculator;
 import java.util.Collection;
@@ -364,6 +366,19 @@ public interface ProTuning {
       final ProData proData,
       final ProPurchaseOrders orders,
       final ProPurchaseOrders.Result result) {}
+
+  /**
+   * Called once at the end of the purchase, before the production rules are bought: a variant may
+   * change the land units to place (Pro+, step P16: Germany's share of fast units). {@code
+   * remainingPus} are the PUs not spent. False (nothing changed) by default: Hard buys as always.
+   */
+  default boolean reviewPurchase(
+      final ProData proData,
+      final Map<Territory, ProPurchaseTerritory> purchaseTerritories,
+      final ProPurchaseOptionMap purchaseOptions,
+      final int remainingPus) {
+    return false;
+  }
 
   /**
    * Whether the purchase may buy sea transports (Pro+, step R3a: not while an idle empty usable

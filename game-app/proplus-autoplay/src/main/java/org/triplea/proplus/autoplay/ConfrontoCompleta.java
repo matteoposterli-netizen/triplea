@@ -155,6 +155,14 @@ final class ConfrontoCompleta {
         md.append("\n(tabelle P3 non scritte: ").append(e).append(")\n");
       }
     }
+    // step P16: Germany fast and the war on Russia from round 3 (G0, G70, G90, GR, G70R, G90R)
+    if (ConfrontoP16.applicabile(games)) {
+      try {
+        ConfrontoP16.write(md, games);
+      } catch (final RuntimeException e) {
+        md.append("\n(tabelle P16 non scritte: ").append(e).append(")\n");
+      }
+    }
     // step P15: Russia and Ukraine, 2x2 design (A contrattacco, B presidio)
     if (ConfrontoP15.applicabile(games)) {
       try {
@@ -174,7 +182,8 @@ final class ConfrontoCompleta {
     // step P14: aerei_corretti per alliance (2x2), the diagnostics
     if (ConfrontoP14.applicabile(games)
         && !ConfrontoPv1.applicabile(games)
-        && !ConfrontoP15.applicabile(games)) {
+        && !ConfrontoP15.applicabile(games)
+        && !ConfrontoP16.applicabile(games)) {
       try {
         ConfrontoP14.write(md, games);
       } catch (final RuntimeException e) {

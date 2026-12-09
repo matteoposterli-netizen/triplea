@@ -147,6 +147,14 @@ public class ProPlusAi extends ProAi {
       // step P12: Italy's balance (switches off: nothing)
       startItaly(data, player);
     }
+    // step P16 (A): Germany's fast purchase needs the calculator at the end of the purchase
+    if (!purchaseForBid
+        && GermaniaVeloce.attivo(data, player)
+        && ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning p16tuning) {
+      p16tuning.p16().pulisci();
+      p16tuning.p16().calc = getCalc();
+      p16tuning.p16().inizio(data, player);
+    }
     // step P4: the three indications (switches off: nothing, Hard's own purchase)
     final java.util.Optional<GuerraVicina.Vista> view =
         purchaseForBid ? java.util.Optional.empty() : startIndications(data, player);
@@ -181,6 +189,11 @@ public class ProPlusAi extends ProAi {
       } catch (final RuntimeException e) {
         ProLogger.warn(LOG_PREFIX + "P5 register failed: " + e);
       }
+    }
+    // step P16 (A): the row of Germany's fast purchase, on the real game
+    if (!purchaseForBid
+        && ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning p16tuning) {
+      GermaniaVeloce.registra(data, player, p16tuning.p16());
     }
     // step P7 (C): the row of the UK's indication, on the real game
     if (!purchaseForBid) {

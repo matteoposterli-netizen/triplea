@@ -298,6 +298,10 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   `ai/pro`. `StrategaInterruttori.UCRAINA_CONTRATTACCO/UCRAINA_PRESIDIO`; NON nella casella. Parte 1: `ponte_alleato` in
   `Stratega.ALLEATI_CONSIGLIATI` (8) + `ProfiloStratega.ponteAlleato`. Autoplay `MonitorUsaPorto` (punto 1.3), `ConfrontoP15`
   (blocco `p15`, sezione "P15"). Vedi "Russia e Ucraina (step P15)".
+- Step P16 GERMANIA VELOCE E GUERRA DAL R3: `ai/proplus/LeveP16` (dati `proplus/strategia/p16.json`, interruttori, regole
+  pure, divieto di guerra), `GermaniaVeloce` (quota di carri e meccanizzate); aggancio nuovo `ProTuning.reviewPurchase`
+  (default false, chiamato in `ProPurchaseAi.purchase`), `ProPlusTuning.warDecision`. Autoplay `MonitorP16`, `ConfrontoP16`,
+  `--quota-veloce`. Vedi "Germania veloce e guerra dal R3 (step P16)".
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -3885,6 +3889,36 @@ quelle con `--profilo-caselle` (europa1940) ora hanno 8 interruttori. Pannello e
   unita' nemiche vicine come le conta `territoryHasLocalNavalSuperiority`: proxy, non i numeri di Hard).
 - CI: `[provap15]` = 00, 10, 01, 11 x semi 2636-2638 (12 partite, una per job); `[completa]` P15 = stesse 4 x semi da 2639
   (3 per job).
+
+### Germania veloce e guerra dal R3 (step P16)
+
+Due interruttori dell'Asse (default spenti, `p16.json`), sopra impegno + assedio, NON nella casella "Asse consigliato"
+finche' non misurati; autoplay `--stratega-acceso Axis=...+germania_veloce+guerra_russia_r3` sopra le caselle (tipo
+`europa1940`) e `--quota-veloce Axis=70|90` (proprieta' `Pro+ germania veloce quota: <alleanza>`, default 70 del file).
+Spenti = nessun codice nuovo agisce (`LeveP16Test.allOffNothingActs`; `ProTuning.reviewPurchase` default false).
+Nessun nome nel codice (test sul sorgente).
+- **A `germania_veloce`** (`GermaniaVeloce`, aggancio nuovo `ProTuning.reviewPurchase` chiamato in `ProPurchaseAi.purchase`
+  dopo l'aggiunta delle fabbriche, passo del diario "review"): ogni acquisto tedesco finche' Mosca e' russa, sulle unita' di
+  terra comprate (piano dell'impegno + Hard; non navi, aerei, contraerea): almeno Q% dei PU di terra in carri +
+  meccanizzate (almeno 1 carro ogni 2 meccanizzate), piazzate nella fabbrica con posto piu' vicina a Mosca; si tolgono le
+  unita' lente piu' vicine a Mosca (poi piu' care) finche' la quota e' raggiunta; i PU che avanzano tornano in unita'
+  lente nelle fabbriche di casa. Minaccia: per Germany, Western Germany, France miglior attacco nemico del prossimo turno
+  (stima di Hard `LeveItalia.minaccia`) contro i difensori del tabellone reale a inizio turno (`Stato.inizio`, per id):
+  >= 40% ⇒ le unita' comprate da Hard li' che la portano sotto il 40% restano (difesa per PU), la quota vale sul resto;
+  se nemmeno tutte bastano, quota sospesa. Registro `p16_veloce` (P16_VELOCE / _MINACCIA / _SOSPESA: q, minaccia,
+  territorio, vittorie, pu_difesa, pu_terra, pu_veloci, quota_hard_pct, quota_realizzata_pct, carri, meccanizzate,
+  tolte, aggiunte).
+- **B `guerra_russia_r3`** (`LeveP16.guerra`, primo controllo di `ProPlusTuning.warDecision`): Germania mai in guerra con
+  la Russia prima del suo turno del R3, Italia mai prima della Germania (FORBIDDEN); decade se la Russia e' gia' in
+  guerra con Germania o Italia o se Londra non e' del Regno Unito. Le operazioni restano in preparazione (nessuna
+  cancellazione: nessun codice le tocca). Registro `p16_guerra` (P16_GUERRA_VIETATA / P16_GUERRA_DECADUTA).
+- **Dove si decide oggi la guerra al R2**: con la voce "Pro+ (Europe 1940)" (Ablazione NUDO, nessun piano)
+  `ProPlusTuning.warDecision` risponde HARD e decide il tiro casuale di Hard in `ProPoliticsAi.java:155-166`
+  (`warChance = roundFactor + attackPct*(1+10*roundFactor)`, `Math.random()` a riga 160, `if (random <= warChance)` a 162).
+- Autoplay: `MonitorP16` (round[].p16: tedeschi a est e veloci, russi, proprietari di Germany/Western Germany/France,
+  round e nazione della guerra Germania-Russia e Italia-Russia), blocco `p16` (`ConfrontoP16`), sezione "P16" del
+  riepilogo generale (P14 non scritta con partite P16). CI: `[provap16]` = G0, G70, G90, GR, G70R, G90R x seme 2739;
+  `[completa]` = le 6 x semi 2739-2838 (600 partite, 16 round, tre blocchi con riepilogo parziale).
 
 ## Come configurare lo stratega
 

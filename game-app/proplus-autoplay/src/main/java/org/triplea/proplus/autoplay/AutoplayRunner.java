@@ -296,6 +296,11 @@ public final class AutoplayRunner {
         games.strategy.triplea.ai.proplus.StrategaInterruttori.accendi(
             data.getProperties(), alliance, options.strategaAcceso(alliance));
       }
+      // step P16: the share of fast units of germania_veloce (default: the data file)
+      if (!AutoplayOptions.HARD.equals(options.tipo(alliance))) {
+        games.strategy.triplea.ai.proplus.LeveP16.setQuota(
+            data.getProperties(), alliance, options.quotaVeloce(alliance));
+      }
     }
     if (monitor.alliances().keySet().stream()
         .anyMatch(a -> AutoplayOptions.STRATEGA.equals(options.tipo(a)))) {

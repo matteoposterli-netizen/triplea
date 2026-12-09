@@ -142,6 +142,7 @@ public final class Italian {
           Map.entry("remaining", "PU avanzati: unita' di maggior valore"),
           Map.entry("upgrade", "PU avanzati: unita' migliori al posto di altre"),
           Map.entry("factory_extra", "PU avanzati: fabbrica"),
+          Map.entry("review", "step P16: quota di unita' veloci (carri e meccanizzate)"),
           Map.entry("done", "totale"),
           Map.entry("error", "acquisto rifiutato dal gioco"));
 

@@ -52,6 +52,8 @@ import javax.annotation.Nullable;
  *                      of the game's own (output/profilo) through the panel's code: Allies =
  *                      "Alleati consigliati", Axis = "Asse consigliato"; read by the player type
  *                      europa1940 ("Pro+ (Europe 1940)")
+ * --quota-veloce A=P,..  step P16: the share Q (percent) of the land purchase in fast units of
+ *                      the switch germania_veloce per alliance (default: the data file, 70)
  * </pre>
  *
  * <p>Player type {@code europa1940} (step PF1) = "Pro+ (Europe 1940)", the one of new games.
@@ -77,7 +79,8 @@ record AutoplayOptions(
     int minuti,
     @Nullable String nome,
     boolean finoAVittoria,
-    Map<String, String> profiloCaselle) {
+    Map<String, String> profiloCaselle,
+    Map<String, Double> quoteVeloci) {
 
   static final String PROPLUS = "proplus";
   static final String HARD = "hard";
@@ -125,7 +128,8 @@ record AutoplayOptions(
         Integer.parseInt(values.getOrDefault("minuti", "55")),
         values.get("nome"),
         "si".equalsIgnoreCase(values.getOrDefault("fino-a-vittoria", "no")),
-        pairs(values.get("profilo-caselle")));
+        pairs(values.get("profilo-caselle")),
+        shares(values.get("quota-veloce")));
   }
 
   /** "Axis=liste+tenute": every id must be a switch of the strategist (step R0). */
@@ -173,6 +177,12 @@ record AutoplayOptions(
   @Nullable
   Double quotaOperazione(final String alliance) {
     return quoteOperazione.get(alliance);
+  }
+
+  /** Step P16: the share of fast units of {@code alliance}, null = the data file's. */
+  @Nullable
+  Double quotaVeloce(final String alliance) {
+    return quoteVeloci.get(alliance);
   }
 
   /** "--tetto-strategia 70": a percent 0-100, or null (the data file's value). */

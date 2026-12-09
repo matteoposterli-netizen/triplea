@@ -137,6 +137,7 @@ final class Monitor {
   private final MonitorP7 p7;
   private final MonitorP12 p12;
   private final MonitorP13 p13;
+  private final MonitorP16 p16;
   private final MonitorPv1 pv1;
   private final MonitorUsaPorto usaPorto;
 
@@ -205,6 +206,7 @@ final class Monitor {
     this.p7 = new MonitorP7(data, this::costs);
     this.p12 = new MonitorP12(data, this::allianceOf);
     this.p13 = new MonitorP13(data);
+    this.p16 = new MonitorP16(data);
     this.pv1 = new MonitorPv1(data);
     this.usaPorto = new MonitorUsaPorto(data, this::costs);
     // reverse name order: Axis before Allies, as in the plans (Asse / Alleati)
@@ -303,6 +305,7 @@ final class Monitor {
     p7.afterStep(runningStep, runningPlayer, lastRound);
     p12.afterStep(lastRound);
     p13.afterStep(runningStep, runningPlayer, lastRound);
+    p16.afterStep(runningPlayer, data.getSequence().getRound());
     if (GameStep.isBattleStepName(runningStep)) {
       attacchiDopo(lastRound);
     }
@@ -1013,6 +1016,8 @@ final class Monitor {
       json.add("pv1", pv1.snapshot());
       // step P15 (1.3): the US port at the end of the US place step, the fleet zones bought
       json.add("p15usa", usaPorto.snapshot(round));
+      // step P16: Germans in the east (fast ones), Russians, the West, the wars on Russia
+      json.add("p16", p16.snapshot());
     }
     if (complete) {
       rounds.put(round, json);
