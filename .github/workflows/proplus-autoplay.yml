@@ -242,6 +242,7 @@ jobs:
                        "Axis=hard,Allies=" + ("stratega" if allies else "hard"),
                        "Allies=" + allies if allies else "", "", ss)
                       for (n, key, label, allies, ss) in p11]
+              # step P16 (the push of e1327d9 created no run: pushed again)
               # step P16: every nation "Pro+ (Europe 1940)" with the two boxes (Allies with 8
               # switches) + the German levers: G0 none, G70/G90 germania_veloce with the share 70/90,
               # GR guerra_russia_r3, G70R/G90R both. Every P16 game passes --quota-veloce (the marker
