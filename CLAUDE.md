@@ -7502,6 +7502,27 @@ Vedi "Germania veloce e guerra dal R3 (step P16)". File nuovi: `ai/proplus/LeveP
   R3, G70R R4, G90R R3: mai prima del R3 con l'interruttore (2 divieti tedeschi e 2-3 italiani per partita); veloci a est R6
   G0 13, G70 26, G90 33, G70R 37, G90R 22; Mosca caduta entro R10 in tutte le partite con una leva (G0 no, una partita sola:
   nessuna conclusione).
+- I push e1327d9, 9d4378f, 6a9c411 non hanno creato run: Actions del fork disattivate, riattivate da Matteo il 9/12.
+
+#### Autoplay in CI (run 48281107270, commit 8daa9f2, 599/600 partite [completa] senza chiave, semi 2739-2838, 16 round, costo API 0)
+1 errore del calcolatore ("Can't calculate while operation is still running!", G70R seme 2788, dopo 28 s). Tetto 16 round:
+60-78% delle partite in stallo, quindi "vittorie Asse" = Asse vince entro R16 (non confrontabile con le run fino alla vittoria).
+
+| Config | Asse vince <= R16 | p vs G0 | Stalli | Mosca <= R10 | Leningrado / Mosca round medio (cadute) | Tedeschi a est R4/R6 (veloci) | Russi R6 | Berlino/W.Germ./Parigi perse <= R10 | TUV ted. R6 | Reddito ted. R3-R6 | Quota R1-R6 | Turni minaccia | Guerra (round medio) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| G0 | 10/100 | - | 77 | 22 | 4,7 (98) / 11,1 (49) | 44,0/55,1 (9,5/12,2) | 53,5 | 1/36/31 | 365 | 44,5 | - | 0 | 1,9 |
+| G70 | 16/100 | 0,293 | 74 | 37 | 4,3 (100) / 10,6 (67) | 46,6/51,4 (23,9/26,0) | 50,5 | 3/48/30 | 360 | 46,8 | 73,5 | 255 | 1,8 |
+| G90 | 25/100 | **0,009** | 62 | 42 | 4,2 (99) / 9,7 (71) | 50,8/52,0 (28,1/28,2) | 48,8 | 3/42/29 | 363 | 47,6 | 94,6 | 267 | 1,8 |
+| GR | 12/100 | 0,822 | 78 | 18 | 5,5 (98) / 11,0 (42) | 42,6/62,3 (5,9/12,2) | 60,1 | 3/25/25 | 395 | 44,4 | - | 0 | 3,1 |
+| G70R | 17/99 | 0,153 | 72 | 36 | 5,0 (97) / 10,0 (60) | 49,8/58,8 (25,0/29,7) | 54,1 | 2/36/29 | 386 | 45,9 | 73,4 | 249 | 3,0 |
+| G90R | 29/100 | **0,001** | 60 | 42 | 5,1 (99) / 9,5 (66) | 47,2/57,9 (25,4/31,7) | 53,5 | 3/30/22 | 383 | 46,2 | 94,9 | 265 | 3,2 |
+
+- Quota veloce realizzata senza minaccia R1-R6: G70 71,0-75,7, G90 91,0-100, G70R 71,3-76,4, G90R 91,1-100 (criterio >= Q-10: si').
+  Turni con minaccia per round crescono da 0 (R1) a 80-94 su 100 (R5-R6): dal R5 la quota e' sospesa nella maggior parte delle partite.
+- Guerra: con guerra_russia_r3 0 dichiarazioni tedesche prima del R3 (R3 85-95, R4 4-15), 0 decadute, 1 dichiarata dalla Russia (G90R);
+  senza, Germania R1 37-39 e R2 35-45 partite (tiro di Hard), Italia prima della Germania 3-9.
+- G90 e G90R sotto la soglia 0,01; G70, GR, G70R no. Mosca <= R10 22 -> 36-42 con la quota; GR da solo nessun effetto sulle vittorie
+  (piu' TUV tedesco R6: 395 contro 365, meno Leningrado presto: round 5,5 contro 4,7).
 
 ### Scelte di P15 (fatte da solo, con il perche' e l'alternativa scartata)
 
