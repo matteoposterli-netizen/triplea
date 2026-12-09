@@ -3920,6 +3920,27 @@ Nessun nome nel codice (test sul sorgente).
   riepilogo generale (P14 non scritta con partite P16). CI: `[provap16]` = G0, G70, G90, GR, G70R, G90R x seme 2739;
   `[completa]` = le 6 x semi 2739-2838 (600 partite, 16 round, tre blocchi con riepilogo parziale).
 
+### Asse consigliato a quattro interruttori e conferma a partita lunga (step P16b)
+
+- **Casella "Asse consigliato"** (commit d1629bb) = `impegno` + `assedio` + `germania_veloce` (quota 90) + `guerra_russia_r3`
+  (`Stratega.ASSE_CONSIGLIATO`, `Stratega.QUOTA_VELOCE_CONSIGLIATA`). La quota 90 e' scritta alla registrazione SOLO se la
+  partita non ne ha gia' una (`--quota-veloce` dell'autoplay, un salvataggio). Profilo: chiavi `germania_veloce`,
+  `guerra_russia_r3` (scritte da `setAsseConsigliato`, lette dalla voce vecchia "Stratega LLM"); un profilo pf1 con
+  `asse_consigliato=si` esplicito e senza la chiave le riceve accese al caricamento (come `ponte_alleato` in P15); un profilo
+  senza marcatore pf1 viene normalizzato con le caselle accese; un salvataggio con impegno+assedio riceve le due leve alla
+  registrazione successiva. Logica delle leve invariata. Test: `PannelloConsigliatiTest` (+5), `LeveP16Test`,
+  `StrategistPanelTest`.
+- **Autoplay P16b**: `[completa]` = G0 (`impegno+assedio`), G90 (`+germania_veloce`), G90R (`+germania_veloce+guerra_russia_r3`)
+  x semi 2839-2988 = 450 partite, tre blocchi di 50 semi, 3 partite per job, fino alla vittoria con tetto 60 round / 120 minuti.
+  Configurazioni ESPLICITE: `--profilo-caselle Allies=si,Axis=no` + `--stratega-acceso Axis=...` + `--quota-veloce Axis=90`
+  (la casella dell'Asse non e' usata: G0 resta impegno + assedio). `ConfrontoP16.codice` toglie impegno/assedio dagli
+  interruttori dell'Asse (stesso codice di P16); test `ConfrontoP16Test` e
+  `PannelloConsigliatiTest.theAutoplayConfigurationsOfP16bAreExplicit`. Sottosezione "P16b: partite lunghe" del riepilogo
+  (scritta con tetto > 16 round): vittorie finali, Fisher contro G0 (soglia 0,025), vittorie Asse entro R16, round medio della
+  vittoria, Mosca <= R10 / <= R14, Roma e Berlino cadute col round medio, stalli; G90R contro G90 descrittivo.
+- **Errore del calcolatore** ("Can't calculate while operation is still running!"): nei job delle partite complete una partita
+  persa cosi' viene rigiocata UNA volta con lo stesso seme (cartella del primo tentativo in `scarti/`, fuori dagli artefatti).
+
 ## Come configurare lo stratega
 
 Per Matteo e gli amici (stesso testo, piu' corto, nel `LEGGIMI.txt` dello zip):

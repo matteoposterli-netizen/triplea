@@ -57,6 +57,9 @@ final class ConfrontoP16 {
       return null;
     }
     final Set<String> axis = new TreeSet<>(ConfrontoP12.accesi(json, "Axis"));
+    // step P16b: the reference written explicitly (impegno + assedio) instead of through the box
+    axis.remove("impegno");
+    axis.remove("assedio");
     final boolean fast = axis.remove(VELOCE);
     final boolean war = axis.remove(GUERRA);
     if (!axis.isEmpty()) {
@@ -216,6 +219,15 @@ final class ConfrontoP16 {
       }
       b.addProperty("vincitore", ConfrontoP12.vincitore(g.json()));
       b.addProperty("stallo", s(g.json(), "stato").startsWith("stallo"));
+      final JsonObject esito = sub(g.json(), "esito");
+      b.addProperty(
+          "round_vittoria",
+          esito != null && esito.has("round_vittoria") && !esito.get("round_vittoria").isJsonNull()
+              ? esito.get("round_vittoria").getAsInt()
+              : 0);
+      final JsonObject par = sub(g.json(), "parametri");
+      b.addProperty(
+          "round_max", par != null && par.has("round_max") ? par.get("round_max").getAsInt() : 0);
       by.computeIfAbsent(code, k -> new ArrayList<>()).add(b);
     }
     if (by.isEmpty() && invalid.isEmpty()) {
@@ -309,6 +321,9 @@ final class ConfrontoP16 {
                       b -> num(b, "guerra_germania_round") > 0,
                       b -> num(b, "guerra_germania_round"))))
           .append(" |\n");
+    }
+    if (by.values().stream().flatMap(List::stream).anyMatch(b -> num(b, "round_max") > 16)) {
+      writeLunga(md, codes, by, invalid);
     }
     md.append(
 """
@@ -433,6 +448,112 @@ final class ConfrontoP16 {
   }
 
   // ================================================================================ helpers
+
+  /**
+   * Step P16b: the confirmation played to the end (cap above 16 rounds). Declared comparisons: G90
+   * and G90R against G0, Fisher exact, threshold 0.025 (two comparisons); G90R against G90 only
+   * descriptive. A game at the cap (stallo) is nobody's win.
+   */
+  private static void writeLunga(
+      final StringBuilder md,
+      final List<String> codes,
+      final Map<String, List<JsonObject>> by,
+      final Map<String, int[]> invalid) {
+    md.append(
+"""
+
+#### P16b: partite lunghe (fino alla vittoria)
+
+Vittoria = condizione della mappa tenuta un round intero (lettura delle note); stallo = tetto di round o minuti senza vincitore (non e' una vittoria di nessuno). Fisher esatto contro G0, soglia 0,025 (G90, G90R); G90R contro G90 solo descrittivo.
+
+| Config | Valide | Stalli | Errori | Vittorie Asse | Vittorie Alleati | p contro G0 | Asse entro R16 | Round medio vittoria Asse | Round medio vittoria (tutte) | Mosca <= R10 | Mosca <= R14 | Roma cade (round medio) | Berlino cade (round medio) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+""");
+    final List<JsonObject> ref = by.getOrDefault("G0", List.of());
+    for (final String c : codes) {
+      final List<JsonObject> l = by.getOrDefault(c, List.of());
+      if (l.isEmpty() && !invalid.containsKey(c)) {
+        continue;
+      }
+      final String p;
+      if ("G0".equals(c) || l.isEmpty() || ref.isEmpty()) {
+        p = "-";
+      } else {
+        p =
+            ConfrontoR5.pText(
+                ConfrontoR4.fisher(
+                    count(l, ConfrontoP14::axisWin),
+                    l.size(),
+                    count(ref, ConfrontoP14::axisWin),
+                    ref.size()));
+      }
+      md.append("| ")
+          .append(c)
+          .append(" | ")
+          .append(l.size())
+          .append(" | ")
+          .append(count(l, b -> b.get("stallo").getAsBoolean()))
+          .append(" | ")
+          .append(invalid.getOrDefault(c, new int[1])[0])
+          .append(" | ")
+          .append(frac(l, ConfrontoP14::axisWin))
+          .append(" | ")
+          .append(frac(l, ConfrontoP14::alliesWin))
+          .append(" | ")
+          .append(p)
+          .append(" | ")
+          .append(
+              frac(
+                  l,
+                  b ->
+                      ConfrontoP14.axisWin(b)
+                          && num(b, "round_vittoria") > 0
+                          && num(b, "round_vittoria") <= 16))
+          .append(" | ")
+          .append(
+              f(
+                  meanIf(
+                      l,
+                      b -> ConfrontoP14.axisWin(b) && num(b, "round_vittoria") > 0,
+                      b -> num(b, "round_vittoria"))))
+          .append(" | ")
+          .append(f(meanIf(l, b -> num(b, "round_vittoria") > 0, b -> num(b, "round_vittoria"))))
+          .append(" | ")
+          .append(frac(l, b -> ConfrontoP14.entro(b, "Mosca", 10)))
+          .append(" | ")
+          .append(frac(l, b -> ConfrontoP14.entro(b, "Mosca", 14)))
+          .append(" | ")
+          .append(count(l, b -> caduta(b, "Roma") > 0))
+          .append(" (")
+          .append(f(meanIf(l, b -> caduta(b, "Roma") > 0, b -> caduta(b, "Roma"))))
+          .append(") | ")
+          .append(count(l, b -> caduta(b, "Berlino") > 0))
+          .append(" (")
+          .append(f(meanIf(l, b -> caduta(b, "Berlino") > 0, b -> caduta(b, "Berlino"))))
+          .append(") |\n");
+    }
+    final List<JsonObject> g90 = by.getOrDefault("G90", List.of());
+    final List<JsonObject> g90r = by.getOrDefault("G90R", List.of());
+    if (!g90.isEmpty() && !g90r.isEmpty()) {
+      md.append("\nG90R contro G90 (descrittivo): vittorie Asse ")
+          .append(count(g90r, ConfrontoP14::axisWin))
+          .append("/")
+          .append(g90r.size())
+          .append(" contro ")
+          .append(count(g90, ConfrontoP14::axisWin))
+          .append("/")
+          .append(g90.size())
+          .append(", Fisher p ")
+          .append(
+              ConfrontoR5.pText(
+                  ConfrontoR4.fisher(
+                      count(g90r, ConfrontoP14::axisWin),
+                      g90r.size(),
+                      count(g90, ConfrontoP14::axisWin),
+                      g90.size())))
+          .append(".\n");
+    }
+  }
 
   private static boolean persa(final JsonObject b, final String t, final int r) {
     final JsonObject k = sub(b, "perse_ovest");
