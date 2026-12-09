@@ -54,11 +54,13 @@ public final class GermaniaVeloce {
 
     /** The defenders of each threat territory at the start of the turn (real board), by id. */
     final Map<String, Set<java.util.UUID>> difensori = new HashMap<>();
+    boolean annotato;
 
     void pulisci() {
       calc = null;
       esito = null;
       difensori.clear();
+      annotato = false;
     }
 
     /**
@@ -67,9 +69,11 @@ public final class GermaniaVeloce {
      */
     void inizio(final GameState data, final GamePlayer player) {
       difensori.clear();
+      annotato = true;
       for (final String name : LeveP16.Config.get().territoriMinaccia()) {
         final Territory t = data.getMap().getTerritoryOrNull(name);
-        if (t != null) {
+        // only the territories already Germany's (not one the simulated combat move takes)
+        if (t != null && t.isOwnedBy(player)) {
           final Set<java.util.UUID> ids = new HashSet<>();
           t.getMatches(Matches.isUnitAllied(player)).forEach(u -> ids.add(u.getId()));
           difensori.put(name, ids);
@@ -178,7 +182,9 @@ public final class GermaniaVeloce {
     final JsonObject wins = new JsonObject();
     for (final String name : c.territoriMinaccia()) {
       final Territory t = data.getMap().getTerritoryOrNull(name);
-      if (t == null || !t.isOwnedBy(player)) {
+      if (t == null
+          || !t.isOwnedBy(player)
+          || (stato.annotato && !stato.difensori.containsKey(name))) {
         continue;
       }
       final LeveItalia.Minaccia m = LeveItalia.minaccia(proData, stato.calc, t);
