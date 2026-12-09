@@ -7559,3 +7559,23 @@ Vedi "Germania veloce e guerra dal R3 (step P16)". File nuovi: `ai/proplus/LeveP
   nella stima.
 - Il punto 1.3 come formulato (0 terra a est) non si verifica mai in autoplay: i trasporti vuoti al porto (>= 10 nel 37% dei turni) ci
   sono, ma con 15 unita' di terra a est. La partita vera di Matteo puo' essere diversa (piu' sbarchi riusciti).
+
+### Step P16b — Asse consigliato a quattro interruttori e conferma a partita lunga (2026-12-09)
+
+Vedi "Asse consigliato a quattro interruttori e conferma a partita lunga (step P16b)". Casella "Asse consigliato" = impegno + assedio +
+germania_veloce (quota 90) + guerra_russia_r3 (commit d1629bb, release `proplus-latest` 9/12 17:30 UTC, build 2026-12.16.16089). Run
+`[completa]` con configurazioni ESPLICITE (non la casella), test `PannelloConsigliatiTest.theAutoplayConfigurationsOfP16bAreExplicit`.
+
+#### Autoplay in CI (run 48362625604, commit f5546a4, 450/450 partite [completa] senza chiave, semi 2839-2988, fino alla vittoria, costo API 0)
+Primo tentativo: `build` fallito su `DiaryNeutralityTest` (instabile noto) ⇒ "re-run failed jobs", poi tutto verde. 0 errori del
+calcolatore, 0 rigiochi, 2 stalli (G90). Tetto 60 round / 120 minuti a partita. Contro gli Alleati consigliati (8 interruttori).
+
+| Config | Asse / Alleati | p vs G0 | Asse entro R16 | Round medio vittoria Asse | Mosca <= R10 / <= R14 | Roma cade (round) | Berlino cade (round) | Stalli |
+|---|---|---|---|---|---|---|---|---|
+| G0 impegno+assedio | 61 / 89 | - | 21 | 22,1 | 32 / 62 | 100 (15,0) | 91 (17,8) | 0 |
+| G90 + germania_veloce Q90 | 77 / 71 | 0,082 | 33 | 19,3 | 51 / 85 | 88 (14,8) | 73 (17,8) | 2 |
+| G90R + guerra_russia_r3 | 94 / 56 | **< 0,001** | 43 | 18,8 | 60 / 94 | 69 (14,1) | 57 (17,9) | 0 |
+
+- G90R contro G90 (descrittivo): 94 contro 77, p 0,062. G90 da sola NON passa la soglia 0,025 a partita lunga (a 16 round in P16 si',
+  p 0,009); G90R si' (+33 vittorie su 150). La casella "Asse consigliato" (= G90R) e' confermata.
+- Quota veloce realizzata senza minaccia 91-100% (R1-R6); guerra_russia_r3: 0 guerre tedesche prima del R3 (R3 138, R4 12).
