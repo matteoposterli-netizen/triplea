@@ -223,7 +223,7 @@ final class ConfrontoCompleta {
       }
     }
     // step P7: no neutrals, the UK's bridgehead, the UK's troops ready (every configuration)
-    if (ConfrontoP7.applicabile(games)) {
+    if (ConfrontoP7.applicabile(games) && !ConfrontoP16.applicabile(games)) {
       try {
         ConfrontoP7.write(md, games);
       } catch (final RuntimeException e) {

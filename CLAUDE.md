@@ -7482,6 +7482,27 @@ prima cifra `ucraina_contrattacco` (A), seconda `ucraina_presidio` (B). Run prec
   nemici (35,1 TUV) vicini (proxy di `territoryHasLocalNavalSuperiority`, non i numeri di Hard).
 - Tempo totale dello step: ~16:30 - 23:20 UTC (~6 h 50 min).
 
+### Step P16 — Germania veloce e guerra alla Russia non prima del R3 (2026-12-09)
+
+Vedi "Germania veloce e guerra dal R3 (step P16)". File nuovi: `ai/proplus/LeveP16`, `GermaniaVeloce`, dati
+`proplus/strategia/p16.json`, test `LeveP16Test` (6); autoplay `MonitorP16`, `ConfrontoP16`. Modificati: `ai/pro/ProTuning`
+(+`reviewPurchase`, default false), `ai/pro/ProPurchaseAi` (1 chiamata), `ProPlusTuning`, `ProPlusAi`, `StrategaInterruttori`
+(+2), `RegistroDecisioni`, `diario/Italian`; autoplay `AutoplayOptions` (`--quota-veloce`), `AutoplayRunner`, `Monitor`,
+`Riepilogo`, `ConfrontoCompleta` (P7 e P14 non scritte con partite P16); workflow `[provap16]`, `[completa]` P16.
+- Test locali (JDK 25 da apt): `LeveP16Test` 6, `NudoHardTest` 3, `PannelloConsigliatiTest` 18, `:proplus-autoplay:test` verdi.
+- Difetti trovati nelle prove locali e corretti: la minaccia era stimata sulla copia dell'acquisto, dove le unita' sono gia'
+  partite all'attacco (Germania "100%" al R1) e dove la Francia risulta gia' conquistata ⇒ difensori del tabellone reale a
+  inizio turno, solo territori gia' tedeschi.
+- **CI non partita**: i push e1327d9 e 9d4378f (`[provap16]`) non hanno creato nessuna run (nessuna check suite di GitHub
+  Actions sul commit; l'ultima run e' del 26/11). Stato delle Actions non leggibile dalla sandbox (proxy). La prova breve e'
+  stata fatta in locale.
+- **Prova breve locale** (6 partite, seme 2739, 16 round, tutte in stallo al tetto, 0 errori): quota realizzata nei turni
+  senza minaccia G70 70,6-75,0, G90 90,1-100, G70R 71,4-76,9, G90R 90,1-100 (criterio >= Q-10: si'); turni con minaccia R1-R6
+  G70 1, G90 4, G70R 2, G90R 3 (quasi sempre France dal R3-R4); guerra tedesca alla Russia G0 R2 e G70 R2 (tiro di Hard), GR
+  R3, G70R R4, G90R R3: mai prima del R3 con l'interruttore (2 divieti tedeschi e 2-3 italiani per partita); veloci a est R6
+  G0 13, G70 26, G90 33, G70R 37, G90R 22; Mosca caduta entro R10 in tutte le partite con una leva (G0 no, una partita sola:
+  nessuna conclusione).
+
 ### Scelte di P15 (fatte da solo, con il perche' e l'alternativa scartata)
 
 1. **A dopo il combattimento di Hard**: nessun attacco di Hard cancellato; A usa solo le unita' che Hard non ha mosso. Scartato: un peso
