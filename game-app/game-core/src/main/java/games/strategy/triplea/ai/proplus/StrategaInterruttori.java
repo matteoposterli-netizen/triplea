@@ -74,6 +74,9 @@ import java.util.Optional;
  *   <li>{@link #GERMANIA_VELOCE}, {@link #GUERRA_RUSSIA_R3} (step P16, defaults from {@code
  *       p16.json}: OFF): a share of Germany's land purchase in fast units, no German war on Russia
  *       before round 3 ({@link LeveP16}).
+ *   <li>{@link #NON_COMBATTENTI_AL_SICURO} (fix of 12/12, default ON, also with Pro+ nudo): the AA
+ *       guns and every land unit with defense 0 never stay alone where an enemy land attack can
+ *       reach them ({@link games.strategy.triplea.ai.pro.ProNonCombatantGuard}).
  * </ul>
  */
 public enum StrategaInterruttori {
@@ -113,7 +116,8 @@ public enum StrategaInterruttori {
   UCRAINA_CONTRATTACCO("ucraina_contrattacco", false),
   UCRAINA_PRESIDIO("ucraina_presidio", false),
   GERMANIA_VELOCE("germania_veloce", false),
-  GUERRA_RUSSIA_R3("guerra_russia_r3", false);
+  GUERRA_RUSSIA_R3("guerra_russia_r3", false),
+  NON_COMBATTENTI_AL_SICURO("non_combattenti_al_sicuro", true);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";
@@ -276,7 +280,8 @@ public enum StrategaInterruttori {
                                         + " bombardamento_mosca, aerei_corretti, usa_carico,"
                                         + " capitale_oltranza, ponte_alleato,"
                                         + " ucraina_contrattacco, ucraina_presidio,"
-                                        + " germania_veloce, guerra_russia_r3)"))
+                                        + " germania_veloce, guerra_russia_r3,"
+                                        + " non_combattenti_al_sicuro)"))
                         .id())
             .distinct()
             .toList();

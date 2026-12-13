@@ -1530,6 +1530,44 @@ public final class DiaryRecorder implements ProDecisionRecorder {
         });
   }
 
+  @Override
+  public void nonCombatantsMoved(
+      final ProData proData,
+      final List<games.strategy.triplea.ai.pro.ProNonCombatantGuard.Move> moves) {
+    guard(
+        () -> {
+          if (!active || !"noncombat".equals(phase) || moves.isEmpty()) {
+            return;
+          }
+          final Map<String, Integer> counts = new TreeMap<>();
+          for (final var m : moves) {
+            counts.merge(
+                m.from().getName() + " -> " + m.to().getName() + "|" + m.unit().getType().getName(),
+                1,
+                Integer::sum);
+          }
+          final StringBuilder text =
+              new StringBuilder(
+                  "  Unita' non combattenti (contraeree) tolte da territori dove sarebbero rimaste"
+                      + " sole contro un attacco di terra:");
+          final JsonArray rows = new JsonArray();
+          counts.forEach(
+              (key, n) -> {
+                final String[] parts = key.split("\\|", 2);
+                text.append(String.format("%n    - %s: %s", parts[0], Italian.unit(parts[1], n)));
+                final JsonObject row = new JsonObject();
+                row.addProperty("spostamento", parts[0]);
+                row.addProperty("tipo", parts[1]);
+                row.addProperty("unita", n);
+                rows.add(row);
+              });
+          diary.text(text.append(String.format("%n")).toString());
+          final JsonObject json = event("non_combattenti_al_sicuro");
+          json.add("spostamenti", rows);
+          diary.json(json);
+        });
+  }
+
   /**
    * Eg: "minaccia reale da Gran Bretagna (in guerra): 2 fanterie, 1 caccia; URSS (guerra prevista
    * dal piano dal round 3): 3 carri".

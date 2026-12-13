@@ -151,4 +151,11 @@ public interface ProDecisionRecorder {
    * there before the next turn.
    */
   default void garrisonsNotNeeded(ProData proData, int count) {}
+
+  /**
+   * Pro+ (fix "non combattenti soli"): the non-combat move moved {@code moves} (AA guns and other
+   * units that cannot fight land units) out of territories where they would be alone against an
+   * enemy land attack. Called only when {@link ProTuning#protectsNonCombatants} is on.
+   */
+  default void nonCombatantsMoved(ProData proData, List<ProNonCombatantGuard.Move> moves) {}
 }

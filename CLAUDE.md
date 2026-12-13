@@ -302,6 +302,12 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   pure, divieto di guerra), `GermaniaVeloce` (quota di carri e meccanizzate); aggancio nuovo `ProTuning.reviewPurchase`
   (default false, chiamato in `ProPurchaseAi.purchase`), `ProPlusTuning.warDecision`. Autoplay `MonitorP16`, `ConfrontoP16`,
   `--quota-veloce`. Vedi "Germania veloce e guerra dal R3 (step P16)".
+- Fix NON COMBATTENTI SOLI (12/12, partita vera): `ai/pro/ProNonCombatantGuard` (contraeree e ogni unita' di terra con
+  difesa 0 tolte dai territori dove resterebbero sole contro un attacco di terra), hook `ProTuning.protectsNonCombatants`
+  (default false = Hard) chiamato in `ProNonCombatMoveAi` (opzioni prese prima delle assegnazioni, esclusione dall'"unico
+  difensore di frontiera", passata finale prima di `doMove`), `ProDecisionRecorder.nonCombatantsMoved` (riga nel diario,
+  evento `non_combattenti_al_sicuro`), interruttore `StrategaInterruttori.NON_COMBATTENTI_AL_SICURO` ACCESO di default
+  (anche con Pro+ nudo). Vedi "Step FIX NON COMBATTENTI SOLI" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7579,3 +7585,35 @@ calcolatore, 0 rigiochi, 2 stalli (G90). Tetto 60 round / 120 minuti a partita. 
 - G90R contro G90 (descrittivo): 94 contro 77, p 0,062. G90 da sola NON passa la soglia 0,025 a partita lunga (a 16 round in P16 si',
   p 0,009); G90R si' (+33 vittorie su 150). La casella "Asse consigliato" (= G90R) e' confermata.
 - Quota veloce realizzata senza minaccia 91-100% (R1-R6); guerra_russia_r3: 0 guerre tedesche prima del R3 (R3 138, R4 12).
+
+### Step FIX NON COMBATTENTI SOLI — contraeree mai sole dove il nemico puo' attaccare (2026-12-12)
+
+Segnalazione di Matteo (partita vera 12/12, salvataggio sul suo Desktop, R9): 3 contraeree italiane sole in Belarus accanto
+alle armate russe; al R8 1 contraerea italiana sola persa a Smolensk. La storia del salvataggio mostra contraeree mosse da sole
+in prima linea da Germania, Italia e Russia (es. R5 Italia 4 AA Eastern Poland -> Belarus, R7 3 AA Smolensk -> Belarus).
+- Diagnosi: in Europe 1940 `aaGun` NON e' infrastruttura (`isInfrastructure` commentato nell'XML) e ha difesa 0, quindi Hard
+  la muove come ogni unita' di terra. (1) `ProNonCombatMoveAi.moveOneDefenderToLandTerritoriesBorderingEnemy`: ordina per
+  meno opzioni di movimento (AA movimento 1 = prima) e accetta costo <= produzione + 3 (AA costa 5) => la AA diventa
+  l'"unico difensore" dei territori di frontiera. (2) `moveUnitsToBestTerritories` porta le unita' ai territori di valore
+  massimo (la frontiera). La regola di Hard sulle AA in `moveInfraUnits` vale solo per le AA infrastruttura (non questa mappa).
+- Correzione (solo Pro+, dietro hook): `ProNonCombatantGuard` + `ProTuning.protectsNonCombatants` (default false).
+  "Non combattente" = unita' propria di terra, non infrastruttura, difesa 0. Con l'hook acceso: escluse come unico difensore
+  di frontiera; dopo tutte le assegnazioni (prima di `doMove`) ogni non combattente che finirebbe in un territorio raggiungibile
+  da un attacco nemico con unita' di terra, senza unita' capaci di combattere (non infrastruttura, non navali, difesa > 0) o
+  in un territorio che Hard giudica non tenibile (fabbriche escluse, come la regola AA di Hard), va nel territorio
+  raggiungibile (mossa validata) di valore massimo sicuro: nessun attacco di terra possibile, oppure difensori veri e tenibile;
+  valore dimezzato se c'e' gia' una AA. Nessun territorio sicuro: resta dove l'ha messa Hard.
+- Attivazione: interruttore `non_combattenti_al_sicuro` ACCESO di default, per tutte le nazioni di "Pro+ (Europe 1940)" e
+  "Pro+ Stratega LLM" (passa da `LeveP13.accesa`: anche con Pro+ nudo); spegnibile con `--stratega-spento`. "Hard" e
+  "Pro+ (AI)" semplice invariate. ATTENZIONE: cambia la linea di base delle prossime run autoplay (tutte le configurazioni).
+- Diario: riga "Unita' non combattenti (contraeree) tolte da territori dove sarebbero rimaste sole..." + evento JSON
+  `non_combattenti_al_sicuro`.
+- Test: `NonCombattentiAlSicuroTest` (7 + 1 riproduzione attiva solo con `PROPLUS_SALVATAGGIO`=.tsvg e
+  `PROPLUS_SALVATAGGIO_NAZIONI`), `NudoHardTest` (la terza prova ammette `protectsNonCombatants: true vs false`).
+- Riproduzione sul salvataggio di Matteo (R9, non combattimento simulato dalla posizione salvata, 3 ripetizioni, AA "sole" =
+  nessuna unita' che combatte nel territorio finale e unita' nemiche di terra entro 2 territori): Germania interruttore spento
+  `Baltic States 1 AA, Romania 1 AA` (3/3), acceso nessuna (3/3); Italia nessuna in entrambi i casi da questa posizione
+  (le sue AA in Belarus erano gia' li'). Nota: il test di riproduzione sposta il round della sequenza (stampa R14 dopo il primo
+  caso) cercando il passo "Non Combat Move": irrilevante per le unita', da sistemare se si riusa.
+- Ambiente locale (PC di Matteo, sessione Claude Code): JDK Temurin 25.0.5 scaricato in `C:\Users\matte\.jdks`, repo clonato in
+  `C:\Users\matte\progetti\triplea-src`.

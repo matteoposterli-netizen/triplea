@@ -82,6 +82,9 @@ class ProNonCombatMoveAi {
    */
   private final Map<Unit, Territory> airStaged = new HashMap<>();
 
+  /** Pro+: {@link ProTuning#protectsNonCombatants} for this non-combat move. */
+  private boolean protectsNonCombatants;
+
   ProNonCombatMoveAi(final AbstractProAi ai) {
     calc = ai.getCalc();
     proData = ai.getProData();
@@ -112,6 +115,15 @@ class ProNonCombatMoveAi {
     // Find number of units in each move territory that can't move and all infra units
     findUnitsThatCantMove(purchaseTerritories, proData.getPurchaseOptions().getLandOptions());
     final Map<Unit, Set<Territory>> infraUnitMoveMap = findInfraUnitsThatCanMove();
+
+    // Pro+: where the own units that cannot fight land units could go (before the assignments)
+    protectsNonCombatants = proData.getTuning().protectsNonCombatants(proData);
+    final Map<Unit, Set<Territory>> nonCombatantOptions = new LinkedHashMap<>();
+    if (protectsNonCombatants) {
+      territoryManager.getDefendOptions().getUnitMoveMap().entrySet().stream()
+          .filter(e -> ProNonCombatantGuard.nonCombatant(player).test(e.getKey()))
+          .forEach(e -> nonCombatantOptions.put(e.getKey(), new LinkedHashSet<>(e.getValue())));
+    }
 
     // Try to have one land unit in each territory that is bordering an enemy territory
     final List<Territory> movedOneDefenderToTerritories =
@@ -260,6 +272,19 @@ class ProNonCombatMoveAi {
 
     // Determine where to move infra units
     factoryMoveMap = moveInfraUnits(isCombatMove, factoryMoveMap, infraUnitMoveMap);
+
+    // Pro+: the units that cannot fight land units do not stay alone where the enemy can attack
+    if (protectsNonCombatants) {
+      final List<ProNonCombatantGuard.Move> safe =
+          ProNonCombatantGuard.apply(
+              proData,
+              isCombatMove,
+              nonCombatantOptions,
+              territoryManager.getDefendOptions().getTerritoryMap(),
+              territoryManager.getDefendOptions().getUnitMoveMap(),
+              territoryManager.getEnemyAttackOptions());
+      proData.getRecorder().nonCombatantsMoved(proData, safe);
+    }
 
     // Log a warning if any units not assigned to a territory (skip infrastructure for now)
     for (final Unit u : territoryManager.getDefendOptions().getUnitMoveMap().keySet()) {
@@ -466,9 +491,12 @@ class ProNonCombatMoveAi {
     final Map<Unit, Set<Territory>> sortedUnitMoveOptions =
         ProSortMoveOptionsUtils.sortUnitMoveOptions(proData, unitMoveMap);
 
-    // Set unit with the fewest move options in each territory
+    // Set unit with the fewest move options in each territory (Pro+: never a unit that cannot
+    // fight land units, e.g. an AA gun)
+    final Predicate<Unit> canDefend =
+        protectsNonCombatants ? ProNonCombatantGuard.nonCombatant(player).negate() : u -> true;
     for (final Unit unit : sortedUnitMoveOptions.keySet()) {
-      if (Matches.unitIsLand().test(unit)) {
+      if (Matches.unitIsLand().test(unit) && canDefend.test(unit)) {
         for (final Territory t : sortedUnitMoveOptions.get(unit)) {
           final int unitValue = proData.getUnitValue(unit.getType());
           final int production =

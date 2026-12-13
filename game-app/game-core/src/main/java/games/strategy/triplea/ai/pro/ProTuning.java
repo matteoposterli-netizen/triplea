@@ -477,4 +477,15 @@ public interface ProTuning {
       final Territory from,
       final Territory target,
       final boolean carrier) {}
+
+  /**
+   * Pro+ (fix "non combattenti soli"): the non-combat move never uses an own land unit that cannot
+   * fight land units (defense 0, e.g. the AA guns) as the one defender of a border territory, and
+   * at the end moves such units out of a territory an enemy land attack can reach where no unit
+   * able to fight stays with them ({@link ProNonCombatantGuard}). Never by default: Hard leaves
+   * them there.
+   */
+  default boolean protectsNonCombatants(final ProData proData) {
+    return false;
+  }
 }

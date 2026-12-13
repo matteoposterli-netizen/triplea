@@ -200,6 +200,17 @@ public final class ProPlusTuning implements ProTuning {
     }
   }
 
+  /**
+   * Fix "non combattenti soli" (12/12): the AA guns (and every land unit with defense 0) never stay
+   * alone where an enemy land attack can reach them. Switch {@code non_combattenti_al_sicuro}, ON
+   * by default for every nation of "Pro+ (Europe 1940)" / "Pro+ Stratega LLM", also with Pro+ nudo.
+   */
+  @Override
+  public boolean protectsNonCombatants(final ProData proData) {
+    return LeveP13.accesa(
+        proData.getData(), proData.getPlayer(), StrategaInterruttori.NON_COMBATTENTI_AL_SICURO);
+  }
+
   /** Step P16 (A): Germany's fast purchase (calculator of the turn, outcome for the register). */
   private final GermaniaVeloce.Stato p16 = new GermaniaVeloce.Stato();
 

@@ -105,7 +105,8 @@ class NudoHardTest extends AbstractClientSettingTestCase {
    * as Hard through a whole turn, with the shadow campaign planner on. The only answers different
    * from Hard's are the two the strategist's budget gives (measured in R0 as "operation" answers):
    * the cap of the strategy PUs (inert without operations) and the nation's capital always in the
-   * defense lists.
+   * defense lists. Fix of 12/12: also the AA guns kept out of territories where they would be alone
+   * ({@code protectsNonCombatants}, switch on by default for the strategist's nations).
    */
   @Test
   void axisStrategaWithoutKeyAnswersAsHardWithTheShadowOn() {
@@ -136,7 +137,8 @@ class NudoHardTest extends AbstractClientSettingTestCase {
                 m.startsWith("strategyCapPercent: ")
                     || (m.startsWith("defenseLists: ")
                         && m.contains("mustHold=[Germany]")
-                        && m.contains("expendable=[]")));
+                        && m.contains("expendable=[]"))
+                    || m.equals("protectsNonCombatants: true vs false"));
   }
 
   /**
