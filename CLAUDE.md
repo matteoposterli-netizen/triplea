@@ -7612,8 +7612,8 @@ in prima linea da Germania, Italia e Russia (es. R5 Italia 4 AA Eastern Poland -
   `PROPLUS_SALVATAGGIO_NAZIONI`), `NudoHardTest` (la terza prova ammette `protectsNonCombatants: true vs false`).
 - Riproduzione sul salvataggio di Matteo (R9, non combattimento simulato dalla posizione salvata, 3 ripetizioni, AA "sole" =
   nessuna unita' che combatte nel territorio finale e unita' nemiche di terra entro 2 territori): Germania interruttore spento
-  `Baltic States 1 AA, Romania 1 AA` (3/3), acceso nessuna (3/3); Italia nessuna in entrambi i casi da questa posizione
-  (le sue AA in Belarus erano gia' li'). Nota: il test di riproduzione sposta il round della sequenza (stampa R14 dopo il primo
-  caso) cercando il passo "Non Combat Move": irrilevante per le unita', da sistemare se si riusa.
+  `Baltic States 1 AA, Romania 1 AA` (3/3). Il caso "acceso" NON e' stato misurato sul R9: nel frattempo Matteo ha sovrascritto il
+  salvataggio sul Desktop (ora R14, 18:09): al R14 nessuna AA sola ne' per la Germania ne' per l'Italia, con e senza fix
+  (posizione non discriminante). Il test ora ricarica il salvataggio a ogni ripetizione.
 - Ambiente locale (PC di Matteo, sessione Claude Code): JDK Temurin 25.0.5 scaricato in `C:\Users\matte\.jdks`, repo clonato in
   `C:\Users\matte\progetti\triplea-src`.

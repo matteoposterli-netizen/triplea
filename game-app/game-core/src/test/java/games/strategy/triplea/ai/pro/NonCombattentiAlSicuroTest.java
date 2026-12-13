@@ -190,24 +190,27 @@ class NonCombattentiAlSicuroTest extends AbstractClientSettingTestCase {
             System.getenv("PROPLUS_SALVATAGGIO_NAZIONI"), "Germans,Italians");
     for (final String nation : nations.split(",")) {
       for (final boolean on : List.of(false, true)) {
-        final GameData save =
-            games.strategy.engine.framework.GameDataManager.loadGame(Path.of(path)).orElseThrow();
-        final GamePlayer player = save.getPlayerList().getPlayerId(nation);
-        Stratega.registra(save, player);
-        final String alliance =
-            games.strategy.triplea.ai.proplus.ProPlusSettings.allianceOf(save, player)
-                .orElseThrow();
-        StrategaInterruttori.set(
-            save.getProperties(), alliance, on ? "" : "non_combattenti_al_sicuro");
         final List<String> alone = new java.util.ArrayList<>();
+        int round = 0;
         for (int run = 0; run < 3; run++) {
+          // a fresh copy of the save every run: the simulated move changes the sequence
+          final GameData save =
+              games.strategy.engine.framework.GameDataManager.loadGame(Path.of(path)).orElseThrow();
+          round = save.getSequence().getRound();
+          final GamePlayer player = save.getPlayerList().getPlayerId(nation);
+          Stratega.registra(save, player);
+          final String alliance =
+              games.strategy.triplea.ai.proplus.ProPlusSettings.allianceOf(save, player)
+                  .orElseThrow();
+          StrategaInterruttori.set(
+              save.getProperties(), alliance, on ? "" : "non_combattenti_al_sicuro");
           alone.add(aloneAfterNonCombat(save, player));
         }
         System.out.println(
             "RIPRODUZIONE "
                 + nation
                 + " round "
-                + save.getSequence().getRound()
+                + round
                 + " interruttore "
                 + (on ? "ACCESO" : "spento")
                 + ": "
