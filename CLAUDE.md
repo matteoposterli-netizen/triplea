@@ -7651,3 +7651,7 @@ USA in Norvegia R5 e sbarchi continui, bombardamenti strategici su Germany/Weste
 - Test: `LeveAlleatiFortiTest` (dati, tutto spento = niente, casella, regole pure), `StrategistPanelTest` (terza casella).
 - Misura: `[provaforti]` = F1 e F0 x semi 2989-2998 (calibrazione); `[completa]` = F1 e F0 x semi 2999-3148 contro Asse
   G90R esplicito, fino alla vittoria (tetto 60 round). Riferimento P16b G90R: 94/150 vittorie Asse.
+- CI: run 49146066318 (commit 53c8f1f) fallita al passo "Run tests" (log non leggibile senza accesso; in locale verdi
+  `:ai`, `:game-headed`, `:proplus-autoplay` e 776/777 test AI di game-core: l'unico fallito, `HardNeutralityGoldenTest`, e'
+  un confronto di fine riga CRLF solo su Windows). Run 49151059222 (commit 68533aa di un altro lavoro, che contiene questo fix)
+  verde: release `proplus-latest` pubblicata 13/12 19:19 UTC.
