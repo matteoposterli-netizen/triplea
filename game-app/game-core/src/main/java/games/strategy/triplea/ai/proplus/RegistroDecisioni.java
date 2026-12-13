@@ -145,6 +145,7 @@ public final class RegistroDecisioni {
           "FORTI_BOMB_BASE",
           "FORTI_FORTEZZA_RACCOLTA",
           "FORTI_FORTEZZA_PIAZZATE",
+          "FORTI_FORTEZZA_RITIRATA",
           "FORTI_CONTR_RINUNCIA",
           "FORTI_CONTR_ESEGUITO",
           // step P13

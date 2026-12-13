@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
@@ -75,9 +76,28 @@ public final class LeningradoFortezza {
         .and(u -> u.getUnitAttachment().getDefense(player) > 0);
   }
 
+  /**
+   * The turns in which the fortress was left to Hard (enemy win at least {@code
+   * soglia_ritirata_pct}): game identity, nation, round. Read by the placement of the same turn.
+   */
+  private static final Set<String> RITIRATE = ConcurrentHashMap.newKeySet();
+
+  private static String chiave(final GameState data, final GamePlayer player) {
+    return System.identityHashCode(data)
+        + "|"
+        + player.getName()
+        + "|"
+        + data.getSequence().getRound();
+  }
+
+  /** The retreat (pure rule): the enemy's estimated win on the stack at least the threshold. */
+  static boolean ritirata(final double enemyWin, final double threshold) {
+    return enemyWin >= threshold;
+  }
+
   /** In the window: the own land units in the fortress (out of Hard's attacks and moves). */
   public static Set<Unit> trattenute(final GameState data, final GamePlayer player) {
-    if (!attivo(data, player)) {
+    if (!attivo(data, player) || RITIRATE.contains(chiave(data, player))) {
       return Set.of();
     }
     return fortezza(data, player)
@@ -105,6 +125,24 @@ public final class LeningradoFortezza {
       final Territory f = fort.get();
       final Optional<Territory> capital = LeveP15.capitale(data, player);
       final int before = f.getMatches(difensore(player)).size();
+      // step ALLEATI FORTI, calibration: a stack the enemy takes anyway is left to Hard
+      final double threat = vittoriaNemica(proData, calc, f, player);
+      if (ritirata(threat, c.sogliaRitirata())) {
+        RITIRATE.add(chiave(data, player));
+        final JsonObject row = new JsonObject();
+        row.addProperty("fortezza", f.getName());
+        row.addProperty("unita", before);
+        row.addProperty("vittoria_nemica_pct", LeveAlleatiForti.r1(threat));
+        row.addProperty("soglia_pct", c.sogliaRitirata());
+        LeveAlleatiForti.registra(
+            data,
+            player,
+            LeveAlleatiForti.TIPO_FORTEZZA,
+            "FORTI_FORTEZZA_RITIRATA",
+            "fortezza lasciata a Hard: il nemico la prende comunque",
+            row);
+        return held;
+      }
       final Predicate<Territory> through =
           t ->
               !t.isWater()
@@ -194,13 +232,22 @@ public final class LeningradoFortezza {
     return held;
   }
 
+  /** The enemy's best attack next turn on the stack, win percent (0 with no attacker). */
+  private static double vittoriaNemica(
+      final ProData proData, final ProOddsCalculator calc, final Territory f, final GamePlayer p) {
+    final LeveItalia.Minaccia m = LeveItalia.minaccia(proData, calc, f);
+    return m.vuota() ? 0 : LeveItalia.vittoria(proData, calc, f, m, LeveP15.difensori(f, p));
+  }
+
   /** Placement before Hard's: the bought land units of the data's types in the fortress. */
   public static void piazzamento(final ProData proData, final IAbstractPlaceDelegate del) {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     try {
       final Optional<Territory> fort = fortezza(data, player);
-      if (fort.isEmpty() || !fort.get().anyUnitsMatch(Matches.unitCanProduceUnits())) {
+      if (fort.isEmpty()
+          || !fort.get().anyUnitsMatch(Matches.unitCanProduceUnits())
+          || RITIRATE.contains(chiave(data, player))) {
         return;
       }
       final LeveAlleatiForti.Config c = LeveAlleatiForti.Config.get();

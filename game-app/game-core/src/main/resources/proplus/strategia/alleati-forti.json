@@ -47,9 +47,11 @@
       "tipi_piazzamento": [
         "infantry",
         "artillery"
-      ]
+      ],
+      "soglia_ritirata_pct": 70
     },
-    "origine": "partita vera del 12/12: 34 difensori russi a Leningrado al R5, la Germania vince ma passa da 55 a 14 unita' (TUV reale -16 contro +49 stimato). Finestra R1-R5 (attacco tedesco atteso R4-R5), raccolta dai territori russi o alleati entro 3 passi di terra (Mosca esclusa), obiettivo >= 30 unita' (criterio dello step)"
+    "origine": "partita vera del 12/12: 34 difensori russi a Leningrado al R5, la Germania vince ma passa da 55 a 14 unita' (TUV reale -16 contro +49 stimato). Finestra R1-R5 (attacco tedesco atteso R4-R5), raccolta dai territori russi o alleati entro 3 passi di terra (Mosca esclusa), obiettivo >= 30 unita' (criterio dello step)",
+    "origine_ritirata": "calibrazione locale 13/12 (semi 2990-2992, F1 contro G90R): senza ritirata la Germania attacca Novgorod al R5 con 52-74 unita' (vittoria stimata 100% al turno russo R4), la Russia perde ~40 unita' (TUV russo R5 ~180 contro ~350 senza la regola) e Mosca cade al R7 in 2 partite su 3. Con la vittoria nemica stimata >= soglia al turno russo la fortezza e' lasciata a Hard (niente raccolta, niente trattenute, niente piazzamento): Hard la sgombra come fa da solo (F0: 33 -> 1 al R4). Principio di Matteo: la Russia difende le fabbriche del fronte, poi ripiega su Mosca con quanta piu' fanteria possibile"
   },
   "contrattacco": {
     "valore": {

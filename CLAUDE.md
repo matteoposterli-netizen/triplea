@@ -7649,9 +7649,19 @@ USA in Norvegia R5 e sbarchi continui, bombardamenti strategici su Germany/Weste
 - Partita locale (seme 2989, 7 round, F1 contro G90R): Novgorod 17/24/37/40/43 unita' R1-R5; incursioni USA 2 + UK 2 per round
   dal R5 (danni 4-16 per incursione); primo sbarco USA di 8 unita' in Morocco al R5; contrattacco eseguito al R7.
 - Test: `LeveAlleatiFortiTest` (dati, tutto spento = niente, casella, regole pure), `StrategistPanelTest` (terza casella).
-- Misura: `[provaforti]` = F1 e F0 x semi 2989-2998 (calibrazione); `[completa]` = F1 e F0 x semi 2999-3148 contro Asse
-  G90R esplicito, fino alla vittoria (tetto 60 round). Riferimento P16b G90R: 94/150 vittorie Asse.
-- CI: run 49146066318 (commit 53c8f1f) fallita al passo "Run tests" (log non leggibile senza accesso; in locale verdi
+- Calibrazione. CI `[provaforti]` (run 49151059222, versione SENZA ritirata, 10+10 partite complete): vittorie Asse F1 7/10 =
+  F0 7/10; Mosca <= R10 F1 7/10 contro F0 4/10; Novgorod >= 30 a R4-R5 10/10 contro 0/10; riparazioni tedesche <= R14
+  185 contro 26 PU; Norvegia alleata <= R5 5/10 (F0 6/10, obiettivo NON raggiunto, leva esistente non toccata); sbarco USA
+  >= 6 <= R6 10/10. Contatore incursioni del monitor a 0 per un errore (il tipo della battaglia e' il `toString` Lombok
+  "IBattle.BattleType.BOMBING_RAID(...)"): corretto con `contains`. Locale (semi 2990-2992, 10 round): la Germania attacca
+  Novgorod al R5 con 52-74 unita' (vittoria stimata 100% al turno russo R4), TUV russo R5 ~180 contro ~350 di F0.
+  Correzione: `soglia_ritirata_pct` 70 (dati): con la vittoria nemica stimata >= soglia al turno russo la fortezza e'
+  lasciata a Hard per quel turno (niente raccolta, trattenute, piazzamento; riga `FORTI_FORTEZZA_RITIRATA`). Dopo la
+  correzione (locale, 3+3 partite): Mosca cade comunque presto in 2/3 (F0 1/3): campione minimo, decide la run lunga.
+- Misura: `[provaforti]` = F1 e F0 x semi 2989-2998; `[completa]` = F0, F1, F2 x semi 2999-3148 (450 partite) contro Asse
+  G90R esplicito, fino alla vittoria (tetto 60 round). F2 = Alleati consigliati + solo `bombardamento_germania` (F1 - F2 =
+  la fortezza). Riferimento P16b G90R: 94/150 vittorie Asse (prima del fix non combattenti: il confronto vero e' con F0).
+- CI (fix non combattenti, nota dell'altro lavoro): run 49146066318 (commit 53c8f1f) fallita al passo "Run tests" (log non leggibile senza accesso; in locale verdi
   `:ai`, `:game-headed`, `:proplus-autoplay` e 776/777 test AI di game-core: l'unico fallito, `HardNeutralityGoldenTest`, e'
   un confronto di fine riga CRLF solo su Windows). Run 49151059222 (commit 68533aa di un altro lavoro, che contiene questo fix)
   verde: release `proplus-latest` pubblicata 13/12 19:19 UTC.

@@ -49,7 +49,8 @@ final class MonitorForti {
     int raids = 0;
     for (final JsonElement e : roundBattles) {
       final JsonObject b = e.getAsJsonObject();
-      if ("BOMBING_RAID".equals(b.get("tipo").getAsString())
+      // the record's type is Lombok's toString: "IBattle.BattleType.BOMBING_RAID(type=...)"
+      if (b.get("tipo").getAsString().contains("BOMBING_RAID")
           && BOMBARDIERI.contains(b.get("attaccante").getAsString())
           && BERSAGLI.contains(b.get("territorio").getAsString())) {
         raids++;

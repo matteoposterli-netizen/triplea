@@ -125,6 +125,9 @@ class LeveAlleatiFortiTest extends AbstractClientSettingTestCase {
     assertThat(LeningradoFortezza.isolato(20, 20, 1.0)).isTrue();
     assertThat(LeningradoFortezza.isolato(20, 21, 1.0)).isFalse();
     assertThat(LeningradoFortezza.isolato(0, 0, 1.0)).isFalse();
+    assertThat(LeningradoFortezza.ritirata(70, 70)).isTrue();
+    assertThat(LeningradoFortezza.ritirata(69.9, 70)).isFalse();
+    assertThat(LeveAlleatiForti.Config.get().sogliaRitirata()).isEqualTo(70);
   }
 
   private GamePlayer player(final String name) {

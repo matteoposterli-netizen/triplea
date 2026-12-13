@@ -18,14 +18,15 @@ import org.triplea.proplus.autoplay.RiepilogoGenerale.Game;
  * Step ALLEATI FORTI: the block {@code forti} of one game and the section "Alleati forti" of the
  * general summary. Every nation "Pro+ (Europe 1940)" with the profile boxes: Allies = "forti" (F1,
  * the box "Alleati forti") or "si" (F0, the box "Alleati consigliati", the control); the Axis plays
- * the recommended Axis of P16b (G90R). The targets of the step: Norway Allied by round 5, the first
- * US landing of at least 6 units by round 6, Russians in Novgorod at rounds 4-5 (30), 2-4 raids per
- * round on Germany from round 5, the German repairs.
+ * the recommended Axis of P16b (G90R). F2 = F0 + bombardamento_germania only (the fortress isolated
+ * by difference with F1). The targets of the step: Norway Allied by round 5, the first US landing
+ * of at least 6 units by round 6, Russians in Novgorod at rounds 4-5 (30), 2-4 raids per round on
+ * Germany from round 5, the German repairs.
  */
 final class ConfrontoForti {
   private ConfrontoForti() {}
 
-  static final List<String> CONFIG = List.of("F0", "F1");
+  static final List<String> CONFIG = List.of("F0", "F1", "F2");
   static final Set<String> ALLEATI = Set.of("British", "Americans", "Russians", "French");
   static final int SBARCO_MINIMO = 6;
   static final int NOVGOROD_OBIETTIVO = 30;
@@ -49,7 +50,11 @@ final class ConfrontoForti {
     if ("forti".equalsIgnoreCase(allies)) {
       return "F1";
     }
-    return "si".equalsIgnoreCase(allies) ? "F0" : null;
+    if (!"si".equalsIgnoreCase(allies)) {
+      return null;
+    }
+    // F2: "Alleati consigliati" + bombardamento_germania only (the fortress isolated by difference)
+    return ConfrontoP12.accesi(json, "Allies").contains("bombardamento_germania") ? "F2" : "F0";
   }
 
   static boolean applicabile(final List<Game> games) {
@@ -171,7 +176,8 @@ final class ConfrontoForti {
         "Tutte le nazioni \"Pro+ (Europe 1940)\"; Asse = Asse consigliato di P16b (G90R: impegno +"
             + " assedio + germania_veloce Q90 + guerra_russia_r3). F1 = casella \"Alleati forti\""
             + " (8 consigliati + bombardamento_germania + leningrado_fortezza), F0 = casella"
-            + " \"Alleati consigliati\" (controllo). Riferimento P16b G90R: "
+            + " \"Alleati consigliati\" (controllo), F2 = F0 + bombardamento_germania (senza fortezza)."
+            + " Riferimento P16b G90R: "
             + RIF_VITTORIE
             + "/"
             + RIF_VALIDE
