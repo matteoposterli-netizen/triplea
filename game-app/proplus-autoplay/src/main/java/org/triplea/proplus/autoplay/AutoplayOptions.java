@@ -51,7 +51,8 @@ import javax.annotation.Nullable;
  * --profilo-caselle A=si|no,..  step PF1: the two boxes of the panel written in a user profile
  *                      of the game's own (output/profilo) through the panel's code: Allies =
  *                      "Alleati consigliati", Axis = "Asse consigliato"; read by the player type
- *                      europa1940 ("Pro+ (Europe 1940)")
+ *                      europa1940 ("Pro+ (Europe 1940)"); Allies=forti (step ALLEATI FORTI) also
+ *                      ticks the box "Alleati forti" (Alleati consigliati + the two new rules)
  * --quota-veloce A=P,..  step P16: the share Q (percent) of the land purchase in fast units of
  *                      the switch germania_veloce per alliance (default: the data file, 70)
  * </pre>

@@ -126,13 +126,27 @@ public final class RegistroDecisioni {
           "p16_veloce",
           "p16_guerra",
           // step PF1
-          "tracciamento");
+          "tracciamento",
+          // step ALLEATI FORTI
+          "forti_bombardamento",
+          "forti_fortezza",
+          "forti_contrattacco");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
       Set.of(
           // step PF1
           "PF1_TURNO",
+          // step ALLEATI FORTI
+          "FORTI_BOMB_ACQUISTO",
+          "FORTI_BOMB_NO",
+          "FORTI_BOMB_ESITO",
+          "FORTI_BOMB_TURNO",
+          "FORTI_BOMB_BASE",
+          "FORTI_FORTEZZA_RACCOLTA",
+          "FORTI_FORTEZZA_PIAZZATE",
+          "FORTI_CONTR_RINUNCIA",
+          "FORTI_CONTR_ESEGUITO",
           // step P13
           "P13_TARANTO",
           "P13_TARANTO_NO",

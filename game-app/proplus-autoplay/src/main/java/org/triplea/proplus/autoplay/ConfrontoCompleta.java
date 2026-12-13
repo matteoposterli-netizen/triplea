@@ -155,6 +155,14 @@ final class ConfrontoCompleta {
         md.append("\n(tabelle P3 non scritte: ").append(e).append(")\n");
       }
     }
+    // step ALLEATI FORTI: F1 (Alleati forti) against F0 (Alleati consigliati), Axis G90R
+    if (ConfrontoForti.applicabile(games)) {
+      try {
+        ConfrontoForti.write(md, games);
+      } catch (final RuntimeException e) {
+        md.append("\n(tabelle Alleati forti non scritte: ").append(e).append(")\n");
+      }
+    }
     // step P16: Germany fast and the war on Russia from round 3 (G0, G70, G90, GR, G70R, G90R)
     if (ConfrontoP16.applicabile(games)) {
       try {
@@ -183,7 +191,8 @@ final class ConfrontoCompleta {
     if (ConfrontoP14.applicabile(games)
         && !ConfrontoPv1.applicabile(games)
         && !ConfrontoP15.applicabile(games)
-        && !ConfrontoP16.applicabile(games)) {
+        && !ConfrontoP16.applicabile(games)
+        && !ConfrontoForti.applicabile(games)) {
       try {
         ConfrontoP14.write(md, games);
       } catch (final RuntimeException e) {
@@ -223,7 +232,9 @@ final class ConfrontoCompleta {
       }
     }
     // step P7: no neutrals, the UK's bridgehead, the UK's troops ready (every configuration)
-    if (ConfrontoP7.applicabile(games) && !ConfrontoP16.applicabile(games)) {
+    if (ConfrontoP7.applicabile(games)
+        && !ConfrontoP16.applicabile(games)
+        && !ConfrontoForti.applicabile(games)) {
       try {
         ConfrontoP7.write(md, games);
       } catch (final RuntimeException e) {

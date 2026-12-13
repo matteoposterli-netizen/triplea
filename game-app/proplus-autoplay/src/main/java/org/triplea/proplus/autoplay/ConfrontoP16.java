@@ -42,6 +42,10 @@ final class ConfrontoP16 {
       return null;
     }
     final JsonObject p = json.getAsJsonObject("parametri");
+    if (p.has("profilo_caselle")) {
+      // step ALLEATI FORTI: games with the profile boxes belong to ConfrontoForti
+      return null;
+    }
     final JsonObject tipi = p.has("tipi") ? p.getAsJsonObject("tipi") : new JsonObject();
     for (final String alliance : List.of("Axis", "Allies")) {
       if (!tipi.has(alliance)

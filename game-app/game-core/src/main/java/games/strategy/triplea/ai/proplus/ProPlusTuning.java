@@ -490,6 +490,11 @@ public final class ProPlusTuning implements ProTuning {
    */
   @Override
   public Optional<ProPurchaseOrders> purchaseOrders(final ProData proData) {
+    // step ALLEATI FORTI: the mandatory bombers on top of every other order (switch off: nothing)
+    return BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData));
+  }
+
+  private Optional<ProPurchaseOrders> purchaseOrdersBase(final ProData proData) {
     // step P12: Italy's balance (sea task, capital's minimum; with only the capital's lever its
     // units are added to the commitment's orders)
     final Optional<ProPurchaseOrders> italy =
@@ -588,6 +593,10 @@ public final class ProPlusTuning implements ProTuning {
       BombardamentoMosca.bombarda(proData, attackMap);
     } else {
       Assedio.bombarda(proData, attackMap);
+    }
+    // step ALLEATI FORTI: the raids on Germany's factories (switch "bombardamento_germania")
+    if (BombardamentoGermania.attivo(proData.getData(), proData.getPlayer())) {
+      BombardamentoGermania.bombarda(proData, attackMap);
     }
     // step P14: a carrier place for every air unit that can land only on a carrier
     if (AereiCorretti.attivo(proData.getData(), proData.getPlayer())) {
@@ -901,7 +910,36 @@ public final class ProPlusTuning implements ProTuning {
 
   @Override
   public java.util.Set<Unit> combatHeldUnits(final ProData proData) {
-    return withPonteAlleato(proData, combatHeldUnitsBase(proData));
+    return withAlleatiForti(proData, withPonteAlleato(proData, combatHeldUnitsBase(proData)));
+  }
+
+  /**
+   * Step ALLEATI FORTI: the bombers of the raids and the fortress' stack stay out of Hard's
+   * attacks; nothing with the switches off.
+   */
+  private static java.util.Set<Unit> withAlleatiForti(
+      final ProData proData, final java.util.Set<Unit> units) {
+    final GamePlayer player = proData.getPlayer();
+    if (player == null) {
+      return units;
+    }
+    final java.util.Set<Unit> extra = new java.util.LinkedHashSet<>();
+    try {
+      if (BombardamentoGermania.attivo(proData.getData(), player)) {
+        extra.addAll(BombardamentoGermania.trattenute(proData));
+      }
+      if (LeningradoFortezza.attivo(proData.getData(), player)) {
+        extra.addAll(LeningradoFortezza.trattenute(proData.getData(), player));
+      }
+    } catch (final RuntimeException e) {
+      games.strategy.triplea.ai.pro.logging.ProLogger.warn("[Pro+] Alleati forti, held: " + e);
+    }
+    if (extra.isEmpty()) {
+      return units;
+    }
+    final java.util.Set<Unit> all = new java.util.LinkedHashSet<>(units);
+    all.addAll(extra);
+    return java.util.Set.copyOf(all);
   }
 
   private java.util.Set<Unit> combatHeldUnitsBase(final ProData proData) {

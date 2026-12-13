@@ -308,6 +308,15 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   difensore di frontiera", passata finale prima di `doMove`), `ProDecisionRecorder.nonCombatantsMoved` (riga nel diario,
   evento `non_combattenti_al_sicuro`), interruttore `StrategaInterruttori.NON_COMBATTENTI_AL_SICURO` ACCESO di default
   (anche con Pro+ nudo). Vedi "Step FIX NON COMBATTENTI SOLI" nel log.
+- Step ALLEATI FORTI (13/12, dalla partita vera del 12/12): `ai/proplus/LeveAlleatiForti` (dati
+  `proplus/strategia/alleati-forti.json`, interruttori, registro), `BombardamentoGermania` (`bombardamento_germania`: ordini
+  d'acquisto dei bombardieri, incursioni nell'hook `reviewAttacks`, bombardieri trattenuti, basi nel non combattimento),
+  `LeningradoFortezza` (`leningrado_fortezza`: raccolta a Novgorod R1-R5, piazzamento, contrattacco sugli stack isolati DOPO
+  Hard). Agganci: `ProPlusTuning` (`purchaseOrders` -> `BombardamentoGermania.ordini`, `reviewAttacks`, `combatHeldUnits` con
+  `withAlleatiForti`), `ProPlusAi` (acquisto, `playLevers`, `playFortressCounterattack`, `place`). Nessun aggancio in `ai/pro`.
+  `Stratega.ALLEATI_FORTI` (= 8 consigliati + 2), terza casella "Alleati forti" (`ProfiloStratega.alleatiForti`, spenta di
+  default), autoplay `--profilo-caselle Allies=forti`, `MonitorForti`, `ConfrontoForti` (blocco `forti`, sezione "Alleati
+  forti"), modalita' CI `[provaforti]` e `[completa]` (F1/F0). Vedi "Step ALLEATI FORTI" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7617,3 +7626,28 @@ in prima linea da Germania, Italia e Russia (es. R5 Italia 4 AA Eastern Poland -
   (posizione non discriminante). Il test ora ricarica il salvataggio a ogni ripetizione.
 - Ambiente locale (PC di Matteo, sessione Claude Code): JDK Temurin 25.0.5 scaricato in `C:\Users\matte\.jdks`, repo clonato in
   `C:\Users\matte\progetti\triplea-src`.
+
+### Step ALLEATI FORTI — casella "Alleati forti": bombardamento della Germania e fortezza di Leningrado (2026-12-13)
+
+Origine: partita vera di Matteo del 12/12 (Alleati umani contro Asse consigliato G90R, Berlino presa al R14; analisi in
+`/mnt/project-files/analisi-partita-vera-12dic.md`). Tre cose fatte da Matteo: stack russo a Novgorod R5 (34 difensori),
+USA in Norvegia R5 e sbarchi continui, bombardamenti strategici su Germany/Western Germany dal R5 (~210 PU di riparazioni).
+- Casella "Alleati forti" = `Stratega.ALLEATI_FORTI` = gli 8 Alleati consigliati + `bombardamento_germania` +
+  `leningrado_fortezza`. Accesa vale al posto di "Alleati consigliati". Spenta di default; "Alleati consigliati" invariata.
+- Interruttori esistenti valutati: gia' dentro (consigliati) norvegia_presto, norvegia_esposta, ponte_alleato. Esclusi:
+  usa_pronti (P4 nessun effetto, 20/40 contro 17/40; superata da usa_proporzione), usa_carico (ablazione PV1 -3 su 40, sbarchi
+  USA 213 -> 174), russia_fronte (P4 nessun effetto, 17/40; il contrattacco si sovrappone a leningrado_fortezza).
+- `bombardamento_germania` (USA e Regno Unito, dati in `alleati-forti.json`): dal R3 ordine obbligatorio di bombardieri fino a
+  4 (USA) / 3 (UK), al massimo 2 per turno, nella fabbrica indicata; dal R5, in guerra, i bombardieri sono tolti dagli attacchi
+  di Hard e fanno incursioni su Western Germany e Germany (ripartiti sul danno ancora possibile, 5,5 medio, minimo 3), con
+  scorta di caccia liberi fino al numero di intercettori; bersaglio saltato se gli intercettori superano bombardieri + scorta.
+  Dal R4 i bombardieri fuori portata volano alla base alleata sicura (vittoria nemica < 30%) da cui arrivano a piu' bersagli.
+- `leningrado_fortezza` (Russia): R1-R5 le unita' di terra entro 3 territori (capitale esclusa) vanno a Novgorod o si
+  avvicinano, fanteria e artiglieria piazzate li' fino alla capacita' della fabbrica; le unita' della fortezza sono tolte dagli
+  attacchi di Hard. In guerra con la Germania, dopo Hard: contrattacco sugli stack dell'Asse isolati (sostegno vicino <= 1x il
+  TUV dello stack) entro 2 territori, regole di P15 (`LeveP15.esegue`: vittoria >= 60%, rapporto TUV 1,3).
+- Partita locale (seme 2989, 7 round, F1 contro G90R): Novgorod 17/24/37/40/43 unita' R1-R5; incursioni USA 2 + UK 2 per round
+  dal R5 (danni 4-16 per incursione); primo sbarco USA di 8 unita' in Morocco al R5; contrattacco eseguito al R7.
+- Test: `LeveAlleatiFortiTest` (dati, tutto spento = niente, casella, regole pure), `StrategistPanelTest` (terza casella).
+- Misura: `[provaforti]` = F1 e F0 x semi 2989-2998 (calibrazione); `[completa]` = F1 e F0 x semi 2999-3148 contro Asse
+  G90R esplicito, fino alla vittoria (tetto 60 round). Riferimento P16b G90R: 94/150 vittorie Asse.

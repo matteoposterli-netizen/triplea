@@ -138,6 +138,7 @@ final class Monitor {
   private final MonitorP12 p12;
   private final MonitorP13 p13;
   private final MonitorP16 p16;
+  private final MonitorForti forti;
   private final MonitorPv1 pv1;
   private final MonitorUsaPorto usaPorto;
 
@@ -207,6 +208,7 @@ final class Monitor {
     this.p12 = new MonitorP12(data, this::allianceOf);
     this.p13 = new MonitorP13(data);
     this.p16 = new MonitorP16(data);
+    this.forti = new MonitorForti(data);
     this.pv1 = new MonitorPv1(data);
     this.usaPorto = new MonitorUsaPorto(data, this::costs);
     // reverse name order: Axis before Allies, as in the plans (Asse / Alleati)
@@ -1018,6 +1020,8 @@ final class Monitor {
       json.add("p15usa", usaPorto.snapshot(round));
       // step P16: Germans in the east (fast ones), Russians, the West, the wars on Russia
       json.add("p16", p16.snapshot());
+      // step ALLEATI FORTI: Novgorod, Norway, Allied raids on Germany, bombers, factory damage
+      json.add("forti", forti.snapshot(roundBattles));
     }
     if (complete) {
       rounds.put(round, json);

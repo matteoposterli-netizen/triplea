@@ -77,6 +77,10 @@ import java.util.Optional;
  *   <li>{@link #NON_COMBATTENTI_AL_SICURO} (fix of 12/12, default ON, also with Pro+ nudo): the AA
  *       guns and every land unit with defense 0 never stay alone where an enemy land attack can
  *       reach them ({@link games.strategy.triplea.ai.pro.ProNonCombatantGuard}).
+ *   <li>{@link #BOMBARDAMENTO_GERMANIA}, {@link #LENINGRADO_FORTEZZA} (step ALLEATI FORTI, defaults
+ *       from {@code alleati-forti.json}: OFF, on with the box "Alleati forti"): the USA and the UK
+ *       bomb Germany's factories every round; Russia stacks at Novgorod and counterattacks the
+ *       isolated stacks ({@link LeveAlleatiForti}).
  * </ul>
  */
 public enum StrategaInterruttori {
@@ -117,7 +121,9 @@ public enum StrategaInterruttori {
   UCRAINA_PRESIDIO("ucraina_presidio", false),
   GERMANIA_VELOCE("germania_veloce", false),
   GUERRA_RUSSIA_R3("guerra_russia_r3", false),
-  NON_COMBATTENTI_AL_SICURO("non_combattenti_al_sicuro", true);
+  NON_COMBATTENTI_AL_SICURO("non_combattenti_al_sicuro", true),
+  BOMBARDAMENTO_GERMANIA("bombardamento_germania", false),
+  LENINGRADO_FORTEZZA("leningrado_fortezza", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";
@@ -205,6 +211,9 @@ public enum StrategaInterruttori {
     if (LevePv1.LEVE.contains(this)) {
       return LevePv1.Config.get().diDefault(this);
     }
+    if (LeveAlleatiForti.LEVE.contains(this)) {
+      return LeveAlleatiForti.Config.get().diDefault(this);
+    }
     if (LeveItalia.LEVE.contains(this)) {
       return LeveItalia.Config.get().diDefault(this);
     }
@@ -281,7 +290,8 @@ public enum StrategaInterruttori {
                                         + " capitale_oltranza, ponte_alleato,"
                                         + " ucraina_contrattacco, ucraina_presidio,"
                                         + " germania_veloce, guerra_russia_r3,"
-                                        + " non_combattenti_al_sicuro)"))
+                                        + " non_combattenti_al_sicuro,"
+                                        + " bombardamento_germania, leningrado_fortezza)"))
                         .id())
             .distinct()
             .toList();

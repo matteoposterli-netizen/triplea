@@ -370,6 +370,22 @@ public final class ProfiloStratega {
   /** Step PF1: the box "Alleati consigliati" as the user left it ("si"/"no"). */
   static final String KEY_ALLEATI_CONSIGLIATI = "alleati_consigliati";
 
+  /** Step ALLEATI FORTI: the box "Alleati forti" as the user left it ("si"/"no"). */
+  static final String KEY_ALLEATI_FORTI = "alleati_forti";
+
+  /**
+   * Step ALLEATI FORTI: the box "Alleati forti" (Allies of "Pro+ (Europe 1940)"): OFF by default.
+   * On = "Alleati consigliati" + {@code bombardamento_germania} + {@code leningrado_fortezza}; it
+   * wins over the box "Alleati consigliati".
+   */
+  public boolean alleatiForti() {
+    return "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_FORTI, "").strip());
+  }
+
+  public void setAlleatiForti(final boolean on) {
+    values.setProperty(KEY_ALLEATI_FORTI, on ? "si" : "no");
+  }
+
   /** Step PF1: the box "Asse consigliato" as the user left it ("si"/"no"). */
   static final String KEY_ASSE_CONSIGLIATO = "asse_consigliato";
 

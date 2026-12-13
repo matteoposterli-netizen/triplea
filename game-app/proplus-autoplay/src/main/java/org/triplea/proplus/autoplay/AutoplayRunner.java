@@ -240,7 +240,10 @@ public final class AutoplayRunner {
     final String allies = options.profiloCaselle().get("Allies");
     final String axis = options.profiloCaselle().get("Axis");
     if (allies != null) {
-      profile.setAlleatiConsigliati("si".equalsIgnoreCase(allies));
+      // step ALLEATI FORTI: "forti" = the box "Alleati forti" (on top of "Alleati consigliati")
+      final boolean strong = "forti".equalsIgnoreCase(allies);
+      profile.setAlleatiConsigliati(strong || "si".equalsIgnoreCase(allies));
+      profile.setAlleatiForti(strong);
     }
     if (axis != null) {
       profile.setAsseConsigliato("si".equalsIgnoreCase(axis));

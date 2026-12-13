@@ -200,6 +200,8 @@ public class ProPlusAi extends ProAi {
       IndicazioniP7.registraPronti(data, player);
       // step PV1 (A, B): the rows of the cargo and of the capital
       registerPv1Purchase(data, player);
+      // step ALLEATI FORTI: the bombers bought (switch off: nothing)
+      BombardamentoGermania.registraAcquisto(data, player);
     }
     // step P12: the balance's row, on the real game
     if (!purchaseForBid
@@ -248,6 +250,7 @@ public class ProPlusAi extends ProAi {
       playPv1AfterHard(moveDel, data, player);
     } else {
       playUkraineCounterattack(moveDel, data, player);
+      playFortressCounterattack(moveDel, data, player);
     }
     if (!nonCombat
         && AereiCorretti.attivo(data, player)
@@ -686,6 +689,26 @@ public class ProPlusAi extends ProAi {
   }
 
   /**
+   * Step ALLEATI FORTI (leningrado_fortezza): after Hard's combat move, Russia's extra attacks on
+   * the isolated Axis stacks. Nothing with the switch off.
+   */
+  private void playFortressCounterattack(
+      final IMoveDelegate moveDel, final GameData data, final GamePlayer player) {
+    if (!LeningradoFortezza.attivo(data, player)) {
+      return;
+    }
+    try {
+      initializeData();
+      prepareData(data);
+      attendiCalcolatore(data, player);
+      initializeData();
+      LeningradoFortezza.contrattacco(getProData(), getCalc(), moveDel);
+    } catch (final RuntimeException e) {
+      ProLogger.warn(LOG_PREFIX + "Alleati forti, counterattack failed: " + e);
+    }
+  }
+
+  /**
    * Step P15, the non-combat move before Hard's: the real outcome of A's attacks; B's
    * reinforcements of Ukraine (Hard leaves them there). Nothing with the switches off.
    */
@@ -841,6 +864,31 @@ public class ProPlusAi extends ProAi {
         held.addAll(FabbricheTenute.nonCombattimento(getProData(), getCalc(), moveDel, before));
       } catch (final RuntimeException e) {
         ProLogger.warn(LOG_PREFIX + "P13 factories failed: " + e);
+      }
+    }
+    // step ALLEATI FORTI: the outcome of the raids and the bombers' bases (USA, UK); the gathering
+    // at the fortress (Russia). Switches off: nothing
+    if (BombardamentoGermania.attivo(data, player)) {
+      BombardamentoGermania.esito(data, player);
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(BombardamentoGermania.basi(getProData(), getCalc(), moveDel));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "Alleati forti, bomber bases failed: " + e);
+      }
+    }
+    if (LeningradoFortezza.attivo(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(LeningradoFortezza.raccolta(getProData(), getCalc(), moveDel));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "Alleati forti, fortress failed: " + e);
       }
     }
     if (!held.isEmpty()) {
@@ -1329,6 +1377,16 @@ public class ProPlusAi extends ProAi {
         UcrainaPresidio.piazzamento(getProData(), getCalc(), placeDelegate);
       } catch (final RuntimeException e) {
         ProLogger.warn(LOG_PREFIX + "P15 placement failed: " + e);
+      }
+    }
+    // step ALLEATI FORTI: the land units bought placed in the fortress before Hard (switch off:
+    // nothing)
+    if (!placeForBid && LeningradoFortezza.attivo(data, player)) {
+      try {
+        initializeData();
+        LeningradoFortezza.piazzamento(getProData(), placeDelegate);
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "Alleati forti, fortress placement failed: " + e);
       }
     }
     super.place(placeForBid, placeDelegate, data, player);

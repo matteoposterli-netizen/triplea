@@ -74,6 +74,12 @@ final class StrategistPanel {
    */
   @Getter private final javax.swing.JCheckBox asseConsigliato = new javax.swing.JCheckBox();
 
+  /**
+   * Step ALLEATI FORTI: the box "Alleati forti" of "Pro+ (Europe 1940)": off (default); on =
+   * "Alleati consigliati" + bombardamento_germania + leningrado_fortezza (wins over the first box).
+   */
+  @Getter private final javax.swing.JCheckBox alleatiForti = new javax.swing.JCheckBox();
+
   /** Step PF1: the two boxes, shown on top of the dialog (not in the LLM settings). */
   @Getter private final JPanel consigliatiPanel = new JPanel();
 
@@ -165,6 +171,13 @@ final class StrategistPanel {
     consigliatiPanel.setLayout(new BoxLayout(consigliatiPanel, BoxLayout.Y_AXIS));
     consigliatiPanel.setBorder(BorderFactory.createTitledBorder("Pro+ (Europe 1940)"));
     consigliatiPanel.add(row("Alleati consigliati:", alleatiConsigliati));
+    alleatiForti.setSelected(profile.alleatiForti());
+    alleatiForti.setText(
+        "<html>Alleati consigliati + bombardamento delle fabbriche di Germania e Germania Ovest"
+            + " ogni round dal 5 (USA e Regno Unito) + Russia ammassata a Leningrado fino al round"
+            + " 5 e contrattacchi sugli stack tedeschi isolati; accesa vale al posto di \"Alleati"
+            + " consigliati\" (sperimentale, dalla partita del 12/12)</html>");
+    consigliatiPanel.add(row("Alleati forti:", alleatiForti));
     consigliatiPanel.add(row("Asse consigliato:", asseConsigliato));
     consigliatiPanel.add(
         row(
@@ -197,6 +210,7 @@ final class StrategistPanel {
     profile.setTettoPartitaUsd(((Number) usdCap.getValue()).doubleValue());
     profile.setAlleatiConsigliati(alleatiConsigliati.isSelected());
     profile.setAsseConsigliato(asseConsigliato.isSelected());
+    profile.setAlleatiForti(alleatiForti.isSelected());
     try {
       profile.salva();
       return Optional.empty();

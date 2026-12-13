@@ -119,6 +119,19 @@ public final class Stratega {
    */
   public static void registraEuropa1940(
       final GameState data, final GamePlayer player, final boolean alleati, final boolean asse) {
+    registraEuropa1940(data, player, alleati, asse, false);
+  }
+
+  /**
+   * Step ALLEATI FORTI: as {@link #registraEuropa1940(GameState, GamePlayer, boolean, boolean)};
+   * with {@code forti} the Allies get {@link #ALLEATI_FORTI} (whatever {@code alleati} says).
+   */
+  public static void registraEuropa1940(
+      final GameState data,
+      final GamePlayer player,
+      final boolean alleati,
+      final boolean asse,
+      final boolean forti) {
     final Optional<String> alliance = registraBase(data, player);
     if (alliance.isEmpty()) {
       return;
@@ -134,7 +147,7 @@ public final class Stratega {
           props, alliance.get(), games.strategy.triplea.ai.proplus.strategia.Decisore.REGOLE, "");
     }
     final List<StrategaInterruttori> wanted =
-        interruttoriConsigliati(alliance.get(), alleati, asse);
+        interruttoriConsigliati(alliance.get(), alleati, asse, forti);
     aggiungi(props, alliance.get(), wanted);
     quotaConsigliata(props, alliance.get(), wanted);
   }
@@ -177,13 +190,34 @@ public final class Stratega {
           StrategaInterruttori.GERMANIA_VELOCE,
           StrategaInterruttori.GUERRA_RUSSIA_R3);
 
+  /**
+   * Step ALLEATI FORTI: "Alleati forti" = {@link #ALLEATI_CONSIGLIATI} + the two rules from
+   * Matteo's real game of 12/12: {@code bombardamento_germania} and {@code leningrado_fortezza}.
+   */
+  public static final List<StrategaInterruttori> ALLEATI_FORTI =
+      java.util.stream.Stream.concat(
+              ALLEATI_CONSIGLIATI.stream(),
+              java.util.stream.Stream.of(
+                  StrategaInterruttori.BOMBARDAMENTO_GERMANIA,
+                  StrategaInterruttori.LENINGRADO_FORTEZZA))
+          .toList();
+
   /** Step P16b: the share of fast units of germania_veloce in "Asse consigliato". */
   public static final double QUOTA_VELOCE_CONSIGLIATA = 90;
 
   /** The switches of the two boxes for {@code alliance}. */
   static List<StrategaInterruttori> interruttoriConsigliati(
       final String alliance, final boolean alleati, final boolean asse) {
+    return interruttoriConsigliati(alliance, alleati, asse, false);
+  }
+
+  /** The switches of the boxes for {@code alliance}; "Alleati forti" wins over the other box. */
+  static List<StrategaInterruttori> interruttoriConsigliati(
+      final String alliance, final boolean alleati, final boolean asse, final boolean forti) {
     if ("Allies".equals(alliance)) {
+      if (forti) {
+        return ALLEATI_FORTI;
+      }
       return alleati ? ALLEATI_CONSIGLIATI : List.of();
     }
     if ("Axis".equals(alliance)) {

@@ -128,9 +128,11 @@ class StrategistPanelTest {
 
     assertThat(boxes(p.getPanel())).isEmpty();
     assertThat(boxes(p.getConsigliatiPanel()))
-        .containsExactly(p.getAlleatiConsigliati(), p.getAsseConsigliato());
+        .containsExactly(p.getAlleatiConsigliati(), p.getAlleatiForti(), p.getAsseConsigliato());
     assertThat(p.getAlleatiConsigliati().isSelected()).isTrue();
     assertThat(p.getAsseConsigliato().isSelected()).isTrue();
+    // step ALLEATI FORTI: the third box is off by default
+    assertThat(p.getAlleatiForti().isSelected()).isFalse();
   }
 
   @Test
@@ -159,6 +161,15 @@ class StrategistPanelTest {
     assertThat(saved.italiaConvoglio()).isFalse();
     assertThat(saved.alleatiConsigliati()).isTrue();
     assertThat(saved.asseConsigliato()).isTrue();
+    assertThat(saved.alleatiForti()).isFalse();
+  }
+
+  @Test
+  void theBoxAlleatiFortiIsSavedInTheProfile() {
+    final StrategistPanel p = panel(answering(200, "{}"));
+    p.getAlleatiForti().setSelected(true);
+    assertThat(p.apply(new GameProperties(null), Optional.empty())).isEmpty();
+    assertThat(ProfiloStratega.carica().alleatiForti()).isTrue();
   }
 
   @Test

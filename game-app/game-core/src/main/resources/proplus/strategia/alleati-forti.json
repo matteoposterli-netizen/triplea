@@ -1,0 +1,64 @@
+{
+  "nota": "Step ALLEATI FORTI (13/12, dalla partita vera di Matteo del 12/12): due regole nuove per gli Alleati, ognuna col suo interruttore (default spento), accese solo dalla casella 'Alleati forti' (o da --stratega-acceso). bombardamento_germania (USA e Regno Unito comprano e tengono bombardieri e bombardano le fabbriche di Germany e Western Germany ogni round) e leningrado_fortezza (la Russia ammassa a Novgorod prima dell'attacco tedesco atteso e contrattacca gli stack isolati). Si aggiungono a Hard: nessun attacco di Hard cancellato. Nessun nome di nazione, territorio o tipo di unita' nel codice: stanno qui.",
+  "acceso_di_default": {
+    "valore": {
+      "bombardamento_germania": false,
+      "leningrado_fortezza": false
+    },
+    "origine": "richiesta dello step (default spenti: la casella 'Alleati consigliati', l'autoplay vecchio e Hard restano identici)"
+  },
+  "bombardamento": {
+    "valore": {
+      "nazioni": {
+        "Americans": {
+          "bombardieri_minimi": 4,
+          "fabbrica": "Eastern United States"
+        },
+        "British": {
+          "bombardieri_minimi": 3,
+          "fabbrica": "United Kingdom"
+        }
+      },
+      "bersagli": [
+        "Western Germany",
+        "Germany"
+      ],
+      "bombardiere": "bomber",
+      "scorta": "fighter",
+      "acquisto_dal_round": 3,
+      "max_acquisto_turno": 2,
+      "basi_dal_round": 4,
+      "incursioni_dal_round": 5,
+      "soglia_base_pct": 30,
+      "danno_medio": 5.5,
+      "capacita_minima": 3
+    },
+    "origine": "partita vera del 12/12: bombardamenti strategici alleati su Germany e Western Germany dal R5, 2-4 incursioni a round, ~210 PU di riparazioni tedesche R6-R14; 8 bombardieri USA a Berlino al R14. Minimi 4 (USA) e 3 (Regno Unito) e 2 a turno: scelti (un bombardiere fa 1d6+2 = 5,5 di danno medio, una fabbrica maggiore ne prende 20). Acquisti dal R3 (USA in guerra dal R3), basi dal R4, incursioni dal R5"
+  },
+  "fortezza": {
+    "valore": {
+      "nazione": "Russians",
+      "nemico": "Germans",
+      "fortezza": "Novgorod",
+      "dal_round": 1,
+      "al_round": 5,
+      "distanza_raccolta": 3,
+      "obiettivo_unita": 30,
+      "tipi_piazzamento": [
+        "infantry",
+        "artillery"
+      ]
+    },
+    "origine": "partita vera del 12/12: 34 difensori russi a Leningrado al R5, la Germania vince ma passa da 55 a 14 unita' (TUV reale -16 contro +49 stimato). Finestra R1-R5 (attacco tedesco atteso R4-R5), raccolta dai territori russi o alleati entro 3 passi di terra (Mosca esclusa), obiettivo >= 30 unita' (criterio dello step)"
+  },
+  "contrattacco": {
+    "valore": {
+      "distanza_massima": 2,
+      "soglia_vittoria_pct": 60,
+      "rapporto_tuv": 1.3,
+      "vittoria_sufficiente_pct": 90,
+      "sostegno_massimo": 1.0
+    },
+    "origine": "partita vera del 12/12 (R6-R8: la Germania si sparpaglia in stack piccoli, la Russia li riprende con 1-3 unita'). Soglie come ucraina_contrattacco (P15): vittoria >= 60%, TUV dell'Asse ucciso >= 1,3 x TUV russo perso, forze aggiunte fino al 90%. Isolato = TUV di terra dell'Asse nei territori dell'Asse confinanti <= 1,0 x TUV dello stack (scelto). Bersagli entro 2 passi da un territorio russo"
+  }
+}

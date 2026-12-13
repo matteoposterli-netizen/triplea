@@ -23,7 +23,11 @@ public class ProPlusEuropa1940Ai extends ProPlusStrategaAi {
   protected void registra(final GameState data, final GamePlayer player) {
     final ProfiloStratega profile = ProfiloStratega.carica();
     Stratega.registraEuropa1940(
-        data, player, profile.alleatiConsigliati(), profile.asseConsigliato());
+        data,
+        player,
+        profile.alleatiConsigliati(),
+        profile.asseConsigliato(),
+        profile.alleatiForti());
   }
 
   @Override

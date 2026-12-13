@@ -224,6 +224,14 @@ final class Riepilogo {
       err.addProperty("errore", e.toString());
       json.add("p16", err);
     }
+    // step ALLEATI FORTI: the two new Allied rules and the step's targets (every configuration)
+    try {
+      json.add("forti", ConfrontoForti.blocco(json));
+    } catch (final RuntimeException e) {
+      final JsonObject err = new JsonObject();
+      err.addProperty("errore", e.toString());
+      json.add("forti", err);
+    }
     // step P15: Russia, Ukraine (every configuration)
     try {
       json.add("p15", ConfrontoP15.blocco(json));
@@ -583,6 +591,12 @@ final class Riepilogo {
     }
     if (on.size() > 0) {
       p.add("stratega_acceso", on);
+    }
+    // step ALLEATI FORTI: the boxes of the profile ("Allies=forti" = the box "Alleati forti")
+    if (!o.profiloCaselle().isEmpty()) {
+      final JsonObject boxes = new JsonObject();
+      o.profiloCaselle().forEach(boxes::addProperty);
+      p.add("profilo_caselle", boxes);
     }
     // step R6 (D): the operation's share per alliance when not the data file's
     final JsonObject shares = new JsonObject();
