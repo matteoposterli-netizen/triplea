@@ -7661,6 +7661,14 @@ USA in Norvegia R5 e sbarchi continui, bombardamenti strategici su Germany/Weste
 - Misura: `[provaforti]` = F1 e F0 x semi 2989-2998; `[completa]` = F0, F1, F2 x semi 2999-3148 (450 partite) contro Asse
   G90R esplicito, fino alla vittoria (tetto 60 round). F2 = Alleati consigliati + solo `bombardamento_germania` (F1 - F2 =
   la fortezza). Riferimento P16b G90R: 94/150 vittorie Asse (prima del fix non combattenti: il confronto vero e' con F0).
+- Risultato run 49155644192 (commit 6328f22, semi 2999-3148, 150 partite per configurazione, Asse G90R): vittorie Asse
+  F0 89 (59%), F1 87 (58%, p 0,91 contro F0), F2 76 (51%, p 0,16); Mosca <= R14 61% / 68% / 56%; Berlino caduta 61 / 62
+  / 75. La casella "Alleati forti" NON indebolisce l'Asse; la fortezza peggiora (F1 - F2 = +11 vittorie Asse, Mosca prima).
+  Bombardamento: 3,0 incursioni/round R5-R10, riparazioni tedesche <= R14 ~185 PU (F0 20). Norvegia alleata <= R5 55-64%;
+  sbarco USA >= 6 <= R6 93-99%. Sbarchi USA (tutte le config): primo al R4-R5 (mediana R4), di solito Morocco (~80/150),
+  poi Normandy Bordeaux/Algeria; R4-R8 Morocco, Normandy Bordeaux, Southern France, Holland Belgium; ~16-18 sbarchi a
+  partita, mediana 6-8 unita'. Norvegia: sbarchi quasi tutti britannici (dal R1, ~2 a partita = presa e persa), USA ~0,3.
+- Conferma (14/12, scelta di Matteo: tenere i bombardamenti): `[completa]` = solo F0 e F2 x semi 3149-3298 (300 partite).
 - CI (fix non combattenti, nota dell'altro lavoro): run 49146066318 (commit 53c8f1f) fallita al passo "Run tests" (log non leggibile senza accesso; in locale verdi
   `:ai`, `:game-headed`, `:proplus-autoplay` e 776/777 test AI di game-core: l'unico fallito, `HardNeutralityGoldenTest`, e'
   un confronto di fine riga CRLF solo su Windows). Run 49151059222 (commit 68533aa di un altro lavoro, che contiene questo fix)
