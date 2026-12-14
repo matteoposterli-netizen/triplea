@@ -54,6 +54,7 @@ public final class GermaniaVeloce {
 
     /** The defenders of each threat territory at the start of the turn (real board), by id. */
     final Map<String, Set<java.util.UUID>> difensori = new HashMap<>();
+
     boolean annotato;
 
     void pulisci() {

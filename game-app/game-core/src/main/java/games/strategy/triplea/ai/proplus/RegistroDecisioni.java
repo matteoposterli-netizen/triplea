@@ -96,6 +96,7 @@ public final class RegistroDecisioni {
           "norvegia_scorta",
           // step P6
           "sbarco_concentrato",
+          "rete_sbarchi",
           "norvegia_esposta",
           // step P7
           "niente_neutrali",
@@ -220,6 +221,14 @@ public final class RegistroDecisioni {
           "RADUNO",
           "ESITO_SBARCO",
           "SEGUITO_SBARCO",
+          // step RETE DI SBARCHI
+          "RETE_STATO",
+          "RETE_PRESA_STABILE",
+          "RETE_PRESA_STALLO",
+          "RETE_NODO",
+          "RETE_RINVIO",
+          "RETE_ATTESA",
+          "RETE_CONVERGENZA",
           "SBARCO_ESPOSTO",
           "ESITO_ESPOSTO",
           "PERDITE_ESPOSTO",

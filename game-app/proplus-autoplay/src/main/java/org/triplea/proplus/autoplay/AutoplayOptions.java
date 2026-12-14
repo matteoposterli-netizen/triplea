@@ -55,6 +55,8 @@ import javax.annotation.Nullable;
  *                      ticks the box "Alleati forti" (Alleati consigliati + the two new rules)
  * --quota-veloce A=P,..  step P16: the share Q (percent) of the land purchase in fast units of
  *                      the switch germania_veloce per alliance (default: the data file, 70)
+ * --rete-tenuta A=P,..  step RETE DI SBARCHI: the hold threshold (percent, Axis retakes at most P)
+ *                      of the switch rete_sbarchi per alliance (default: the data file, 33)
  * </pre>
  *
  * <p>Player type {@code europa1940} (step PF1) = "Pro+ (Europe 1940)", the one of new games.
@@ -81,7 +83,8 @@ record AutoplayOptions(
     @Nullable String nome,
     boolean finoAVittoria,
     Map<String, String> profiloCaselle,
-    Map<String, Double> quoteVeloci) {
+    Map<String, Double> quoteVeloci,
+    Map<String, Double> reteTenute) {
 
   static final String PROPLUS = "proplus";
   static final String HARD = "hard";
@@ -130,7 +133,8 @@ record AutoplayOptions(
         values.get("nome"),
         "si".equalsIgnoreCase(values.getOrDefault("fino-a-vittoria", "no")),
         pairs(values.get("profilo-caselle")),
-        shares(values.get("quota-veloce")));
+        shares(values.get("quota-veloce")),
+        shares(values.get("rete-tenuta")));
   }
 
   /** "Axis=liste+tenute": every id must be a switch of the strategist (step R0). */
@@ -184,6 +188,12 @@ record AutoplayOptions(
   @Nullable
   Double quotaVeloce(final String alliance) {
     return quoteVeloci.get(alliance);
+  }
+
+  /** Step RETE DI SBARCHI: the hold threshold of {@code alliance}, null = the data file's. */
+  @Nullable
+  Double reteTenuta(final String alliance) {
+    return reteTenute.get(alliance);
   }
 
   /** "--tetto-strategia 70": a percent 0-100, or null (the data file's value). */

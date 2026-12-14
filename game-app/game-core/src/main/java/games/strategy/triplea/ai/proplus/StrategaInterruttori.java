@@ -81,6 +81,9 @@ import java.util.Optional;
  *       from {@code alleati-forti.json}: OFF, on with the box "Alleati forti"): the USA and the UK
  *       bomb Germany's factories every round; Russia stacks at Novgorod and counterattacks the
  *       isolated stacks ({@link LeveAlleatiForti}).
+ *   <li>{@link #RETE_SBARCHI} (step RETE DI SBARCHI, default from {@code rete-sbarchi.json}: OFF,
+ *       in no box): with sbarco_concentrato, the USA land on the important targets only when take
+ *       and hold are safe and build the network of landings before ({@link ReteSbarchi}).
  * </ul>
  */
 public enum StrategaInterruttori {
@@ -123,7 +126,8 @@ public enum StrategaInterruttori {
   GUERRA_RUSSIA_R3("guerra_russia_r3", false),
   NON_COMBATTENTI_AL_SICURO("non_combattenti_al_sicuro", true),
   BOMBARDAMENTO_GERMANIA("bombardamento_germania", false),
-  LENINGRADO_FORTEZZA("leningrado_fortezza", false);
+  LENINGRADO_FORTEZZA("leningrado_fortezza", false),
+  RETE_SBARCHI("rete_sbarchi", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";
@@ -214,6 +218,9 @@ public enum StrategaInterruttori {
     if (LeveAlleatiForti.LEVE.contains(this)) {
       return LeveAlleatiForti.Config.get().diDefault(this);
     }
+    if (this == RETE_SBARCHI) {
+      return ReteSbarchi.Config.get().diDefault();
+    }
     if (LeveItalia.LEVE.contains(this)) {
       return LeveItalia.Config.get().diDefault(this);
     }
@@ -291,7 +298,8 @@ public enum StrategaInterruttori {
                                         + " ucraina_contrattacco, ucraina_presidio,"
                                         + " germania_veloce, guerra_russia_r3,"
                                         + " non_combattenti_al_sicuro,"
-                                        + " bombardamento_germania, leningrado_fortezza)"))
+                                        + " bombardamento_germania, leningrado_fortezza,"
+                                        + " rete_sbarchi)"))
                         .id())
             .distinct()
             .toList();

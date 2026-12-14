@@ -618,6 +618,16 @@ final class Riepilogo {
     if (fast.size() > 0) {
       p.add("quota_veloce", fast);
     }
+    // step RETE DI SBARCHI: the hold threshold of rete_sbarchi when not the data file's
+    final JsonObject hold = new JsonObject();
+    for (final String a : monitor.alliances().keySet()) {
+      if (!AutoplayOptions.HARD.equals(o.tipo(a)) && o.reteTenuta(a) != null) {
+        hold.addProperty(a, o.reteTenuta(a));
+      }
+    }
+    if (hold.size() > 0) {
+      p.add("rete_tenuta", hold);
+    }
     if (strategist) {
       p.addProperty("chiave_llm", llmKeyPresent());
       if (o.strategaRegole()) {

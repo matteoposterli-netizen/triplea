@@ -303,6 +303,9 @@ public final class AutoplayRunner {
       if (!AutoplayOptions.HARD.equals(options.tipo(alliance))) {
         games.strategy.triplea.ai.proplus.LeveP16.setQuota(
             data.getProperties(), alliance, options.quotaVeloce(alliance));
+        // step RETE DI SBARCHI: the hold threshold of rete_sbarchi (default: the data file)
+        games.strategy.triplea.ai.proplus.ReteSbarchi.setTenuta(
+            data.getProperties(), alliance, options.reteTenuta(alliance));
       }
     }
     if (monitor.alliances().keySet().stream()

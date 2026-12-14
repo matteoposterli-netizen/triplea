@@ -1,0 +1,15 @@
+{
+  "nota": "Step RETE DI SBARCHI (14/12, imprinting di Matteo: rete, successione, rinforzo). Con sbarco_concentrato acceso, per le nazioni indicate cambia COSA si sbarca. I bersagli importanti (fabbrica nemica, capitale, citta' della vittoria, trovati dalla mappa) si prendono solo quando presa e tenuta sono entrambe sicure: presa = tutto il carico che arriva + le truppe proprie gia' nei territori confinanti vince almeno con soglia_vittoria di sbarco_concentrato; tenuta = il miglior contrattacco dell'Asse (stima di Hard) contro i superstiti + i rinforzi della nazione che muove subito dopo (Regno Unito dopo gli USA) riprende il territorio al massimo con soglia_tenuta. Prima di allora gli sbarchi costruiscono la rete: territori minori vicini (entro distanza_rete) ai bersagli importanti, scelti per quanto aumentano la forza convergente su di loro e per quanto sono tenibili da soli; gli scambi di logoramento (TUV atteso positivo) sono ammessi anche se il territorio non si tiene. Via d'uscita: se la rete non cresce per round_stallo round, il bersaglio importante che si prende si colpisce comunque. Il raduno della forza a bordo va verso le zone da cui si raggiungono i bersagli con piu' valore di rete (non la piu' vicina). Nessun nome di territorio nel codice.",
+  "acceso_di_default": {"valore": false, "origine": "richiesta dello step (default spento: Alleati consigliati, Alleati forti e Hard identici)"},
+  "nazioni": {"valore": ["Americans"], "origine": "Matteo: all'inizio devono essere soprattutto gli USA; il Regno Unito rinforza (ponte_concentrato, gia' negli Alleati consigliati) e conta nella tenuta"},
+  "rinforzo": {"valore": {"Americans": "British"}, "origine": "ordine dei turni della mappa: USA poi Regno Unito, nessun turno dell'Asse in mezzo"},
+  "parametri": {
+    "soglia_tenuta": {"valore": 33, "origine": "default di partita; le tre misure dello step: 25, 33, 50 (proprieta' 'Pro+ rete sbarchi tenuta: <alleanza>', autoplay --rete-tenuta)"},
+    "soglia_tenuta_minori": {"valore": 50, "origine": "scelto: un territorio di rete e' tenibile da solo se l'Asse lo riprende al massimo una volta su due"},
+    "distanza_rete": {"valore": 2, "origine": "Matteo: raggiungibile = confinante o a 2 movimenti (carri, meccanizzate)"},
+    "peso_distanza_2": {"valore": 0.5, "origine": "scelto: a 2 passi arrivano solo le unita' veloci"},
+    "round_stallo": {"valore": 2, "origine": "scelto: la rete che non cresce per 2 round di fila sblocca il colpo sul bersaglio importante"},
+    "crescita_minima_pct": {"valore": 5, "origine": "scelto: crescita della forza convergente (TUV) sotto il 5% = la rete non cresce"},
+    "attesa_massima": {"valore": 3, "origine": "scelto: le truppe a bordo aspettano al massimo 3 round un bersaglio di rete; poi la regola di sbarco_concentrato (scambio migliore)"}
+  }
+}

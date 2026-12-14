@@ -317,6 +317,16 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   `Stratega.ALLEATI_FORTI` (= 8 consigliati + 2), terza casella "Alleati forti" (`ProfiloStratega.alleatiForti`, spenta di
   default), autoplay `--profilo-caselle Allies=forti`, `MonitorForti`, `ConfrontoForti` (blocco `forti`, sezione "Alleati
   forti"), modalita' CI `[provaforti]` e `[completa]` (F1/F0). Vedi "Step ALLEATI FORTI" nel log.
+- Step RETE DI SBARCHI (14/12, imprinting di Matteo: rete, successione, rinforzo): `ai/proplus/ReteSbarchi` (dati
+  `proplus/strategia/rete-sbarchi.json`, interruttore `StrategaInterruttori.RETE_SBARCHI` spento di default e in NESSUNA
+  casella, soglia di tenuta nella proprieta' `Pro+ rete sbarchi tenuta: <alleanza>`, autoplay `--rete-tenuta Allies=25`).
+  Agisce solo dentro `SbarcoConcentrato` (USA): scelta dello sbarco in forza (`ReteSbarchi.scegli` al posto di `inForza`),
+  convergenza delle truppe confinanti (`SbarcoConcentrato.convergi`), filtro dello sbarco dopo l'attesa, ordine delle zone
+  di raduno (`raduno(..., rete)`: valore di rete prima della vicinanza), misura della rete a ogni round (`aggiorna`).
+  Nessun aggancio in `ai/pro`. Registro tipo `rete_sbarchi` (`RETE_STATO`, `RETE_PRESA_STABILE`, `RETE_PRESA_STALLO`,
+  `RETE_NODO`, `RETE_RINVIO`, `RETE_ATTESA`, `RETE_CONVERGENZA`); `SEGUITO_SBARCO` ora ha anche `importante`. Autoplay:
+  `ConfrontoForti` riconosce R25/R33/R50 (F2 + rete_sbarchi, `parametri.rete_tenuta`) e scrive la tabella "Rete di
+  sbarchi". Vedi "Step RETE DI SBARCHI" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7669,7 +7679,36 @@ USA in Norvegia R5 e sbarchi continui, bombardamenti strategici su Germany/Weste
   poi Normandy Bordeaux/Algeria; R4-R8 Morocco, Normandy Bordeaux, Southern France, Holland Belgium; ~16-18 sbarchi a
   partita, mediana 6-8 unita'. Norvegia: sbarchi quasi tutti britannici (dal R1, ~2 a partita = presa e persa), USA ~0,3.
 - Conferma (14/12, scelta di Matteo: tenere i bombardamenti): `[completa]` = solo F0 e F2 x semi 3149-3298 (300 partite).
+- Dal 14/12 (step RETE DI SBARCHI) `[completa]` = F2, R25, R33, R50 x semi 3299-3398 (400 partite). Prossimo seme libero 3399.
 - CI (fix non combattenti, nota dell'altro lavoro): run 49146066318 (commit 53c8f1f) fallita al passo "Run tests" (log non leggibile senza accesso; in locale verdi
   `:ai`, `:game-headed`, `:proplus-autoplay` e 776/777 test AI di game-core: l'unico fallito, `HardNeutralityGoldenTest`, e'
   un confronto di fine riga CRLF solo su Windows). Run 49151059222 (commit 68533aa di un altro lavoro, che contiene questo fix)
   verde: release `proplus-latest` pubblicata 13/12 19:19 UTC.
+
+### Step RETE DI SBARCHI — imprinting di rete, successione e rinforzo per gli sbarchi USA (2026-12-14)
+
+Origine: Matteo (14/12): "non vado diretto sul punto col massimo punteggio, costruisco intorno una rete di territori che
+poi convergono sul bersaglio, cosi' la presa e' stabile"; esempio della sua partita: Francia del Sud, poi Normandia, Parigi
+solo quando arrivavano forze da piu' parti. Niente hard-coding: tutto misurato dalla mappa.
+- Interruttore `rete_sbarchi` (spento, in nessuna casella), sopra `sbarco_concentrato` (solo USA, `nazioni` nei dati;
+  rinforzo = Regno Unito, che muove subito dopo e rinforza gia' con `ponte_concentrato`).
+- Bersaglio importante = fabbrica, capitale o citta' della vittoria (`TerritoryAttachment`, unita' che producono). Presa =
+  carico che arriva + truppe USA nei territori confinanti (non capitali, non importanti) che attaccano insieme
+  (`convergi`) >= `soglia_vittoria` di P6 (70). Tenuta = `PonteConcentrato.contrattacco` (miglior attacco di UNA nazione
+  in guerra, stima di Hard) contro superstiti medi + rinforzi britannici stimati (`rinforzi`: unita' confinanti, carico
+  dei trasporti carichi entro 2 zone, 2 unita' da una costa britannica per trasporto vuoto entro 2 zone) <= soglia di
+  tenuta (25/33/50). Vince e tiene = `PRESA_STABILE`; vince e non tiene = `RINVIO` (registrato), salvo stallo.
+- Bersaglio minore = nodo se vince, ha valore di rete > 0 (somma del valore di Hard dei bersagli importanti entro
+  `distanza_rete` 2 via terra, peso 0,5 a distanza 2) e si tiene da solo (ripresa <= 50) o lo scambio e' positivo
+  (logoramento). Ordine: prese stabili (valore), prese per stallo, nodi (valore di rete + valore).
+- Stallo: misura della rete = TUV di terra USA+UK che arrivano in un movimento sui bersagli importanti (vicini: tutto;
+  a 2: solo chi si muove di 2, peso 0,5); sotto il +5% per 2 round (dopo che e' > 0) = stallo => si colpisce il
+  bersaglio importante che si prende anche se non tiene.
+- Dopo l'attesa: niente bersagli importanti non sicuri e niente scambi negativi; dopo `attesa_massima` 3 round torna la
+  regola di P6. Raduno: zone ordinate per valore di rete (valore + bersagli importanti vicini), poi la vicinanza; la
+  soglia di minaccia del raduno resta 40.
+- Partita locale (seme 3299, R33 contro Asse G90R, 10 round): R4 raduno in 119 SZ (prima: Gibilterra), R5 Normandy
+  Bordeaux con 14 unita' (presa stabile, ripresa stimata 0%), ancora alleata al R6. Una partita NON e' una misura.
+- Misura: `[completa]` = F2 (base, Alleati consigliati + bombardamento_germania) e R25/R33/R50 (F2 + rete_sbarchi) x semi
+  3299-3398 = 400 partite contro Asse G90R, fino alla vittoria. Confronto R - F2 = effetto della rete. La conferma F0/F2
+  e' nella run 49254264148.

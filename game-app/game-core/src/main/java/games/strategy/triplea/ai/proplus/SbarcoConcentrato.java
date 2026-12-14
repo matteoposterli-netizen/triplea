@@ -229,6 +229,9 @@ public final class SbarcoConcentrato {
     /** The troops waiting at a base this round (ids): held in the non-combat move too. */
     final Set<String> truppeBase = new LinkedHashSet<>();
 
+    /** Step RETE DI SBARCHI: the measure of the network across the rounds. */
+    final ReteSbarchi.Stato rete = new ReteSbarchi.Stato();
+
     int round = -1;
 
     void inizio(final int r) {
@@ -257,6 +260,11 @@ public final class SbarcoConcentrato {
     final int round = data.getSequence().getRound();
     st.inizio(round);
     final IndicazioniP6.Config cfg = IndicazioniP6.Config.get();
+    // step RETE DI SBARCHI: the network is measured every round (its stall unlocks the strike)
+    final boolean rete = ReteSbarchi.attiva(data, player);
+    if (rete) {
+      ReteSbarchi.aggiorna(proData, st.rete);
+    }
     final List<Unit> loaded = caricati(data, player);
     // the force at the bases: empty transports next to a friendly base with own troops (planned
     // load)
@@ -327,12 +335,30 @@ public final class SbarcoConcentrato {
         ctx.add("bersagli", targets);
         first = false;
       }
-      final Optional<Stima> best = inForza(est, cfg.sogliaVittoria());
+      final Optional<ReteSbarchi.Scelta> netChoice =
+          rete
+              ? ReteSbarchi.scegli(
+                  proData,
+                  calc,
+                  est,
+                  s ->
+                      carico(
+                          gruppo(
+                              reach.get(data.getMap().getTerritoryOrNull(s.bersaglio())),
+                              remaining),
+                          f),
+                  st.rete,
+                  cfg.sogliaVittoria(),
+                  ctx)
+              : Optional.empty();
+      final Optional<Stima> best =
+          rete ? netChoice.map(ReteSbarchi.Scelta::stima) : inForza(est, cfg.sogliaVittoria());
       if (best.isEmpty()) {
         break;
       }
       final Territory t = data.getMap().getTerritoryOrNull(best.get().bersaglio());
       final List<Unit> group = gruppo(reach.get(t), remaining);
+      final int before = st.sbarchi.size();
       sbarca(
           data,
           player,
@@ -346,13 +372,17 @@ public final class SbarcoConcentrato {
           f,
           ctx,
           String.format(
-              java.util.Locale.ROOT,
-              "tutto il carico che arriva vince %.1f%% (>= %.0f%%): il bersaglio valido di valore"
-                  + " piu' alto (%.1f)",
-              best.get().vittoria(),
-              cfg.sogliaVittoria(),
-              best.get().valore()));
+                  java.util.Locale.ROOT,
+                  "tutto il carico che arriva vince %.1f%% (>= %.0f%%): il bersaglio valido di valore"
+                      + " piu' alto (%.1f)",
+                  best.get().vittoria(),
+                  cfg.sogliaVittoria(),
+                  best.get().valore())
+              + netChoice.map(c -> " - rete: " + c.esito().name()).orElse(""));
       remaining.removeAll(group);
+      if (netChoice.isPresent() && st.sbarchi.size() > before) {
+        held.addAll(convergi(data, player, del, t, netChoice.get().confinanti()));
+      }
     }
     if (first) {
       ctx.add("bersagli", targets);
@@ -373,6 +403,37 @@ public final class SbarcoConcentrato {
           final List<Unit> group = gruppo(e.getValue(), remaining);
           if (group.stream().anyMatch(forced::contains)) {
             est.add(stima(proData, calc, player, e.getKey(), group, risk, f));
+          }
+        }
+        if (rete) {
+          // step RETE DI SBARCHI: after the wait no unsafe important target and no losing exchange,
+          // unless the force waited attesa_massima rounds (then the rule of sbarco_concentrato)
+          final boolean longWait =
+              forced.stream()
+                  .map(u -> st.attese.get(f.chiave(u)))
+                  .anyMatch(
+                      since ->
+                          since != null
+                              && round - since >= ReteSbarchi.Config.get().attesaMassima());
+          final boolean stalled = st.rete.stallo(ReteSbarchi.Config.get().roundStallo());
+          if (!longWait) {
+            est.removeIf(
+                s ->
+                    s.scambio() < 0
+                        || (!stalled
+                            && ReteSbarchi.importante(
+                                data.getMap().getTerritoryOrNull(s.bersaglio()))));
+          }
+          if (est.isEmpty()) {
+            final JsonObject row = ctx.deepCopy();
+            row.addProperty("trasporti", forced.size());
+            ReteSbarchi.registra(
+                data,
+                player,
+                "RETE_ATTESA",
+                "dopo l'attesa nessun nodo di rete con scambio positivo: la forza resta a bordo",
+                row);
+            break;
           }
         }
         final Optional<Stima> best = dopoAttesa(est);
@@ -581,6 +642,49 @@ public final class SbarcoConcentrato {
     }
   }
 
+  /**
+   * Step RETE DI SBARCHI: the own troops next to {@code t} join the strike (the convergence by land
+   * on the important target taken by sea). Returns the units moved.
+   */
+  private static List<Unit> convergi(
+      final GameData data,
+      final GamePlayer player,
+      final IMoveDelegate del,
+      final Territory t,
+      final List<Unit> units) {
+    final Map<Territory, List<Unit>> byFrom = new LinkedHashMap<>();
+    final Map<Unit, Territory> where = posizioni(data, units);
+    for (final Unit u : units) {
+      final Territory from = where.get(u);
+      if (from != null && !from.equals(t)) {
+        byFrom.computeIfAbsent(from, k -> new ArrayList<>()).add(u);
+      }
+    }
+    final List<Unit> moved = new ArrayList<>();
+    for (final var e : byFrom.entrySet()) {
+      final Optional<String> err =
+          del.performMove(new MoveDescription(e.getValue(), new Route(e.getKey(), t)));
+      if (err.isPresent()) {
+        ProLogger.warn("[Pro+] rete: convergenza da " + e.getKey().getName() + " " + err.get());
+      } else {
+        moved.addAll(e.getValue());
+      }
+    }
+    if (!moved.isEmpty()) {
+      final JsonObject row = new JsonObject();
+      row.addProperty("bersaglio", t.getName());
+      row.add("unita", TrasportiProtetti.perTipo(moved));
+      row.addProperty("territori", byFrom.size());
+      ReteSbarchi.registra(
+          data,
+          player,
+          "RETE_CONVERGENZA",
+          "le truppe confinanti attaccano insieme allo sbarco",
+          row);
+    }
+    return moved;
+  }
+
   // ======================================================================== non combat
 
   /**
@@ -628,7 +732,8 @@ public final class SbarcoConcentrato {
       }
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
-    final Optional<Raduno> gather = raduno(proData, player, onBoard, where, cfg);
+    final Optional<Raduno> gather =
+        raduno(proData, player, onBoard, where, cfg, ReteSbarchi.attiva(data, player));
     final Set<Territory> threatened = new LinkedHashSet<>(unloadZones);
     gather.ifPresent(r -> threatened.addAll(r.candidate()));
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
@@ -767,6 +872,7 @@ public final class SbarcoConcentrato {
       row.addProperty("trasporti", s.trasporti.size());
       row.addProperty(
           "trasporti_persi", s.trasporti.stream().filter(id -> !alive.contains(id)).count());
+      row.addProperty("importante", t != null && ReteSbarchi.importante(t));
       row.addProperty(
           "ancora_alleato",
           t != null
@@ -892,7 +998,8 @@ public final class SbarcoConcentrato {
       final GamePlayer player,
       final List<Unit> onBoard,
       final Map<Unit, Territory> where,
-      final IndicazioniP6.Config cfg) {
+      final IndicazioniP6.Config cfg,
+      final boolean rete) {
     if (onBoard.isEmpty()) {
       return Optional.empty();
     }
@@ -907,7 +1014,8 @@ public final class SbarcoConcentrato {
       if (!bersaglioValido(player, t)) {
         continue;
       }
-      final double v = valore(proData, player, t);
+      // step RETE DI SBARCHI: the target's value + the important targets it brings closer
+      final double v = rete ? ReteSbarchi.valoreRaduno(proData, t) : valore(proData, player, t);
       final List<Territory> unload =
           data.getMap().getNeighbors(t, Matches.territoryIsWater()).stream().filter(free).toList();
       if (unload.isEmpty()) {
@@ -955,11 +1063,20 @@ public final class SbarcoConcentrato {
     if (cands.isEmpty()) {
       return Optional.empty();
     }
-    cands.sort(
-        Comparator.comparingInt((Territory q) -> -reachNow.get(q))
-            .thenComparingInt(sum::get)
-            .thenComparingDouble(q -> -value.get(q))
-            .thenComparing(Territory::getName));
+    if (rete) {
+      // step RETE DI SBARCHI: the network value first, not the nearest zone
+      cands.sort(
+          Comparator.comparingDouble((Territory q) -> -value.get(q))
+              .thenComparingInt(q -> -reachNow.get(q))
+              .thenComparingInt(sum::get)
+              .thenComparing(Territory::getName));
+    } else {
+      cands.sort(
+          Comparator.comparingInt((Territory q) -> -reachNow.get(q))
+              .thenComparingInt(sum::get)
+              .thenComparingDouble(q -> -value.get(q))
+              .thenComparing(Territory::getName));
+    }
     final List<Territory> top =
         List.copyOf(cands.subList(0, Math.min(cfg.zoneRaduno(), cands.size())));
     return Optional.of(new Raduno(top, target));
