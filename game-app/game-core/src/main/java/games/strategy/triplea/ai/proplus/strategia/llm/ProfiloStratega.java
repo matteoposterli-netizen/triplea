@@ -67,6 +67,13 @@ public final class ProfiloStratega {
         setGermaniaVeloce(true);
         setGuerraRussiaR3(true);
       }
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
+          && !values.containsKey(KEY_BOMBARDAMENTO_GERMANIA)) {
+        // 14/12 (step ALLEATI FORTI): a PF1 profile with the Allies box saved on gets
+        // bombardamento_germania (as ponte_alleato in step P15)
+        setBombardamentoGermania(true);
+      }
     }
   }
 
@@ -291,6 +298,20 @@ public final class ProfiloStratega {
     values.setProperty(KEY_PONTE_ALLEATO, on ? "si" : "no");
   }
 
+  static final String KEY_BOMBARDAMENTO_GERMANIA = "bombardamento_germania";
+
+  /**
+   * 14/12 (step ALLEATI FORTI): "bombardamento_germania" for the Allies (part of "Alleati
+   * consigliati"). Off unless set.
+   */
+  public boolean bombardamentoGermania() {
+    return si(KEY_BOMBARDAMENTO_GERMANIA);
+  }
+
+  public void setBombardamentoGermania(final boolean on) {
+    values.setProperty(KEY_BOMBARDAMENTO_GERMANIA, on ? "si" : "no");
+  }
+
   static final String KEY_GERMANIA_VELOCE = "germania_veloce";
   static final String KEY_GUERRA_RUSSIA_R3 = "guerra_russia_r3";
 
@@ -402,7 +423,7 @@ public final class ProfiloStratega {
 
   /**
    * Step PF1: the box and, for the old player type "Pro+ Stratega LLM", the same switches in the
-   * profile: on = the eight, every other switch of the Allies off; off = every switch of the Allies
+   * profile: on = the nine, every other switch of the Allies off; off = every switch of the Allies
    * off (Hard).
    */
   public void setAlleatiConsigliati(final boolean on) {
@@ -415,6 +436,7 @@ public final class ProfiloStratega {
     setPonteConcentrato(on);
     setTaranto(on);
     setPonteAlleato(on);
+    setBombardamentoGermania(on);
     setImpegno(false);
     setSquadraGibilterra(false);
     setCompiti(false);

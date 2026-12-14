@@ -49,11 +49,14 @@ class LeveAlleatiFortiTest extends AbstractClientSettingTestCase {
     for (final StrategaInterruttori s : LeveAlleatiForti.LEVE) {
       assertThat(s.predefinito()).as(s.id()).isFalse();
       assertThat(StrategaInterruttori.of(s.id())).contains(s);
-      assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
       assertThat(Stratega.ALLEATI_FORTI).contains(s);
     }
+    // 14/12: the bombing joins "Alleati consigliati", the fortress stays out
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.BOMBARDAMENTO_GERMANIA);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI)
+        .doesNotContain(StrategaInterruttori.LENINGRADO_FORTEZZA);
     assertThat(Stratega.ALLEATI_FORTI).containsAll(Stratega.ALLEATI_CONSIGLIATI);
-    assertThat(Stratega.ALLEATI_FORTI).hasSize(Stratega.ALLEATI_CONSIGLIATI.size() + 2);
+    assertThat(Stratega.ALLEATI_FORTI).hasSize(Stratega.ALLEATI_CONSIGLIATI.size() + 1);
     for (final String file :
         List.of("LeveAlleatiForti", "BombardamentoGermania", "LeningradoFortezza")) {
       final String src =
@@ -77,8 +80,9 @@ class LeveAlleatiFortiTest extends AbstractClientSettingTestCase {
 
   @Test
   void allOffNothingActs() {
+    // 14/12: the bombing is in "Alleati consigliati": with that box off nothing acts
     for (final String n : List.of("Americans", "British", "Russians", "Germans")) {
-      Stratega.registraEuropa1940(data, player(n), true, true);
+      Stratega.registraEuropa1940(data, player(n), false, true);
     }
     for (final String n : List.of("Americans", "British", "Russians", "Germans")) {
       assertThat(BombardamentoGermania.attivo(data, player(n))).as(n).isFalse();
@@ -86,6 +90,16 @@ class LeveAlleatiFortiTest extends AbstractClientSettingTestCase {
     }
     assertThat(LeveAlleatiForti.righe(data, LeveAlleatiForti.TIPO_BOMBARDAMENTO)).isEmpty();
     assertThat(LeveAlleatiForti.righe(data, LeveAlleatiForti.TIPO_FORTEZZA)).isEmpty();
+  }
+
+  @Test
+  void alleatiConsigliatiTurnOnTheBombingButNotTheFortress() {
+    for (final String n : List.of("Americans", "British", "Russians", "Germans")) {
+      Stratega.registraEuropa1940(data, player(n), true, true);
+    }
+    assertThat(BombardamentoGermania.attivo(data, player("Americans"))).isTrue();
+    assertThat(BombardamentoGermania.attivo(data, player("British"))).isTrue();
+    assertThat(LeningradoFortezza.attivo(data, player("Russians"))).isFalse();
   }
 
   @Test

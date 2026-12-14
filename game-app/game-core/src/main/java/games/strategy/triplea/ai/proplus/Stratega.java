@@ -166,7 +166,8 @@ public final class Stratega {
 
   /**
    * Step PF1: "Alleati consigliati" = the final Allies of step P12 + taranto (step P13) + {@code
-   * ponte_alleato} (step P15: the British troops in America on the US transports).
+   * ponte_alleato} (step P15: the British troops in America on the US transports) + {@code
+   * bombardamento_germania} (step ALLEATI FORTI, confirmed on 300 games: Axis 184 vs 149 wins).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -177,7 +178,8 @@ public final class Stratega {
           StrategaInterruttori.NORVEGIA_ESPOSTA,
           StrategaInterruttori.PONTE_CONCENTRATO,
           StrategaInterruttori.TARANTO,
-          StrategaInterruttori.PONTE_ALLEATO);
+          StrategaInterruttori.PONTE_ALLEATO,
+          StrategaInterruttori.BOMBARDAMENTO_GERMANIA);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
@@ -191,15 +193,14 @@ public final class Stratega {
           StrategaInterruttori.GUERRA_RUSSIA_R3);
 
   /**
-   * Step ALLEATI FORTI: "Alleati forti" = {@link #ALLEATI_CONSIGLIATI} + the two rules from
-   * Matteo's real game of 12/12: {@code bombardamento_germania} and {@code leningrado_fortezza}.
+   * Step ALLEATI FORTI: "Alleati forti" = {@link #ALLEATI_CONSIGLIATI} (bombing included) + {@code
+   * leningrado_fortezza}. Autoplay only (profile "forti"): the box is no longer in the panel and
+   * the player "Pro+ (Europe 1940)" ignores it, the fortress did not help (87 vs 89 Axis wins).
    */
   public static final List<StrategaInterruttori> ALLEATI_FORTI =
       java.util.stream.Stream.concat(
               ALLEATI_CONSIGLIATI.stream(),
-              java.util.stream.Stream.of(
-                  StrategaInterruttori.BOMBARDAMENTO_GERMANIA,
-                  StrategaInterruttori.LENINGRADO_FORTEZZA))
+              java.util.stream.Stream.of(StrategaInterruttori.LENINGRADO_FORTEZZA))
           .toList();
 
   /** Step P16b: the share of fast units of germania_veloce in "Asse consigliato". */
@@ -360,6 +361,10 @@ public final class Stratega {
     // step P15: "Alleati consigliati" also has ponte_alleato (step PV1)
     if ("Allies".equals(alliance.get()) && profile.ponteAlleato()) {
       wanted.add(StrategaInterruttori.PONTE_ALLEATO);
+    }
+    // 14/12: "Alleati consigliati" also has bombardamento_germania (step ALLEATI FORTI)
+    if ("Allies".equals(alliance.get()) && profile.bombardamentoGermania()) {
+      wanted.add(StrategaInterruttori.BOMBARDAMENTO_GERMANIA);
     }
     return wanted;
   }

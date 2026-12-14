@@ -314,8 +314,8 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   `LeningradoFortezza` (`leningrado_fortezza`: raccolta a Novgorod R1-R5, piazzamento, contrattacco sugli stack isolati DOPO
   Hard). Agganci: `ProPlusTuning` (`purchaseOrders` -> `BombardamentoGermania.ordini`, `reviewAttacks`, `combatHeldUnits` con
   `withAlleatiForti`), `ProPlusAi` (acquisto, `playLevers`, `playFortressCounterattack`, `place`). Nessun aggancio in `ai/pro`.
-  `Stratega.ALLEATI_FORTI` (= 8 consigliati + 2), terza casella "Alleati forti" (`ProfiloStratega.alleatiForti`, spenta di
-  default), autoplay `--profilo-caselle Allies=forti`, `MonitorForti`, `ConfrontoForti` (blocco `forti`, sezione "Alleati
+  `Stratega.ALLEATI_FORTI` (dal 14/12 = 9 consigliati, bombardamento compreso, + fortezza; solo autoplay), casella "Alleati forti" (tolta dal pannello il 14/12;
+  `ProfiloStratega.alleatiForti` resta ma e' ignorato), autoplay `--profilo-caselle Allies=forti`, `MonitorForti`, `ConfrontoForti` (blocco `forti`, sezione "Alleati
   forti"), modalita' CI `[provaforti]` e `[completa]` (F1/F0). Vedi "Step ALLEATI FORTI" nel log.
 - Step RETE DI SBARCHI (14/12, imprinting di Matteo: rete, successione, rinforzo): `ai/proplus/ReteSbarchi` (dati
   `proplus/strategia/rete-sbarchi.json`, interruttore `StrategaInterruttori.RETE_SBARCHI` spento di default e in NESSUNA
@@ -7679,6 +7679,15 @@ USA in Norvegia R5 e sbarchi continui, bombardamenti strategici su Germany/Weste
   poi Normandy Bordeaux/Algeria; R4-R8 Morocco, Normandy Bordeaux, Southern France, Holland Belgium; ~16-18 sbarchi a
   partita, mediana 6-8 unita'. Norvegia: sbarchi quasi tutti britannici (dal R1, ~2 a partita = presa e persa), USA ~0,3.
 - Conferma (14/12, scelta di Matteo: tenere i bombardamenti): `[completa]` = solo F0 e F2 x semi 3149-3298 (300 partite).
+  Run 49254264148 (commit b4687f4): vittorie Asse F0 95/150, F2 73/150 (Fisher p 0,014); Mosca <= R10 45% vs 33%, <= R14
+  65% vs 51%; Berlino caduta 55 vs 77; riparazioni tedesche <= R14 ~191 PU (F2). Cumulato con 49155644192: F0 184/300, F2
+  149/300, p ~0,005 => bombardamento CONFERMATO.
+- Decisione (14/12, proposta senza obiezioni di Matteo): `bombardamento_germania` entra in `Stratega.ALLEATI_CONSIGLIATI`
+  (ora 9). La casella "Alleati forti" esce dal pannello e `ProPlusEuropa1940Ai` ignora `alleatiForti` del profilo (niente
+  fortezza per chi l'aveva spuntata); `ALLEATI_FORTI` = consigliati + `leningrado_fortezza`, solo per l'autoplay
+  (`--profilo-caselle Allies=forti`). ATTENZIONE confronti: da qui `Allies=si` include gia' il bombardamento, quindi
+  `ConfrontoForti` etichetta "F0" una config che e' di fatto F2; il vecchio F0 (senza bombardamento) non e' piu' ottenibile
+  con la casella (serve una lista esplicita senza la leva).
 - Dal 14/12 (step RETE DI SBARCHI) `[completa]` = F2, R25, R33, R50 x semi 3299-3398 (400 partite). Prossimo seme libero 3399.
 - CI (fix non combattenti, nota dell'altro lavoro): run 49146066318 (commit 53c8f1f) fallita al passo "Run tests" (log non leggibile senza accesso; in locale verdi
   `:ai`, `:game-headed`, `:proplus-autoplay` e 776/777 test AI di game-core: l'unico fallito, `HardNeutralityGoldenTest`, e'

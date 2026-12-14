@@ -27,7 +27,7 @@ public class ProPlusEuropa1940Ai extends ProPlusStrategaAi {
         player,
         profile.alleatiConsigliati(),
         profile.asseConsigliato(),
-        profile.alleatiForti());
+        false); // "Alleati forti" retired from the panel: an old ticked profile keeps no fortress
   }
 
   @Override

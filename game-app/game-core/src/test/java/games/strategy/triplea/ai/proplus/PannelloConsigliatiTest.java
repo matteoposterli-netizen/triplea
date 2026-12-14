@@ -46,7 +46,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           "norvegia_esposta",
           "ponte_concentrato",
           "taranto",
-          "ponte_alleato");
+          "ponte_alleato",
+          // 14/12: the ninth, confirmed on 300 games (step ALLEATI FORTI)
+          "bombardamento_germania");
 
   private @TempDir Path profile;
 
