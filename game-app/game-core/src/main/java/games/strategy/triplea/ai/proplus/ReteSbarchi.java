@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 
 /**
@@ -76,7 +77,8 @@ public final class ReteSbarchi {
       double pesoDistanza2,
       int roundStallo,
       double crescitaMinima,
-      int attesaMassima) {
+      int attesaMassima,
+      double sogliaEsposizione) {
 
     private static @Nullable Config cache;
 
@@ -116,7 +118,8 @@ public final class ReteSbarchi {
           v(p, "peso_distanza_2").getAsDouble(),
           v(p, "round_stallo").getAsInt(),
           v(p, "crescita_minima_pct").getAsDouble(),
-          v(p, "attesa_massima").getAsInt());
+          v(p, "attesa_massima").getAsInt(),
+          p.has("soglia_esposizione") ? v(p, "soglia_esposizione").getAsDouble() : 100);
     }
 
     private static JsonElement v(final JsonObject o, final String key) {
@@ -134,9 +137,15 @@ public final class ReteSbarchi {
     if (player == null || !Config.get().nazioni().contains(player.getName())) {
       return false;
     }
-    return SbarcoConcentrato.attivo(data, player)
+    // sbarco_concentrato's switch for the alliance and this one: for the nations of this data the
+    // concentrated landing works even outside the nations of p6.json
+    return data != null
+        && Stratega.gioca(data, player)
         && ProPlusSettings.allianceOf(data, player)
-            .map(a -> StrategaInterruttori.RETE_SBARCHI.acceso(data.getProperties(), a))
+            .map(
+                a ->
+                    StrategaInterruttori.SBARCO_CONCENTRATO.acceso(data.getProperties(), a)
+                        && StrategaInterruttori.RETE_SBARCHI.acceso(data.getProperties(), a))
             .orElse(false);
   }
 
@@ -191,6 +200,7 @@ public final class ReteSbarchi {
     PRESA_STALLO,
     NODO,
     RINVIO,
+    ESPOSTA,
     SCARTO
   }
 
@@ -222,6 +232,19 @@ public final class ReteSbarchi {
       return Esito.SCARTO;
     }
     return ripresa <= sogliaMinori || tuvSwing > 0 ? Esito.NODO : Esito.SCARTO;
+  }
+
+  /**
+   * The transports after the landing (pure, correction of 15/12): a landing that the rule keeps
+   * becomes {@link Esito#ESPOSTA} (not landed) if the enemy beats its transports, with every escort
+   * that can reach their unload zones, more than {@code sogliaEsposizione}. The take of the stall
+   * (the way out) is not touched.
+   */
+  static Esito esposta(final Esito e, final double esposizione, final double sogliaEsposizione) {
+    if ((e == Esito.PRESA_STABILE || e == Esito.NODO) && esposizione > sogliaEsposizione) {
+      return Esito.ESPOSTA;
+    }
+    return e;
   }
 
   /** The stall of the network (pure): growth below the minimum for {@code rounds} rounds. */
@@ -482,6 +505,7 @@ public final class ReteSbarchi {
       final ProOddsCalculator calc,
       final List<SbarcoConcentrato.Stima> est,
       final Function<SbarcoConcentrato.Stima, List<Unit>> cargoOf,
+      final ToDoubleFunction<SbarcoConcentrato.Stima> esposizione,
       final Stato st,
       final double sogliaVittoria,
       final JsonObject ctx) {
@@ -533,7 +557,7 @@ public final class ReteSbarchi {
         back = PonteConcentrato.contrattacco(proData, calc, t, hold, axis, row)[1];
         row.addProperty("rinforzi", uk.size());
       }
-      final Esito e =
+      final Esito e0 =
           valuta(
               imp,
               win,
@@ -544,6 +568,10 @@ public final class ReteSbarchi {
               net,
               cfg.sogliaTenutaMinori(),
               swing);
+      // the transports: only for a landing the rule keeps (one more battle estimate)
+      final double exposed =
+          e0 == Esito.PRESA_STABILE || e0 == Esito.NODO ? esposizione.applyAsDouble(s) : 0;
+      final Esito e = esposta(e0, exposed, cfg.sogliaEsposizione());
       row.addProperty("territorio", t.getName());
       row.addProperty("importante", imp);
       row.addProperty("esito", e.name());
@@ -554,14 +582,16 @@ public final class ReteSbarchi {
       row.addProperty("valore", AlleatiR5.round1(s.valore()));
       row.addProperty("valore_rete", AlleatiR5.round1(net));
       row.addProperty("tuv_swing", AlleatiR5.round1(swing));
+      row.addProperty("trasporti_esposti_pct", AlleatiR5.round1(exposed));
       all.add(row);
-      if (e != Esito.SCARTO && e != Esito.RINVIO) {
+      if (e == Esito.PRESA_STABILE || e == Esito.PRESA_STALLO || e == Esito.NODO) {
         ok.add(new Scelta(s, e, win, back, net, join, row));
       }
     }
     final JsonObject base = ctx.deepCopy();
     base.add("candidati_rete", all);
     base.addProperty("soglia_tenuta", holdMax);
+    base.addProperty("soglia_esposizione", cfg.sogliaEsposizione());
     base.addProperty("stallo", stalled);
     base.addProperty("misura_rete", AlleatiR5.round1(st.ultima));
     // first the stable takes (value), then the takes of the stall, then the nodes (network value)
@@ -588,6 +618,18 @@ public final class ReteSbarchi {
             "RETE_RINVIO",
             "bersaglio importante preso ma non tenuto (l'Asse lo riprende oltre la soglia): si"
                 + " costruisce la rete",
+            row);
+      } else if (Esito.ESPOSTA.name().equals(r.get("esito").getAsString())) {
+        final JsonObject row = base.deepCopy();
+        row.addProperty("bersaglio", r.get("territorio").getAsString());
+        row.addProperty("vittoria_pct", r.get("vittoria_pct").getAsDouble());
+        row.addProperty("trasporti_esposti_pct", r.get("trasporti_esposti_pct").getAsDouble());
+        registra(
+            data,
+            player,
+            "RETE_ESPOSTA",
+            "lo sbarco lascerebbe i trasporti esposti (il nemico li batte anche con tutta la scorta"
+                + " che arriva): si sceglie un altro sbarco o si aspetta",
             row);
       }
     }

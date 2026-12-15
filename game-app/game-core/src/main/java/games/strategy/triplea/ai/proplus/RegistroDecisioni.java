@@ -229,6 +229,7 @@ public final class RegistroDecisioni {
           "RETE_RINVIO",
           "RETE_ATTESA",
           "RETE_CONVERGENZA",
+          "RETE_ESPOSTA",
           "SBARCO_ESPOSTO",
           "ESITO_ESPOSTO",
           "PERDITE_ESPOSTO",

@@ -35,6 +35,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 
 /**
@@ -77,7 +78,9 @@ public final class SbarcoConcentrato {
   // ======================================================================== activation
 
   static boolean attivo(final GameState data, @Nullable final GamePlayer player) {
-    return IndicazioniP6.attivo(data, player, StrategaInterruttori.SBARCO_CONCENTRATO);
+    return IndicazioniP6.attivo(data, player, StrategaInterruttori.SBARCO_CONCENTRATO)
+        // step RETE DI SBARCHI (15/12): the nations of the network, also outside p6.json
+        || ReteSbarchi.attiva(data, player);
   }
 
   // ======================================================================== pure rules
@@ -283,7 +286,14 @@ public final class SbarcoConcentrato {
       held.addAll(tr.getTransporting());
     }
     final Map<Unit, Territory> where = posizioni(data, force);
-    final Map<Territory, Map<Unit, Arrivo>> reach = raggiunge(data, player, force, where, f);
+    // step RETE DI SBARCHI (15/12): the unload zone is the least threatened one in reach, and the
+    // transports' exposure there is estimated for every landing of the network
+    final Minacce threats =
+        rete ? new Minacce(proData, calc, zoneRaggiungibili(data, player, force, where, f)) : null;
+    final Map<Territory, Map<Unit, Arrivo>> reach =
+        raggiunge(data, player, force, where, f, threats == null ? null : threats::tuv);
+    final Rischio exposure =
+        threats == null ? null : new Rischio(proData, calc, player, reach, threats);
     final Set<Unit> inReach = new LinkedHashSet<>();
     reach.values().forEach(m -> inReach.addAll(m.keySet()));
     // the waits of transports no longer loaded and of bases without a force in reach are over
@@ -347,6 +357,10 @@ public final class SbarcoConcentrato {
                               reach.get(data.getMap().getTerritoryOrNull(s.bersaglio())),
                               remaining),
                           f),
+                  s -> {
+                    final Territory tt = data.getMap().getTerritoryOrNull(s.bersaglio());
+                    return exposure.nemica(tt, gruppo(reach.get(tt), remaining));
+                  },
                   st.rete,
                   cfg.sogliaVittoria(),
                   ctx)
@@ -359,6 +373,19 @@ public final class SbarcoConcentrato {
       final Territory t = data.getMap().getTerritoryOrNull(best.get().bersaglio());
       final List<Unit> group = gruppo(reach.get(t), remaining);
       final int before = st.sbarchi.size();
+      final JsonObject landCtx = ctx.deepCopy();
+      netChoice.ifPresent(
+          c -> {
+            landCtx.addProperty("esito_rete", c.esito().name());
+            if (c.riga().has("candidati_rete")) {
+              for (final var x : c.riga().getAsJsonArray("candidati_rete")) {
+                final JsonObject o = x.getAsJsonObject();
+                if (t.getName().equals(o.get("territorio").getAsString())) {
+                  landCtx.add("trasporti_esposti_pct", o.get("trasporti_esposti_pct"));
+                }
+              }
+            }
+          });
       sbarca(
           data,
           player,
@@ -370,7 +397,7 @@ public final class SbarcoConcentrato {
           group,
           reach.get(t),
           f,
-          ctx,
+          landCtx,
           String.format(
                   java.util.Locale.ROOT,
                   "tutto il carico che arriva vince %.1f%% (>= %.0f%%): il bersaglio valido di valore"
@@ -396,7 +423,11 @@ public final class SbarcoConcentrato {
       }
     }
     if (!forced.isEmpty()) {
-      final Rischio risk = new Rischio(proData, calc, player, reach, remaining);
+      final Rischio risk =
+          exposure != null
+              ? exposure
+              : new Rischio(
+                  proData, calc, player, reach, new Minacce(proData, calc, zone(reach, remaining)));
       while (!forced.isEmpty()) {
         final List<Stima> est = new ArrayList<>();
         for (final var e : ordinati(reach)) {
@@ -732,8 +763,8 @@ public final class SbarcoConcentrato {
       }
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
-    final Optional<Raduno> gather =
-        raduno(proData, player, onBoard, where, cfg, ReteSbarchi.attiva(data, player));
+    final boolean rete = ReteSbarchi.attiva(data, player);
+    final Optional<Raduno> gather = raduno(proData, player, onBoard, where, cfg, rete);
     final Set<Territory> threatened = new LinkedHashSet<>(unloadZones);
     gather.ifPresent(r -> threatened.addAll(r.candidate()));
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
@@ -771,8 +802,10 @@ public final class SbarcoConcentrato {
         if (z == null) {
           continue;
         }
+        // step RETE DI SBARCHI (15/12): with the network, if the smallest escort is not enough
+        // every escort that reaches goes (as for the force on board)
         final JsonObject o =
-            scorta(proData, calc, tm, enemies, del, z, e.getValue(), held, false, cfg);
+            scorta(proData, calc, tm, enemies, del, z, e.getValue(), held, rete, cfg);
         zj.add(o);
       }
       row.add("zone", zj);
@@ -873,6 +906,9 @@ public final class SbarcoConcentrato {
       row.addProperty(
           "trasporti_persi", s.trasporti.stream().filter(id -> !alive.contains(id)).count());
       row.addProperty("importante", t != null && ReteSbarchi.importante(t));
+      if (s.riga != null && s.riga.has("esito_rete")) {
+        row.add("esito_rete", s.riga.get("esito_rete"));
+      }
       row.addProperty(
           "ancora_alleato",
           t != null
@@ -929,60 +965,108 @@ public final class SbarcoConcentrato {
     private final ProOddsCalculator calc;
     private final GamePlayer player;
     private final Map<Territory, Map<Unit, Arrivo>> reach;
-    private final ProTerritoryManager tm;
-    private final Set<GamePlayer> enemies;
+    private final Minacce threats;
 
     Rischio(
         final ProData proData,
         final ProOddsCalculator calc,
         final GamePlayer player,
         final Map<Territory, Map<Unit, Arrivo>> reach,
-        final Set<Unit> remaining) {
+        final Minacce threats) {
       this.proData = proData;
       this.calc = calc;
       this.player = player;
       this.reach = reach;
-      final Set<Territory> zones = new LinkedHashSet<>();
-      for (final Map<Unit, Arrivo> m : reach.values()) {
-        for (final var e : m.entrySet()) {
-          if (remaining.contains(e.getKey())) {
-            zones.add(e.getValue().zona());
-          }
-        }
-      }
-      this.tm = new ProTerritoryManager(calc, proData);
-      tm.populateEnemyAttackOptionsOfEveryEnemy(zones, zones);
-      this.enemies = nemici(proData.getData(), player);
+      this.threats = threats;
     }
 
     double di(final Territory t, final List<Unit> group) {
+      double out = 0;
+      for (final var e : perZona(t, group).entrySet()) {
+        out += vittoria(e.getKey(), e.getValue()) / 100.0 * tuv(proData, e.getValue());
+      }
+      return out;
+    }
+
+    /**
+     * Step RETE DI SBARCHI (15/12): the enemy's best win against the transports of {@code group}
+     * after landing on {@code t}, in the worst of their unload zones (0: none threatened).
+     */
+    double nemica(final Territory t, final List<Unit> group) {
+      double out = 0;
+      for (final var e : perZona(t, group).entrySet()) {
+        out = Math.max(out, vittoria(e.getKey(), e.getValue()));
+      }
+      return out;
+    }
+
+    private Map<Territory, List<Unit>> perZona(final Territory t, final List<Unit> group) {
       final Map<Territory, List<Unit>> byZone = new LinkedHashMap<>();
+      final Map<Unit, Arrivo> m = reach.getOrDefault(t, Map.of());
       for (final Unit tr : group) {
-        final Arrivo a = reach.get(t).get(tr);
+        final Arrivo a = m.get(tr);
         if (a != null) {
           byZone.computeIfAbsent(a.zona(), k -> new ArrayList<>()).add(tr);
         }
       }
-      double out = 0;
-      for (final var e : byZone.entrySet()) {
-        final Territory z = e.getKey();
-        final List<Unit> att = ForzaSbarco.minaccia(tm, z, enemies);
-        if (att.isEmpty()) {
-          continue;
-        }
-        final List<Unit> def = new ArrayList<>(e.getValue());
-        ScortaSbarco.candidati(proData.getData(), player, z, Set.of(), Set.of())
-            .forEach(def::addAll);
-        alleatiInZona(player, z).stream().filter(u -> !def.contains(u)).forEach(def::add);
-        def.removeIf(
-            u ->
-                !Matches.unitIsSeaTransportButNotCombatSeaTransport().test(u)
-                    && !ForzaSbarco.copre(u.getUnitAttachment()));
-        final double w = ForzaSbarco.vittoria(proData, calc, z, att, def);
-        out += w / 100.0 * tuv(proData, e.getValue());
-      }
-      return out;
+      return byZone;
     }
+
+    /** The enemy's win in {@code z} against {@code transports} and every escort that reaches. */
+    private double vittoria(final Territory z, final List<Unit> transports) {
+      final List<Unit> att = threats.attacco(z);
+      if (att.isEmpty()) {
+        return 0;
+      }
+      final List<Unit> def = new ArrayList<>(transports);
+      ScortaSbarco.candidati(proData.getData(), player, z, Set.of(), Set.of()).forEach(def::addAll);
+      alleatiInZona(player, z).stream().filter(u -> !def.contains(u)).forEach(def::add);
+      def.removeIf(
+          u ->
+              !Matches.unitIsSeaTransportButNotCombatSeaTransport().test(u)
+                  && !ForzaSbarco.copre(u.getUnitAttachment()));
+      return ForzaSbarco.vittoria(proData, calc, z, att, def);
+    }
+  }
+
+  /** The enemy's realistic attacks on a set of sea zones (Hard's attack options), computed once. */
+  private static final class Minacce {
+    private final ProData proData;
+    private final ProTerritoryManager tm;
+    private final Set<GamePlayer> enemies;
+    private final Map<Territory, Double> tuv = new HashMap<>();
+
+    Minacce(final ProData proData, final ProOddsCalculator calc, final Set<Territory> zones) {
+      this.proData = proData;
+      this.tm = new ProTerritoryManager(calc, proData);
+      if (!zones.isEmpty()) {
+        tm.populateEnemyAttackOptionsOfEveryEnemy(zones, zones);
+      }
+      this.enemies = nemici(proData.getData(), proData.getPlayer());
+    }
+
+    List<Unit> attacco(final Territory z) {
+      return ForzaSbarco.minaccia(tm, z, enemies);
+    }
+
+    /** The TUV of the enemy's attack on {@code z} (the zone's danger for the choice). */
+    double tuv(final Territory z) {
+      return tuv.computeIfAbsent(z, k -> (double) SbarcoConcentrato.tuv(proData, attacco(k)));
+    }
+  }
+
+  /** The unload zones of the transports of {@code remaining}. */
+  private static Set<Territory> zone(
+      final Map<Territory, Map<Unit, Arrivo>> reach, final Set<Unit> remaining) {
+    final Set<Territory> zones = new LinkedHashSet<>();
+    for (final Map<Unit, Arrivo> m : reach.values()) {
+      for (final var e : m.entrySet()) {
+        if (remaining.contains(e.getKey())) {
+          zones.add(e.getValue().zona());
+        }
+      }
+    }
+    return zones;
   }
 
   // ======================================================================== gathering
@@ -1418,12 +1502,46 @@ public final class SbarcoConcentrato {
    * For each valid target, the loaded transports that reach one of its unload zones this turn (a
    * sea zone next to it without enemies, through zones without enemies, canals checked).
    */
-  private static Map<Territory, Map<Unit, Arrivo>> raggiunge(
+  /**
+   * Step RETE DI SBARCHI (15/12): every free sea zone a transport of {@code loaded} can reach this
+   * turn next to a valid target (the candidates of the unload zone).
+   */
+  private static Set<Territory> zoneRaggiungibili(
       final GameData data,
       final GamePlayer player,
       final List<Unit> loaded,
       final Map<Unit, Territory> where,
       final Forza f) {
+    final Predicate<Territory> free = libera(player);
+    final Set<Territory> out = new LinkedHashSet<>();
+    for (final Unit tr : loaded) {
+      final Territory from = where.get(tr);
+      if (from == null) {
+        continue;
+      }
+      final int mv = tr.getMovementLeft().intValue();
+      for (final Territory u : distanze(data, List.of(from), mv, free).keySet()) {
+        if (free.test(u)
+            && data.getMap().getNeighbors(u, Matches.territoryIsLand()).stream()
+                .anyMatch(t -> bersaglioValido(player, t))) {
+          out.add(u);
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Every valid target each transport of {@code loaded} reaches this turn, with its unload zone:
+   * the nearest one; with {@code pericolo} (step RETE DI SBARCHI) the least threatened one first.
+   */
+  private static Map<Territory, Map<Unit, Arrivo>> raggiunge(
+      final GameData data,
+      final GamePlayer player,
+      final List<Unit> loaded,
+      final Map<Unit, Territory> where,
+      final Forza f,
+      @Nullable final ToDoubleFunction<Territory> pericolo) {
     final Predicate<Territory> free = libera(player);
     final Map<Territory, Map<Unit, Arrivo>> out = new LinkedHashMap<>();
     for (final Unit tr : loaded) {
@@ -1460,7 +1578,7 @@ public final class SbarcoConcentrato {
         }
         for (final Territory t : targets) {
           final Arrivo a = best.get(t);
-          if (a == null || route.numberOfSteps() < a.rotta().numberOfSteps()) {
+          if (a == null || meglio(u, route, a, pericolo)) {
             best.put(t, new Arrivo(u, route));
           }
         }
@@ -1468,6 +1586,21 @@ public final class SbarcoConcentrato {
       best.forEach((t, a) -> out.computeIfAbsent(t, k -> new LinkedHashMap<>()).put(tr, a));
     }
     return out;
+  }
+
+  private static boolean meglio(
+      final Territory zone,
+      final Route route,
+      final Arrivo current,
+      @Nullable final ToDoubleFunction<Territory> pericolo) {
+    if (pericolo != null) {
+      final int c =
+          Double.compare(pericolo.applyAsDouble(zone), pericolo.applyAsDouble(current.zona()));
+      if (c != 0) {
+        return c < 0;
+      }
+    }
+    return route.numberOfSteps() < current.rotta().numberOfSteps();
   }
 
   /** The route from {@code from} toward {@code z}: all of it if in reach, else as far as it can. */

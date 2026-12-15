@@ -181,6 +181,51 @@ final class ConfrontoForti {
     }
     o.addProperty("prese_importanti_usa", important);
     o.addProperty("prese_importanti_usa_tenute", held);
+    // correction of 15/12: stable takes and takes of the stall apart, transports lost, the UK
+    final JsonObject seg = new JsonObject();
+    for (final JsonElement e : ConfrontoR3a.registro(json)) {
+      final JsonObject d = e.getAsJsonObject();
+      final JsonObject par = sub(d, "parametri");
+      if (!"decisione".equals(s(d, "riga"))
+          || !"SEGUITO_SBARCO".equals(s(d, "scelta"))
+          || par == null) {
+        continue;
+      }
+      final String nation = "British".equals(s(d, "nazione")) ? "uk" : "usa";
+      final String kind =
+          par.has("esito_rete")
+              ? par.get("esito_rete").getAsString().toLowerCase(java.util.Locale.ROOT)
+              : "senza_rete";
+      final boolean still = par.has("ancora_alleato") && par.get("ancora_alleato").getAsBoolean();
+      final String k = nation + "_" + kind;
+      seg.addProperty(k, num(seg, k) + 1);
+      if (still) {
+        seg.addProperty(k + "_tenute", num(seg, k + "_tenute") + 1);
+      }
+      seg.addProperty(nation + "_sbarchi", num(seg, nation + "_sbarchi") + 1);
+      seg.addProperty(
+          nation + "_trasporti_persi",
+          num(seg, nation + "_trasporti_persi") + num(par, "trasporti_persi"));
+    }
+    final JsonObject p6 = sub(json, "p6");
+    seg.addProperty(
+        "usa_trasporti_persi_totale", p6 == null ? 0 : num(p6, "usa_trasporti_persi_totale"));
+    int ukLandings = 0;
+    int ukNorth = 0;
+    if (json.has("sbarchi")) {
+      for (final JsonElement e : json.getAsJsonArray("sbarchi")) {
+        final JsonObject l = e.getAsJsonObject();
+        if ("British".equals(s(l, "nazione"))) {
+          ukLandings++;
+          if (NORD.contains(s(l, "territorio"))) {
+            ukNorth++;
+          }
+        }
+      }
+    }
+    seg.addProperty("uk_sbarchi_veri", ukLandings);
+    seg.addProperty("uk_sbarchi_veri_nord", ukNorth);
+    o.add("seguito", seg);
     final JsonObject rj = new JsonObject();
     rete.forEach(rj::addProperty);
     o.add("registro_rete", rj);
@@ -393,6 +438,72 @@ final class ConfrontoForti {
           .append(" | ")
           .append(parts.isEmpty() ? "-" : String.join(", ", parts))
           .append(" |\n");
+    }
+    // correction of 15/12: the takes by kind, the transports, the UK
+    md.append(
+"""
+
+Rete di sbarchi, correzioni del 15/12 (zona di scarico meno minacciata, niente sbarco con trasporti esposti oltre la soglia, scorta piena, Regno Unito che costruisce nodi): sbarchi di sbarco_concentrato seguiti un round dopo, per esito della regola (presa stabile, presa per stallo, nodo; senza rete = configurazione base), quanti ancora alleati dopo il turno dell'Asse; trasporti persi nel turno nemico dopo lo sbarco e trasporti USA persi in tutta la partita (media a partita).
+
+""");
+    md.append(
+        "| Config | Nazione | Sbarchi seguiti | Prese stabili (tenute) | Prese per stallo (tenute) |"
+            + " Nodi (tenuti) | Senza rete (tenuti) | Trasporti persi dopo lo sbarco (media) |"
+            + " Trasporti USA persi in partita (media) | Sbarchi veri (media) / al nord |\n");
+    md.append("|---|---|---|---|---|---|---|---|---|---|\n");
+    for (final String c : CONFIG) {
+      final List<JsonObject> l = by.getOrDefault(c, List.of());
+      if (l.isEmpty()) {
+        continue;
+      }
+      for (final String n : List.of("usa", "uk")) {
+        final ToDoubleFunction<String> sum =
+            k ->
+                l.stream()
+                    .mapToDouble(
+                        b -> {
+                          final JsonObject x = sub(b, "seguito");
+                          return x == null ? 0 : num(x, k);
+                        })
+                    .sum();
+        final java.util.function.Function<String, String> kind =
+            k -> {
+              final long a = Math.round(sum.applyAsDouble(n + "_" + k));
+              final long h = Math.round(sum.applyAsDouble(n + "_" + k + "_tenute"));
+              return a == 0 ? "0" : a + " (" + h + ", " + Math.round(100.0 * h / a) + "%)";
+            };
+        md.append("| ")
+            .append(c)
+            .append(" | ")
+            .append("usa".equals(n) ? "USA" : "Regno Unito")
+            .append(" | ")
+            .append(Math.round(sum.applyAsDouble(n + "_sbarchi")))
+            .append(" | ")
+            .append(kind.apply("presa_stabile"))
+            .append(" | ")
+            .append(kind.apply("presa_stallo"))
+            .append(" | ")
+            .append(kind.apply("nodo"))
+            .append(" | ")
+            .append(kind.apply("senza_rete"))
+            .append(" | ")
+            .append(f(sum.applyAsDouble(n + "_trasporti_persi") / l.size()))
+            .append(" | ")
+            .append(
+                "usa".equals(n)
+                    ? f(sum.applyAsDouble("usa_trasporti_persi_totale") / l.size())
+                    : "-")
+            .append(" | ")
+            .append(
+                "usa".equals(n)
+                    ? f(mean(l, b -> num(b, "sbarchi_usa")))
+                        + " / "
+                        + f(mean(l, b -> num(b, "sbarchi_usa_nord")))
+                    : f(sum.applyAsDouble("uk_sbarchi_veri") / l.size())
+                        + " / "
+                        + f(sum.applyAsDouble("uk_sbarchi_veri_nord") / l.size()))
+            .append(" |\n");
+      }
     }
     // the register of the two rules, F1
     final Map<String, Double> reg = new TreeMap<>();

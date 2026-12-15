@@ -21,7 +21,8 @@ class ReteSbarchiTest {
   void theDataHaveTheValuesAndTheSwitchIsOffOutsideTheBoxes() {
     final ReteSbarchi.Config c = ReteSbarchi.Config.get();
     assertThat(c.diDefault()).isFalse();
-    assertThat(c.nazioni()).containsExactly("Americans");
+    assertThat(c.nazioni()).containsExactly("Americans", "British");
+    assertThat(c.sogliaEsposizione()).isEqualTo(50);
     assertThat(c.rinforzo()).containsEntry("Americans", "British");
     assertThat(c.sogliaTenuta()).isEqualTo(33);
     assertThat(c.distanzaRete()).isEqualTo(2);
@@ -31,6 +32,9 @@ class ReteSbarchiTest {
     assertThat(Stratega.ALLEATI_FORTI).doesNotContain(StrategaInterruttori.RETE_SBARCHI);
     final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
     assertThat(ReteSbarchi.attiva(data, usa)).isFalse();
+    final GamePlayer uk = data.getPlayerList().getPlayerId("British");
+    assertThat(ReteSbarchi.attiva(data, uk)).isFalse();
+    assertThat(SbarcoConcentrato.attivo(data, uk)).isFalse();
   }
 
   @Test
@@ -56,6 +60,15 @@ class ReteSbarchiTest {
     assertThat(ReteSbarchi.valuta(false, 90, 70, 80, 33, false, 12, 50, 4)).isEqualTo(Esito.NODO);
     assertThat(ReteSbarchi.valuta(false, 90, 70, 80, 33, false, 12, 50, -4))
         .isEqualTo(Esito.SCARTO);
+  }
+
+  @Test
+  void exposedTransportsBlockStableTakesAndNodesButNotTheWayOut() {
+    assertThat(ReteSbarchi.esposta(Esito.NODO, 60, 50)).isEqualTo(Esito.ESPOSTA);
+    assertThat(ReteSbarchi.esposta(Esito.PRESA_STABILE, 60, 50)).isEqualTo(Esito.ESPOSTA);
+    assertThat(ReteSbarchi.esposta(Esito.NODO, 50, 50)).isEqualTo(Esito.NODO);
+    assertThat(ReteSbarchi.esposta(Esito.PRESA_STALLO, 90, 50)).isEqualTo(Esito.PRESA_STALLO);
+    assertThat(ReteSbarchi.esposta(Esito.RINVIO, 90, 50)).isEqualTo(Esito.RINVIO);
   }
 
   @Test

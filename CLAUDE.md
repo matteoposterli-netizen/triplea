@@ -326,7 +326,10 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   Nessun aggancio in `ai/pro`. Registro tipo `rete_sbarchi` (`RETE_STATO`, `RETE_PRESA_STABILE`, `RETE_PRESA_STALLO`,
   `RETE_NODO`, `RETE_RINVIO`, `RETE_ATTESA`, `RETE_CONVERGENZA`); `SEGUITO_SBARCO` ora ha anche `importante`. Autoplay:
   `ConfrontoForti` riconosce R25/R33/R50 (F2 + rete_sbarchi, `parametri.rete_tenuta`) e scrive la tabella "Rete di
-  sbarchi". Vedi "Step RETE DI SBARCHI" nel log.
+  sbarchi". Vedi "Step RETE DI SBARCHI" nel log. Correzioni 15/12: anche il Regno Unito (`nazioni`, `SbarcoConcentrato.attivo`
+  vero per le nazioni della rete), zona di scarico meno minacciata (`Minacce`, `raggiunge(..., pericolo)`), esposizione dei
+  trasporti (`Rischio.nemica`, `soglia_esposizione`, `Esito.ESPOSTA`, `RETE_ESPOSTA`), scorta piena nel non combattimento;
+  vedi "Correzioni della rete" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7689,6 +7692,7 @@ USA in Norvegia R5 e sbarchi continui, bombardamenti strategici su Germany/Weste
   `ConfrontoForti` etichetta "F0" una config che e' di fatto F2; il vecchio F0 (senza bombardamento) non e' piu' ottenibile
   con la casella (serve una lista esplicita senza la leva).
 - Dal 14/12 (step RETE DI SBARCHI) `[completa]` = F2, R25, R33, R50 x semi 3299-3398 (400 partite). Prossimo seme libero 3399.
+- Dal 15/12 (correzioni della rete) `[completa]` = F2 contro R50 x semi 3399-3598 (400 partite). Prossimo seme libero 3599.
 - CI (fix non combattenti, nota dell'altro lavoro): run 49146066318 (commit 53c8f1f) fallita al passo "Run tests" (log non leggibile senza accesso; in locale verdi
   `:ai`, `:game-headed`, `:proplus-autoplay` e 776/777 test AI di game-core: l'unico fallito, `HardNeutralityGoldenTest`, e'
   un confronto di fine riga CRLF solo su Windows). Run 49151059222 (commit 68533aa di un altro lavoro, che contiene questo fix)
@@ -7721,3 +7725,28 @@ solo quando arrivavano forze da piu' parti. Niente hard-coding: tutto misurato d
 - Misura: `[completa]` = F2 (base, Alleati consigliati + bombardamento_germania) e R25/R33/R50 (F2 + rete_sbarchi) x semi
   3299-3398 = 400 partite contro Asse G90R, fino alla vittoria. Confronto R - F2 = effetto della rete. La conferma F0/F2
   e' nella run 49254264148.
+- Risultato (run 49300996765, commit f42b5b6, 400 partite valide): vittorie Asse F2 52/100, R25 52 (p 1,0), R33 48
+  (p 0,67), R50 46 (p 0,48); R33+R50 94/200 contro 52/100, p 0,46: NESSUN effetto netto. La rete fa quello che deve:
+  prese importanti USA ancora alleate un round dopo 45% (F2) -> 61/68/69% (R33 contro F2 p<1e-14); sbarchi USA al nord
+  6,8 -> 7,7 (R25/R33); Norvegia alleata entro R5 51% -> 60-65%; primo sbarco USA >= 6 entro R6 93% -> 79-86%. Trasporti
+  USA persi nel turno nemico dopo gli sbarchi: F2 10,3, R 6,6-7,6 a partita (circa uno per sbarco).
+
+### Correzioni della rete (2026-12-15)
+
+Origine: Matteo rifa' la misura a R50 (tenuta 50%: un bersaglio importante si prende solo se l'Asse lo riprende meno di
+una volta su due); prima si correggono i due punti deboli del report: trasporti esposti e Regno Unito solo rinforzo.
+- Trasporti (solo con la rete): zona di scarico = la MENO minacciata tra quelle raggiungibili accanto al bersaglio
+  (`zoneRaggiungibili`, `Minacce`: TUV dell'attacco nemico realistico di Hard, poi la rotta piu' corta;
+  `raggiunge(..., pericolo)`); prima dello sbarco `Rischio.nemica` = vittoria nemica contro i trasporti nella peggiore
+  zona di scarico, con tutta la scorta che la raggiunge; oltre `soglia_esposizione` 50 la presa stabile o il nodo diventa
+  `ESPOSTA` (registro `RETE_ESPOSTA`, non si sbarca); la presa per stallo (via d'uscita) non e' toccata; nel non combattimento la scorta va tutta se
+  la minima non basta (`scorta(..., rete)`). Rientro in zona sicura dopo lo scarico: impossibile per regola (lo scarico
+  azzera il movimento del trasporto, `MovePerformer.markTransportsMovement`).
+- Regno Unito: `nazioni` = Americans + British; `ReteSbarchi.attiva` non passa piu' da `SbarcoConcentrato.attivo`
+  (interruttori sbarco_concentrato + rete_sbarchi dell'alleanza) e `SbarcoConcentrato.attivo` e' vero anche per le nazioni
+  della rete: il Regno Unito usa tutta la macchina di P6 (trasporti carichi, basi non capitali, raduno, regole della
+  rete) per costruire nodi; nessun rinforzo dopo di lui; `ponte_concentrato` resta.
+- Registro: `SEGUITO_SBARCO` ha `esito_rete`; autoplay `ConfrontoForti` blocco `forti.seguito` e tabella "correzioni del
+  15/12" (prese stabili / per stallo / nodi / senza rete con le tenute, trasporti persi, sbarchi UK).
+- Misura: `[completa]` = F2 (base: `Allies=si`, che dal 788f946 include il bombardamento) contro R50 x semi 3399-3598
+  (200 partite per configurazione). Prossimo seme libero 3599.
