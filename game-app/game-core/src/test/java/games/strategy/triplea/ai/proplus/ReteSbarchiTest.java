@@ -18,18 +18,19 @@ class ReteSbarchiTest {
   private final GameData data = TestMapGameData.GLOBAL1940.getGameData();
 
   @Test
-  void theDataHaveTheValuesAndTheSwitchIsOffOutsideTheBoxes() {
+  void theDataHaveTheValuesAndTheSwitchIsInTheRecommendedBox() {
     final ReteSbarchi.Config c = ReteSbarchi.Config.get();
     assertThat(c.diDefault()).isFalse();
     assertThat(c.nazioni()).containsExactly("Americans", "British");
     assertThat(c.sogliaEsposizione()).isEqualTo(50);
     assertThat(c.rinforzo()).containsEntry("Americans", "British");
-    assertThat(c.sogliaTenuta()).isEqualTo(33);
+    assertThat(c.sogliaTenuta()).isEqualTo(50);
     assertThat(c.distanzaRete()).isEqualTo(2);
     assertThat(StrategaInterruttori.RETE_SBARCHI.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of("rete_sbarchi")).contains(StrategaInterruttori.RETE_SBARCHI);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.RETE_SBARCHI);
-    assertThat(Stratega.ALLEATI_FORTI).doesNotContain(StrategaInterruttori.RETE_SBARCHI);
+    // 16/12 Matteo: the network goes into "Alleati consigliati" (and so into "Alleati forti")
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.RETE_SBARCHI);
+    assertThat(Stratega.ALLEATI_FORTI).contains(StrategaInterruttori.RETE_SBARCHI);
     final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
     assertThat(ReteSbarchi.attiva(data, usa)).isFalse();
     final GamePlayer uk = data.getPlayerList().getPlayerId("British");
@@ -42,7 +43,7 @@ class ReteSbarchiTest {
     ReteSbarchi.setTenuta(data.getProperties(), "Allies", 25.0);
     assertThat(ReteSbarchi.sogliaTenuta(data.getProperties(), "Allies")).isEqualTo(25);
     ReteSbarchi.setTenuta(data.getProperties(), "Allies", null);
-    assertThat(ReteSbarchi.sogliaTenuta(data.getProperties(), "Allies")).isEqualTo(33);
+    assertThat(ReteSbarchi.sogliaTenuta(data.getProperties(), "Allies")).isEqualTo(50);
   }
 
   @Test

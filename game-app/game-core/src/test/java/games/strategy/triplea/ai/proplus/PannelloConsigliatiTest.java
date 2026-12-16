@@ -48,7 +48,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           "taranto",
           "ponte_alleato",
           // 14/12: the ninth, confirmed on 300 games (step ALLEATI FORTI)
-          "bombardamento_germania");
+          "bombardamento_germania",
+          // 16/12: the tenth, Matteo's choice after the R50 runs (step RETE DI SBARCHI)
+          "rete_sbarchi");
 
   private @TempDir Path profile;
 

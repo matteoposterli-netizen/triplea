@@ -167,7 +167,9 @@ public final class Stratega {
   /**
    * Step PF1: "Alleati consigliati" = the final Allies of step P12 + taranto (step P13) + {@code
    * ponte_alleato} (step P15: the British troops in America on the US transports) + {@code
-   * bombardamento_germania} (step ALLEATI FORTI, confirmed on 300 games: Axis 184 vs 149 wins).
+   * bombardamento_germania} (step ALLEATI FORTI, confirmed on 300 games: Axis 184 vs 149 wins) +
+   * {@code rete_sbarchi} (16/12, Matteo's choice after the R50 runs; hold threshold 50 from the
+   * data).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -179,7 +181,8 @@ public final class Stratega {
           StrategaInterruttori.PONTE_CONCENTRATO,
           StrategaInterruttori.TARANTO,
           StrategaInterruttori.PONTE_ALLEATO,
-          StrategaInterruttori.BOMBARDAMENTO_GERMANIA);
+          StrategaInterruttori.BOMBARDAMENTO_GERMANIA,
+          StrategaInterruttori.RETE_SBARCHI);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
@@ -365,6 +368,10 @@ public final class Stratega {
     // 14/12: "Alleati consigliati" also has bombardamento_germania (step ALLEATI FORTI)
     if ("Allies".equals(alliance.get()) && profile.bombardamentoGermania()) {
       wanted.add(StrategaInterruttori.BOMBARDAMENTO_GERMANIA);
+    }
+    // 16/12: "Alleati consigliati" also has rete_sbarchi (step RETE DI SBARCHI)
+    if ("Allies".equals(alliance.get()) && profile.reteSbarchi()) {
+      wanted.add(StrategaInterruttori.RETE_SBARCHI);
     }
     return wanted;
   }

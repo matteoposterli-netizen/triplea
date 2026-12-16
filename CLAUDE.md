@@ -314,12 +314,12 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   `LeningradoFortezza` (`leningrado_fortezza`: raccolta a Novgorod R1-R5, piazzamento, contrattacco sugli stack isolati DOPO
   Hard). Agganci: `ProPlusTuning` (`purchaseOrders` -> `BombardamentoGermania.ordini`, `reviewAttacks`, `combatHeldUnits` con
   `withAlleatiForti`), `ProPlusAi` (acquisto, `playLevers`, `playFortressCounterattack`, `place`). Nessun aggancio in `ai/pro`.
-  `Stratega.ALLEATI_FORTI` (dal 14/12 = 9 consigliati, bombardamento compreso, + fortezza; solo autoplay), casella "Alleati forti" (tolta dal pannello il 14/12;
+  `Stratega.ALLEATI_FORTI` (dal 14/12 = consigliati, bombardamento compreso, + fortezza; solo autoplay), casella "Alleati forti" (tolta dal pannello il 14/12;
   `ProfiloStratega.alleatiForti` resta ma e' ignorato), autoplay `--profilo-caselle Allies=forti`, `MonitorForti`, `ConfrontoForti` (blocco `forti`, sezione "Alleati
   forti"), modalita' CI `[provaforti]` e `[completa]` (F1/F0). Vedi "Step ALLEATI FORTI" nel log.
 - Step RETE DI SBARCHI (14/12, imprinting di Matteo: rete, successione, rinforzo): `ai/proplus/ReteSbarchi` (dati
-  `proplus/strategia/rete-sbarchi.json`, interruttore `StrategaInterruttori.RETE_SBARCHI` spento di default e in NESSUNA
-  casella, soglia di tenuta nella proprieta' `Pro+ rete sbarchi tenuta: <alleanza>`, autoplay `--rete-tenuta Allies=25`).
+  `proplus/strategia/rete-sbarchi.json`, interruttore `StrategaInterruttori.RETE_SBARCHI` spento di default; dal 16/12
+  negli Alleati consigliati (`Stratega.ALLEATI_CONSIGLIATI`, 10 interruttori) con soglia di tenuta 50 (dato), soglia nella proprieta' `Pro+ rete sbarchi tenuta: <alleanza>`, autoplay `--rete-tenuta Allies=25`).
   Agisce solo dentro `SbarcoConcentrato` (USA): scelta dello sbarco in forza (`ReteSbarchi.scegli` al posto di `inForza`),
   convergenza delle truppe confinanti (`SbarcoConcentrato.convergi`), filtro dello sbarco dopo l'attesa, ordine delle zone
   di raduno (`raduno(..., rete)`: valore di rete prima della vicinanza), misura della rete a ogni round (`aggiorna`).
@@ -7750,3 +7750,27 @@ una volta su due); prima si correggono i due punti deboli del report: trasporti 
   15/12" (prese stabili / per stallo / nodi / senza rete con le tenute, trasporti persi, sbarchi UK).
 - Misura: `[completa]` = F2 (base: `Allies=si`, che dal 788f946 include il bombardamento) contro R50 x semi 3399-3598
   (200 partite per configurazione). Prossimo seme libero 3599.
+- Risultato (run 49525386169, commit 70c0a9b, 400 partite valide): vittorie Asse F2 100/200, R50 105/200 (p 0,69):
+  NESSUN effetto netto, come nella prima misura. Trasporti persi nel turno nemico dopo gli sbarchi: USA 10,9 -> 3,3 a
+  partita (UK 2,1); trasporti USA persi in tutta la partita 13,7 -> 9,5. Prese importanti USA: stabili 468 (tenute 94%),
+  per stallo 563 (tenute 28%), nodi 526 (52%); F2 senza rete 48%. Regno Unito: 1188 sbarchi seguiti (stabili 74, 100%;
+  stallo 558, 44%; nodi 320, 60%). Costo: primo sbarco USA >= 6 entro R6 92% -> 68%, Norvegia alleata entro R5 57% -> 42%.
+  Lettura: la rete protegge i trasporti e rende stabili le prese che sceglie, ma arriva piu' tardi e la via d'uscita per
+  stallo e' frequente e perdente; sulle vittorie non cambia nulla in 600 partite (due run).
+
+### Rete negli Alleati consigliati (2026-12-16)
+
+- Analisi dello stallo (run 49525386169, R50): lo stallo e' soprattutto un difetto della misura. Il massimo storico non
+  scende mai: USA mediana 35 TUV al R6, UK 13 al R4; il picco dura un solo round in circa 2 partite su 3; quando scatta lo
+  stallo la misura e' 0 in circa meta' dei casi. Picchi USA poi crollati (133/194): 78 non da sbarchi della rete, 23
+  bersaglio preso (esce dalla misura), 18 sbarco del picco ripreso, 14 truppe spostate. Cause reali prima dello stallo
+  (USA): misura che cala dopo gli sbarchi 83 round, nessun candidato al 70% con valore di rete 70, esposizione 33, solo
+  rinvii 26.
+- Catena di rinforzo: NON c'e' (il codice sceglie lo sbarco migliore turno per turno, senza memoria del settore; la rete
+  non tocca gli acquisti). USA: circa 54 unita' sbarcate in 5 round su 12; serie piu' lunga di round consecutivi sullo
+  stesso settore mediana 2-3 (come la base); trasporti USA fermi 21 su 23 al R12 (base 17 su 19); ordini del piano 31%
+  dei PU USA, 17% UK; 27-42% delle unita' di terra USA ancora in patria.
+- 16/12 Matteo: rete in produzione. `RETE_SBARCHI` aggiunto a `ALLEATI_CONSIGLIATI` (quindi anche ad `ALLEATI_FORTI`),
+  `soglia_tenuta` del dato 33 -> 50. Effetto: la casella "Alleati consigliati" di "Pro+ (Europe 1940)" accende la rete;
+  in autoplay `Allies=si` ora include la rete (la base senza rete richiede la lista esplicita). Hard e Pro+ nudo
+  invariati. Prossimo: correzione della misura dello stallo / step "catena" (settore tenuto, spola, acquisti sui trasporti).
