@@ -63,7 +63,8 @@ class IndicazioniP7Test extends AbstractClientSettingTestCase {
     assertThat(c.neutraliDiDefault()).isFalse();
     assertThat(c.ponteDiDefault()).isFalse();
     assertThat(c.prontiDiDefault()).isFalse();
-    assertThat(c.nazioniNeutrali()).containsExactly("Americans", "British", "French", "Russians");
+    assertThat(c.nazioniNeutrali())
+        .containsExactly("Americans", "British", "French", "Russians", "Germans", "Italians");
     assertThat(c.nazioniPonte()).containsExactly("British");
     assertThat(c.unitaMinime()).isEqualTo(6);
     assertThat(c.quotaPct()).isEqualTo(40);
@@ -140,6 +141,23 @@ class IndicazioniP7Test extends AbstractClientSettingTestCase {
     // the Axis is not concerned
     final ProData de = proData(player("Germans"), 3);
     assertThat(de.getTuning().allowsPoliticalAction(de, neutralWar("Germans"))).isTrue();
+  }
+
+  @Test
+  void onTheAxisNoNeutralsSparesTheTrueNeutralsButNotTheAxisNeutrals() {
+    StrategaInterruttori.accendi(data.getProperties(), "Axis", "niente_neutrali");
+    final ProData de = proData(player("Germans"), 3);
+    assertThat(de.getTuning().allowsPoliticalAction(de, neutralWar("Germans"))).isFalse();
+    assertThat(de.getTuning().excludesAttackTarget(de, territory("Spain"))).isTrue();
+    assertThat(de.getTuning().excludesAttackTarget(de, territory("Switzerland"))).isTrue();
+    // Finland and Bulgaria (Neutral_Axis) stay targets
+    assertThat(de.getTuning().excludesAttackTarget(de, territory("Finland"))).isFalse();
+    assertThat(de.getTuning().excludesAttackTarget(de, territory("Bulgaria"))).isFalse();
+    final ProData it = proData(player("Italians"), 3);
+    assertThat(it.getTuning().excludesAttackTarget(it, territory("Switzerland"))).isTrue();
+    // the Allies are not concerned
+    final ProData uk = proData(player("British"), 3);
+    assertThat(uk.getTuning().allowsPoliticalAction(uk, neutralWar("British"))).isTrue();
   }
 
   @Test

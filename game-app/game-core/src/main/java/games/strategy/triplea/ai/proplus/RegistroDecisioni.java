@@ -131,13 +131,23 @@ public final class RegistroDecisioni {
           // step ALLEATI FORTI
           "forti_bombardamento",
           "forti_fortezza",
-          "forti_contrattacco");
+          "forti_contrattacco",
+          // step DIFESA AEREA
+          "difesa_riparazioni",
+          "difesa_caccia",
+          "difesa_decollo");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
       Set.of(
           // step PF1
           "PF1_TURNO",
+          // step DIFESA AEREA
+          "RIPARAZIONI_MISURATE",
+          "CACCIA_ACQUISTO",
+          "CACCIA_POSIZIONE",
+          "CACCIA_DECOLLO",
+          "CACCIA_A_TERRA",
           // step ALLEATI FORTI
           "FORTI_BOMB_ACQUISTO",
           "FORTI_BOMB_NO",

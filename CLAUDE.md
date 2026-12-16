@@ -330,6 +330,14 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   vero per le nazioni della rete), zona di scarico meno minacciata (`Minacce`, `raggiunge(..., pericolo)`), esposizione dei
   trasporti (`Rischio.nemica`, `soglia_esposizione`, `Esito.ESPOSTA`, `RETE_ESPOSTA`), scorta piena nel non combattimento;
   vedi "Correzioni della rete" nel log.
+- Step DIFESA AEREA (16/12, dalla partita vera del 12/12): `ai/proplus/DifesaAerea` (dati `proplus/strategia/difesa-aerea.json`,
+  interruttori `StrategaInterruttori.RIPARAZIONI_MISURATE` e `CACCIA_INTERCETTORI`, spenti di default, PER ALLEANZA: valgono per
+  ogni nazione Pro+ dell'alleanza che li accende, Asse e Alleati). Agganci: `ProPlusTuning.repairDamage` (prima di `FronteCasa`),
+  `purchaseOrders` (caccia obbligatori dopo i bombardieri), `combatHeldUnits` (intercettori fuori dagli attacchi),
+  `ProPlusAi.playLevers` (caccia alle fabbriche minacciate, prima di Hard), `ProPlusAi.selectUnitsQuery` (decollo degli
+  intercettori: Hard non intercetta MAI, `AbstractAi.selectUnitsQuery` = null). `niente_neutrali` sull'Asse = stessi dati
+  di P7 con Germans e Italians in `nazioni` (Finlandia e Bulgaria sono `Neutral_Axis`: restano attaccabili). Registro tipi
+  `difesa_riparazioni`, `difesa_caccia`, `difesa_decollo`. Vedi "Step DIFESA AEREA" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7774,3 +7782,33 @@ una volta su due); prima si correggono i due punti deboli del report: trasporti 
   `soglia_tenuta` del dato 33 -> 50. Effetto: la casella "Alleati consigliati" di "Pro+ (Europe 1940)" accende la rete;
   in autoplay `Allies=si` ora include la rete (la base senza rete richiede la lista esplicita). Hard e Pro+ nudo
   invariati. Prossimo: correzione della misura dello stallo / step "catena" (settore tenuto, spola, acquisti sui trasporti).
+
+### Step DIFESA AEREA — riparazioni misurate, caccia intercettori, niente neutrali sull'Asse (2026-12-16)
+
+Origine: partita vera del 12/12 (`/mnt/project-files/analisi-partita-vera-12dic.md`): Germania ~210 PU di riparazioni R6-R14
+(R12: 40 su 44 PU, poi 1 artiglieria), zero caccia comprati; Italia e Germania attaccano Svizzera e Spagna. Scelta di
+Matteo (16/12): misurare con l'autoplay riparazioni e caccia su Asse e Alleati, niente_neutrali sull'Asse; in produzione
+solo cio' che non peggiora il proprio lato.
+- `riparazioni_misurate` (`DifesaAerea.piano`, regola pura): invece di riparare tutto (Hard), il minimo su TUTTE le
+  fabbriche della nazione insieme perche' capacita' totale >= unita' comprabili coi PU restanti (costo minimo di
+  un'unita' di terra) + 1 di margine; 1 punto = 1 PU = 1 posto; prima i punti che ridanno capacita' subito (fabbrica col
+  danno oltre la produzione per ultima). Caso 12/12 (44 PU, due fabbriche 20/10): 19 punti su una fabbrica invece di 40.
+  Diverso da C3 di `russia_fronte` (P4), che guarda una fabbrica alla volta. Piano calcolato al primo `repairDamage` del
+  turno (cache per dati/nazione/round).
+- `caccia_intercettori`: (1) DECOLLO (`selectUnitsQuery`, chiamato da `AirBattle` per le incursioni): tutti gli
+  intercettori ammessi se guadagno atteso (colpi nostri sui piu' economici dell'attacco + 3,5 PU di danno evitato per
+  bombardiere abbattuto) >= perdita attesa (colpi loro sui nostri caccia), altrimenti nessuno. (2) Fabbrica minacciata =
+  fabbrica propria danneggiabile GIA' BOMBARDATA da un nemico in guerra negli ultimi `round_incursioni` (2) round (dai
+  `BattleRecords`, campi privati letti per riflessione) e con >= 2 bombardieri nemici entro il loro movimento (la
+  seconda partita locale, col solo raggio, comprava caccia dal R1 per Francia, Italia del Nord, Quebec, Stati Uniti...); caccia voluti =
+  min(4, ceil(0,5 x bombardieri)). (3) Acquisto: caccia obbligatori (max 2 per turno) piazzati nella fabbrica col
+  deficit maggiore. (4) Non combattimento prima di Hard: i caccia gia' li' restano fino al numero voluto, i mancanti
+  arrivano dai caccia propri su terra che ci arrivano (piu' vicini prima); tenuti anche fuori dagli attacchi di Hard.
+- Nota: `RegistroDecisioni` ha liste chiuse di tipi e motivi (`TIPI`, `MOTIVI`): un tipo nuovo non registrato viene
+  scartato in silenzio (la prima partita locale non aveva righe per questo).
+- Test: `DifesaAereaTest` (dati, regole pure, su Global 1940 nessuna fabbrica minacciata senza incursioni), `IndicazioniP7Test` (Asse: Spagna e
+  Svizzera escluse, Finlandia e Bulgaria no).
+- Misura: `[completa]` = 8 configurazioni x semi 3599-3698 (800 partite, fino alla vittoria, tetto 60 round): B0 base (Asse
+  G90R esplicito / `Allies=si` = consigliati con bombardamento e rete R50 dal 93fe298), AR/AC/AN = Asse + un interruttore,
+  A3 = Asse + tutti e tre, LR/LC = Alleati + un interruttore, L2 = Alleati + entrambi. Prossimo seme libero 3699.
+

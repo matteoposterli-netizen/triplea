@@ -491,7 +491,9 @@ public final class ProPlusTuning implements ProTuning {
   @Override
   public Optional<ProPurchaseOrders> purchaseOrders(final ProData proData) {
     // step ALLEATI FORTI: the mandatory bombers on top of every other order (switch off: nothing)
-    return BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData));
+    // step DIFESA AEREA: the mandatory fighters at the threatened factory (switch off: nothing)
+    return DifesaAerea.ordini(
+        proData, BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData)));
   }
 
   private Optional<ProPurchaseOrders> purchaseOrdersBase(final ProData proData) {
@@ -931,6 +933,8 @@ public final class ProPlusTuning implements ProTuning {
       if (LeningradoFortezza.attivo(proData.getData(), player)) {
         extra.addAll(LeningradoFortezza.trattenute(proData.getData(), player));
       }
+      // step DIFESA AEREA: the interceptors of the threatened factories
+      extra.addAll(DifesaAerea.trattenute(proData));
     } catch (final RuntimeException e) {
       games.strategy.triplea.ai.pro.logging.ProLogger.warn("[Pro+] Alleati forti, held: " + e);
     }
@@ -1758,6 +1762,10 @@ public final class ProPlusTuning implements ProTuning {
   @Override
   public int repairDamage(
       final ProData proData, final Unit factory, final int damage, final int pusRemaining) {
+    // step DIFESA AEREA: all the factories together, only what the placement needs
+    if (DifesaAerea.riparazioni(proData.getData(), proData.getPlayer())) {
+      return DifesaAerea.ripara(proData, factory, damage, pusRemaining);
+    }
     return FronteCasa.ripara(proData, p4, factory, damage, pusRemaining);
   }
 

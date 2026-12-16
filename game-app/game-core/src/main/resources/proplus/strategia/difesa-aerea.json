@@ -1,0 +1,22 @@
+{
+  "nota": "Step DIFESA AEREA (16/12, dalla partita vera del 12/12: la Germania spende in riparazioni quasi tutto il reddito e non compra caccia). Due interruttori per alleanza, spenti di default, validi per ogni nazione Pro+ dell'alleanza che li accende (Asse e Alleati). Nessun nome di territorio: le fabbriche minacciate sono lette dalla mappa.",
+  "acceso_di_default": {
+    "riparazioni_misurate": {"valore": false, "origine": "richiesta dello step (default spento, si misura prima)"},
+    "caccia_intercettori": {"valore": false, "origine": "richiesta dello step (default spento, si misura prima)"}
+  },
+  "riparazioni": {
+    "nota": "riparazioni_misurate: invece di riparare tutto il danno di ogni fabbrica (Hard), si ripara il minimo, su tutte le fabbriche della nazione insieme, perche' la capacita' di piazzamento totale basti per le unita' che i PU restanti comprano (costo minimo di un'unita' di terra). 1 punto riparato = 1 PU = 1 unita' di capacita'. Prima i punti che ridanno capacita' subito (fabbriche col danno oltre la produzione per ultime).",
+    "unita_in_piu": {"valore": 1, "origine": "scelto: una unita' di margine sulla capacita' (arrotondamenti, unita' piu' care che occupano lo stesso posto)"}
+  },
+  "caccia": {
+    "nota": "caccia_intercettori: (1) intercettazione: quando il nemico bombarda una fabbrica, i caccia nel territorio decollano se il TUV atteso tolto all'attaccante (colpi da caccia x costo dell'unita' piu' economica dell'attacco, + danno evitato per i bombardieri abbattuti) >= TUV atteso perso; Hard non intercetta mai. (2) Fabbrica minacciata = fabbrica propria che si puo' danneggiare, bombardata dal nemico negli ultimi round_incursioni round, con almeno bombardieri_minimi bombardieri nemici (in guerra) entro il loro movimento. Caccia voluti = min(massimo_per_fabbrica, arrotonda per eccesso rapporto x bombardieri). (3) Acquisto: se mancano, ordine obbligatorio di caccia (max max_acquisto_turno) piazzati in quella fabbrica. (4) Non combattimento: i caccia propri che arrivano vanno nella fabbrica fino al numero voluto e restano li'; quei caccia sono tolti dagli attacchi di Hard.",
+    "tipo": {"valore": "fighter", "origine": "il caccia della mappa"},
+    "bombardieri_minimi": {"valore": 2, "origine": "scelto: un bombardiere solo non giustifica caccia fermi"},
+    "round_incursioni": {"valore": 2, "origine": "scelto (prima partita locale: con i soli bombardieri in portata Germania e Italia compravano caccia dal R1 per fabbriche mai bombardate): la fabbrica conta solo se il nemico l'ha bombardata in questo round o nei 2 precedenti"},
+    "rapporto": {"valore": 0.5, "origine": "scelto: un caccia ogni due bombardieri che arrivano (con la scorta alleata gli intercettori sono pochi rispetto all'attacco)"},
+    "massimo_per_fabbrica": {"valore": 4, "origine": "scelto: 40 PU fermi al massimo per fabbrica"},
+    "max_acquisto_turno": {"valore": 2, "origine": "scelto, come i bombardieri di bombardamento_germania"},
+    "danno_evitato": {"valore": 3.5, "origine": "danno medio di un bombardiere (1 dado da 6)"},
+    "soglia_decollo": {"valore": 1.0, "origine": "decollo se guadagno atteso >= 1,0 x perdita attesa"}
+  }
+}

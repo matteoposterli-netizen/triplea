@@ -49,6 +49,28 @@ public class ProPlusAi extends ProAi {
     DiaryRecorder.attach(this);
   }
 
+  /**
+   * Step DIFESA AEREA (switch caccia_intercettori): the fighters intercept a raid when it pays;
+   * Hard's answer (none) with the switch off.
+   */
+  @Override
+  public java.util.Collection<games.strategy.engine.data.Unit> selectUnitsQuery(
+      final games.strategy.engine.data.Territory current,
+      final java.util.Collection<games.strategy.engine.data.Unit> possible,
+      final String message) {
+    if (possible == null || possible.isEmpty() || current.getData() == null) {
+      return super.selectUnitsQuery(current, possible, message);
+    }
+    // the interceptors' owner and the territory's data: no player bridge needed
+    final java.util.Optional<java.util.Collection<games.strategy.engine.data.Unit>> mine =
+        DifesaAerea.intercetta(
+            current.getData(), possible.iterator().next().getOwner(), current, possible);
+    if (mine.isPresent()) {
+      return mine.get().isEmpty() ? null : mine.get();
+    }
+    return super.selectUnitsQuery(current, possible, message);
+  }
+
   @Override
   protected void purchase(
       final boolean purchaseForBid,
@@ -889,6 +911,17 @@ public class ProPlusAi extends ProAi {
         held.addAll(LeningradoFortezza.raccolta(getProData(), getCalc(), moveDel));
       } catch (final RuntimeException e) {
         ProLogger.warn(LOG_PREFIX + "Alleati forti, fortress failed: " + e);
+      }
+    }
+    // step DIFESA AEREA: the interceptors at the threatened factories. Switch off: nothing
+    if (DifesaAerea.caccia(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        initializeData();
+        held.addAll(DifesaAerea.posiziona(getProData(), moveDel));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "Difesa aerea, fighters failed: " + e);
       }
     }
     if (!held.isEmpty()) {

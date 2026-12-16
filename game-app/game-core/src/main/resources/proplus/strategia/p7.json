@@ -3,7 +3,7 @@
   "niente_neutrali": {
     "nota": "A. Per le nazioni indicate: mai l'azione politica che porta alla guerra con il neutrale indicato; mai un suo territorio come bersaglio d'attacco. I territori ex neutrali posseduti dall'Asse restano attaccabili (il proprietario non e' piu' il neutrale). Nessun'altra regola.",
     "acceso_di_default": {"valore": false, "origine": "richiesta dello step P7 (default spento)"},
-    "nazioni": {"valore": ["Americans", "British", "French", "Russians"], "origine": "richiesta dello step P7"},
+    "nazioni": {"valore": ["Americans", "British", "French", "Russians", "Germans", "Italians"], "origine": "richiesta dello step P7; Germans e Italians aggiunti nello step DIFESA AEREA (16/12, partita vera del 12/12: Svizzera e Spagna attaccate dall'Asse); i neutrali dell'Asse (Finlandia, Bulgaria: Neutral_Axis) restano attaccabili"},
     "neutrale": {"valore": "Neutral_True", "origine": "richiesta dello step P7 (i neutrali veri della mappa)"}
   },
   "ponte_uk": {

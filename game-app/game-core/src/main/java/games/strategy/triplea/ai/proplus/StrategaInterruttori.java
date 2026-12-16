@@ -84,6 +84,10 @@ import java.util.Optional;
  *   <li>{@link #RETE_SBARCHI} (step RETE DI SBARCHI, default from {@code rete-sbarchi.json}: OFF,
  *       in no box): with sbarco_concentrato, the USA land on the important targets only when take
  *       and hold are safe and build the network of landings before ({@link ReteSbarchi}).
+ *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
+ *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
+ *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
+ *       DifesaAerea}).
  * </ul>
  */
 public enum StrategaInterruttori {
@@ -127,7 +131,9 @@ public enum StrategaInterruttori {
   NON_COMBATTENTI_AL_SICURO("non_combattenti_al_sicuro", true),
   BOMBARDAMENTO_GERMANIA("bombardamento_germania", false),
   LENINGRADO_FORTEZZA("leningrado_fortezza", false),
-  RETE_SBARCHI("rete_sbarchi", false);
+  RETE_SBARCHI("rete_sbarchi", false),
+  RIPARAZIONI_MISURATE("riparazioni_misurate", false),
+  CACCIA_INTERCETTORI("caccia_intercettori", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";
@@ -221,6 +227,9 @@ public enum StrategaInterruttori {
     if (this == RETE_SBARCHI) {
       return ReteSbarchi.Config.get().diDefault();
     }
+    if (DifesaAerea.LEVE.contains(this)) {
+      return DifesaAerea.Config.get().diDefault(this);
+    }
     if (LeveItalia.LEVE.contains(this)) {
       return LeveItalia.Config.get().diDefault(this);
     }
@@ -299,7 +308,8 @@ public enum StrategaInterruttori {
                                         + " germania_veloce, guerra_russia_r3,"
                                         + " non_combattenti_al_sicuro,"
                                         + " bombardamento_germania, leningrado_fortezza,"
-                                        + " rete_sbarchi)"))
+                                        + " rete_sbarchi, riparazioni_misurate,"
+                                        + " caccia_intercettori)"))
                         .id())
             .distinct()
             .toList();
