@@ -331,7 +331,8 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   trasporti (`Rischio.nemica`, `soglia_esposizione`, `Esito.ESPOSTA`, `RETE_ESPOSTA`), scorta piena nel non combattimento;
   vedi "Correzioni della rete" nel log.
 - Step DIFESA AEREA (16/12, dalla partita vera del 12/12): `ai/proplus/DifesaAerea` (dati `proplus/strategia/difesa-aerea.json`,
-  interruttori `StrategaInterruttori.RIPARAZIONI_MISURATE` e `CACCIA_INTERCETTORI`, spenti di default, PER ALLEANZA: valgono per
+  interruttori `StrategaInterruttori.RIPARAZIONI_MISURATE` e `CACCIA_INTERCETTORI`, spenti di default ma dal 16/12
+  in entrambe le caselle consigliate (Asse anche con `niente_neutrali`; Asse 78 vittorie su 100 contro 43), PER ALLEANZA: valgono per
   ogni nazione Pro+ dell'alleanza che li accende, Asse e Alleati). Agganci: `ProPlusTuning.repairDamage` (prima di `FronteCasa`),
   `purchaseOrders` (caccia obbligatori dopo i bombardieri), `combatHeldUnits` (intercettori fuori dagli attacchi),
   `ProPlusAi.playLevers` (caccia alle fabbriche minacciate, prima di Hard), `ProPlusAi.selectUnitsQuery` (decollo degli
@@ -7811,4 +7812,19 @@ solo cio' che non peggiora il proprio lato.
 - Misura: `[completa]` = 8 configurazioni x semi 3599-3698 (800 partite, fino alla vittoria, tetto 60 round): B0 base (Asse
   G90R esplicito / `Allies=si` = consigliati con bombardamento e rete R50 dal 93fe298), AR/AC/AN = Asse + un interruttore,
   A3 = Asse + tutti e tre, LR/LC = Alleati + un interruttore, L2 = Alleati + entrambi. Prossimo seme libero 3699.
+- RISULTATI run 49766535033 (commit c3cd3a2, 800 partite tutte completate, vittorie dell'Asse su 100, Fisher contro B0):
+  B0 43; AR 56 (p 0,09), AC 58 (p 0,047), AN 56 (p 0,09), A3 78 (p < 0,001); LR 47 (p 0,67), LC 43 (p 1), L2 45 (p 0,89).
+  Asse: ogni interruttore da solo +13/+15 punti, insieme +35 (effetto molto forte). Alleati: nessun effetto misurabile
+  (LR -4, LC 0, L2 -2 punti per gli Alleati, rumore). Germania (AR): riparati 16.032 punti su 34.113 di danno in 100
+  partite (47%). Ristretto da Matteo a "in produzione cio' che non peggiora": tutti e tre nell'Asse consigliato,
+  riparazioni e caccia negli Alleati consigliati (L2, -2 punti non significativo).
+- Bug di misura trovato nei risultati: l'ordine dei caccia era registrato sui dati della COPIA dell'acquisto, che ha una
+  sua cartella del diario: nelle partite con caccia_intercettori il riepilogo leggeva la cartella sbagliata (1 riga).
+  Corretto: la riga aspetta `DifesaAerea.registraAcquisto` sul gioco vero (in `ProPlusAi.purchase`, come
+  `BombardamentoGermania.registraAcquisto`). Le vittorie non dipendono dal registro.
+- PRODUZIONE (16/12, secondo commit): `Stratega.ASSE_CONSIGLIATO` = impegno, assedio, germania_veloce, guerra_russia_r3,
+  riparazioni_misurate, caccia_intercettori, niente_neutrali; `ALLEATI_CONSIGLIATI` = le 10 + riparazioni_misurate,
+  caccia_intercettori (12). Profilo: chiavi `difesa_aerea_asse`, `difesa_aerea_alleati` (accese con la casella; un
+  profilo PF1 salvato con la casella accesa le riceve al caricamento), lette da `Stratega.interruttoriDelProfilo`. Testi
+  delle due caselle aggiornati. Da qui `Allies=si` dell'autoplay include la difesa aerea; l'Asse resta esplicito.
 

@@ -169,7 +169,8 @@ public final class Stratega {
    * ponte_alleato} (step P15: the British troops in America on the US transports) + {@code
    * bombardamento_germania} (step ALLEATI FORTI, confirmed on 300 games: Axis 184 vs 149 wins) +
    * {@code rete_sbarchi} (16/12, Matteo's choice after the R50 runs; hold threshold 50 from the
-   * data).
+   * data) + {@code riparazioni_misurate} and {@code caccia_intercettori} (step DIFESA AEREA, 16/12:
+   * no measurable effect for the Allies, Axis wins 45 vs 43 on 100 games each, p 0.89).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -182,18 +183,25 @@ public final class Stratega {
           StrategaInterruttori.TARANTO,
           StrategaInterruttori.PONTE_ALLEATO,
           StrategaInterruttori.BOMBARDAMENTO_GERMANIA,
-          StrategaInterruttori.RETE_SBARCHI);
+          StrategaInterruttori.RETE_SBARCHI,
+          StrategaInterruttori.RIPARAZIONI_MISURATE,
+          StrategaInterruttori.CACCIA_INTERCETTORI);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
-   * (share {@link #QUOTA_VELOCE_CONSIGLIATA}) + guerra_russia_r3.
+   * (share {@link #QUOTA_VELOCE_CONSIGLIATA}) + guerra_russia_r3; step DIFESA AEREA (16/12): +
+   * riparazioni_misurate, caccia_intercettori, niente_neutrali (Axis wins 78 vs 43 on 100 games
+   * each, p < 0.001; each alone 56-58).
    */
   public static final List<StrategaInterruttori> ASSE_CONSIGLIATO =
       List.of(
           StrategaInterruttori.IMPEGNO,
           StrategaInterruttori.ASSEDIO,
           StrategaInterruttori.GERMANIA_VELOCE,
-          StrategaInterruttori.GUERRA_RUSSIA_R3);
+          StrategaInterruttori.GUERRA_RUSSIA_R3,
+          StrategaInterruttori.RIPARAZIONI_MISURATE,
+          StrategaInterruttori.CACCIA_INTERCETTORI,
+          StrategaInterruttori.NIENTE_NEUTRALI);
 
   /**
    * Step ALLEATI FORTI: "Alleati forti" = {@link #ALLEATI_CONSIGLIATI} (bombing included) + {@code
@@ -372,6 +380,17 @@ public final class Stratega {
     // 16/12: "Alleati consigliati" also has rete_sbarchi (step RETE DI SBARCHI)
     if ("Allies".equals(alliance.get()) && profile.reteSbarchi()) {
       wanted.add(StrategaInterruttori.RETE_SBARCHI);
+    }
+    // 16/12: both boxes also have the air defence (step DIFESA AEREA); the Axis with
+    // niente_neutrali
+    if ("Allies".equals(alliance.get()) && profile.difesaAereaAlleati()) {
+      wanted.add(StrategaInterruttori.RIPARAZIONI_MISURATE);
+      wanted.add(StrategaInterruttori.CACCIA_INTERCETTORI);
+    }
+    if ("Axis".equals(alliance.get()) && profile.difesaAereaAsse()) {
+      wanted.add(StrategaInterruttori.RIPARAZIONI_MISURATE);
+      wanted.add(StrategaInterruttori.CACCIA_INTERCETTORI);
+      wanted.add(StrategaInterruttori.NIENTE_NEUTRALI);
     }
     return wanted;
   }

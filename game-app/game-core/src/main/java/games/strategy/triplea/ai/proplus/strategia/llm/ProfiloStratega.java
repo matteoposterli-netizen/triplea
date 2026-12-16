@@ -81,6 +81,17 @@ public final class ProfiloStratega {
         // rete_sbarchi (as bombardamento_germania)
         setReteSbarchi(true);
       }
+      // 16/12 (step DIFESA AEREA): a PF1 profile with a box saved on gets the box's new switches
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
+          && !values.containsKey(KEY_DIFESA_AEREA_ALLEATI)) {
+        setDifesaAereaAlleati(true);
+      }
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ASSE_CONSIGLIATO, "").strip())
+          && !values.containsKey(KEY_DIFESA_AEREA_ASSE)) {
+        setDifesaAereaAsse(true);
+      }
     }
   }
 
@@ -333,6 +344,33 @@ public final class ProfiloStratega {
     values.setProperty(KEY_RETE_SBARCHI, on ? "si" : "no");
   }
 
+  static final String KEY_DIFESA_AEREA_ALLEATI = "difesa_aerea_alleati";
+  static final String KEY_DIFESA_AEREA_ASSE = "difesa_aerea_asse";
+
+  /**
+   * 16/12 (step DIFESA AEREA): riparazioni_misurate + caccia_intercettori for the Allies (part of
+   * "Alleati consigliati"). Off unless set.
+   */
+  public boolean difesaAereaAlleati() {
+    return si(KEY_DIFESA_AEREA_ALLEATI);
+  }
+
+  public void setDifesaAereaAlleati(final boolean on) {
+    values.setProperty(KEY_DIFESA_AEREA_ALLEATI, on ? "si" : "no");
+  }
+
+  /**
+   * 16/12 (step DIFESA AEREA): riparazioni_misurate + caccia_intercettori + niente_neutrali for the
+   * Axis (part of "Asse consigliato"). Off unless set.
+   */
+  public boolean difesaAereaAsse() {
+    return si(KEY_DIFESA_AEREA_ASSE);
+  }
+
+  public void setDifesaAereaAsse(final boolean on) {
+    values.setProperty(KEY_DIFESA_AEREA_ASSE, on ? "si" : "no");
+  }
+
   static final String KEY_GERMANIA_VELOCE = "germania_veloce";
   static final String KEY_GUERRA_RUSSIA_R3 = "guerra_russia_r3";
 
@@ -459,6 +497,7 @@ public final class ProfiloStratega {
     setPonteAlleato(on);
     setBombardamentoGermania(on);
     setReteSbarchi(on);
+    setDifesaAereaAlleati(on);
     setImpegno(false);
     setSquadraGibilterra(false);
     setCompiti(false);
@@ -488,6 +527,7 @@ public final class ProfiloStratega {
     setAssedio(on);
     setGermaniaVeloce(on);
     setGuerraRussiaR3(on);
+    setDifesaAereaAsse(on);
     setItaliaConvoglio(false);
     setImpegno(false);
   }

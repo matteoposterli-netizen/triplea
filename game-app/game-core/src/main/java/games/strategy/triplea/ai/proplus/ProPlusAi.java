@@ -224,6 +224,8 @@ public class ProPlusAi extends ProAi {
       registerPv1Purchase(data, player);
       // step ALLEATI FORTI: the bombers bought (switch off: nothing)
       BombardamentoGermania.registraAcquisto(data, player);
+      // step DIFESA AEREA: the fighters ordered (switch off: nothing)
+      DifesaAerea.registraAcquisto(data, player);
     }
     // step P12: the balance's row, on the real game
     if (!purchaseForBid

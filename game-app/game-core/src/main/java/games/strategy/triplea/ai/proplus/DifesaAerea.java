@@ -457,23 +457,23 @@ public final class DifesaAerea {
       p.addProperty("voluti", target.voluti());
       p.addProperty("presenti", target.presenti());
       p.addProperty("ordinati", n);
-      registra(
-          data,
-          player,
-          TIPO_CACCIA,
-          "CACCIA_ACQUISTO",
-          "ordine di "
-              + n
-              + " caccia per "
-              + target.territorio().getName()
-              + " ("
-              + target.bombardieri()
-              + " bombardieri nemici in portata, voluti "
-              + target.voluti()
-              + ", presenti "
-              + target.presenti()
-              + ")",
-          p);
+      // the purchase may run on a copy of the game: the row waits for registraAcquisto (real game)
+      IN_ATTESA.put(
+          player.getName(),
+          new String[] {
+            p.toString(),
+            "ordine di "
+                + n
+                + " caccia per "
+                + target.territorio().getName()
+                + " ("
+                + target.bombardieri()
+                + " bombardieri nemici in portata, voluti "
+                + target.voluti()
+                + ", presenti "
+                + target.presenti()
+                + ")"
+          });
       if (base.isEmpty()) {
         return Optional.of(
             new ProPurchaseOrders(
@@ -723,6 +723,31 @@ public final class DifesaAerea {
   }
 
   // ================================================================================ register
+
+  /** The fighters' order of the turn, per nation, waiting for the real game's register. */
+  private static final Map<String, String[]> IN_ATTESA = new ConcurrentHashMap<>();
+
+  /**
+   * After the real purchase: the row of the fighters ordered (written on the real game, not on the
+   * purchase's copy, which has a diary folder of its own). Never throws.
+   */
+  public static void registraAcquisto(final GameState data, final GamePlayer player) {
+    final String[] row = IN_ATTESA.remove(player.getName());
+    if (row == null) {
+      return;
+    }
+    try {
+      registra(
+          data,
+          player,
+          TIPO_CACCIA,
+          "CACCIA_ACQUISTO",
+          row[1],
+          JsonParser.parseString(row[0]).getAsJsonObject());
+    } catch (final RuntimeException e) {
+      ProLogger.warn("[Pro+] DIFESA AEREA, registro acquisto: " + e);
+    }
+  }
 
   private static void registra(
       final GameState data,

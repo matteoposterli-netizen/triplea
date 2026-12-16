@@ -36,7 +36,15 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
   private static final List<String> NATIONS =
       List.of("Americans", "British", "Russians", "Germans", "Italians");
   private static final Set<String> AXIS =
-      Set.of("impegno", "assedio", "germania_veloce", "guerra_russia_r3");
+      Set.of(
+          "impegno",
+          "assedio",
+          "germania_veloce",
+          "guerra_russia_r3",
+          // 16/12: step DIFESA AEREA (Axis wins 78 vs 43 on 100 games each)
+          "riparazioni_misurate",
+          "caccia_intercettori",
+          "niente_neutrali");
   private static final Set<String> EIGHT =
       Set.of(
           "usa_proporzione",
@@ -50,7 +58,10 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 14/12: the ninth, confirmed on 300 games (step ALLEATI FORTI)
           "bombardamento_germania",
           // 16/12: the tenth, Matteo's choice after the R50 runs (step RETE DI SBARCHI)
-          "rete_sbarchi");
+          "rete_sbarchi",
+          // 16/12: step DIFESA AEREA (no measurable effect for the Allies, not worse)
+          "riparazioni_misurate",
+          "caccia_intercettori");
 
   private @TempDir Path profile;
 
@@ -480,9 +491,16 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
     p.salva();
     final java.util.Map<String, Set<String>> expected =
         java.util.Map.of(
-            "impegno+assedio", Set.of("impegno", "assedio"),
-            "impegno+assedio+germania_veloce", Set.of("impegno", "assedio", "germania_veloce"),
-            "impegno+assedio+germania_veloce+guerra_russia_r3", AXIS);
+            "impegno+assedio",
+            Set.of("impegno", "assedio"),
+            "impegno+assedio+germania_veloce",
+            Set.of("impegno", "assedio", "germania_veloce"),
+            "impegno+assedio+germania_veloce+guerra_russia_r3",
+            Set.of("impegno", "assedio", "germania_veloce", "guerra_russia_r3"),
+            // 16/12: G90R + the air defence = the box
+            "impegno+assedio+germania_veloce+guerra_russia_r3+riparazioni_misurate"
+                + "+caccia_intercettori+niente_neutrali",
+            AXIS);
     for (final var c : expected.entrySet()) {
       final GameData data = TestMapGameData.GLOBAL1940.getGameData();
       StrategaInterruttori.accendi(data.getProperties(), "Axis", c.getKey().replace('+', ','));

@@ -159,10 +159,14 @@ final class StrategistPanel {
             + " ai neutrali, Norvegia presto e anche con i trasporti esposti, ponte britannico"
             + " concentrato, attacco a Taranto al round 1, truppe britanniche d'America sui"
             + " trasporti USA, bombardamento delle fabbriche di Germania e Germania Ovest dal round"
-            + " 5; spenta = Alleati come Hard</html>");
+            + " 5, rete di sbarchi, riparazioni misurate e caccia contro i bombardieri; spenta ="
+            + " Alleati come Hard</html>");
     asseConsigliato.setSelected(profile.asseConsigliato());
     asseConsigliato.setText(
-        "<html>Impegno, assedio di Mosca, Germania veloce (90% di carri e meccanizzate) e guerra alla Russia non prima del round 3; spenta = Asse come Hard</html>");
+        "<html>Impegno, assedio di Mosca, Germania veloce (90% di carri e meccanizzate), guerra"
+            + " alla Russia non prima del round 3, riparazioni misurate, caccia contro i"
+            + " bombardieri, niente guerre ai neutrali (Finlandia e Bulgaria escluse); spenta ="
+            + " Asse come Hard</html>");
     consigliatiPanel.setLayout(new BoxLayout(consigliatiPanel, BoxLayout.Y_AXIS));
     consigliatiPanel.setBorder(BorderFactory.createTitledBorder("Pro+ (Europe 1940)"));
     consigliatiPanel.add(row("Alleati consigliati:", alleatiConsigliati));

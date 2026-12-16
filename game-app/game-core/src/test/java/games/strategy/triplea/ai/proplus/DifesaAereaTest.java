@@ -23,6 +23,21 @@ class DifesaAereaTest {
   }
 
   @Test
+  void inProductionOnBothSidesNiente_neutraliOnTheAxisToo() {
+    assertThat(Stratega.ASSE_CONSIGLIATO)
+        .contains(
+            StrategaInterruttori.RIPARAZIONI_MISURATE,
+            StrategaInterruttori.CACCIA_INTERCETTORI,
+            StrategaInterruttori.NIENTE_NEUTRALI);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI)
+        .contains(
+            StrategaInterruttori.RIPARAZIONI_MISURATE, StrategaInterruttori.CACCIA_INTERCETTORI);
+    // still off by default: Pro+ nudo stays Hard
+    assertThat(StrategaInterruttori.RIPARAZIONI_MISURATE.predefinito()).isFalse();
+    assertThat(StrategaInterruttori.CACCIA_INTERCETTORI.predefinito()).isFalse();
+  }
+
+  @Test
   void aFactoryInRangeOfEnemyBombersIsThreatenedOnlyAfterARaid() {
     System.setProperty(ProfiloStratega.FOLDER_PROPERTY, profile.toString());
     final GameData data = TestMapGameData.GLOBAL1940.getGameData();
