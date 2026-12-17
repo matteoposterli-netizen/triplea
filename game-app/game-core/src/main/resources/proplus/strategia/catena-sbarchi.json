@@ -1,0 +1,22 @@
+{
+  "nota": "Step CATENA DI SBARCHI (17/12, approvato da Matteo: 'lancia tutto', due varianti di inerzia). Sopra la rete di sbarchi (serve rete_sbarchi acceso), per le nazioni indicate. 1) Settore memorizzato: ogni round lo stato maggiore alleato da' un punteggio a ogni settore = bersaglio importante nemico (fabbrica, capitale, citta' della vittoria, letto dalla mappa) raggiungibile dal mare + i territori entro distanza_settore via terra; punteggio = valore degli obiettivi del settore (valore di Hard + valore di rete) x debolezza dell'Asse nel settore (forza nostra / (forza nostra + forza dell'Asse)) x vicinanza alla base (1 / (1 + zone di mare dalla base piu' vicina)). Il settore scelto si salva nella partita e si tiene con inerzia: bonus di permanenza (bonus_pct + bonus_per_nodo_pct per territorio nemico tenuto nel settore, al massimo bonus_massimo_pct) e durata minima in round. Uscite forzate (saltano la durata minima): base persa, settore chiuso (tentativi_chiusura tentativi reali falliti di fila), bersaglio del settore preso, emergenza (una capitale o citta' della vittoria delle nazioni della catena che l'Asse prende con piu' di soglia_emergenza). 2) Sbarchi, attese e raduno solo nel settore. 3) Spola: i trasporti vuoti caricano le truppe in patria o alle basi (con la guardia della capitale e delle fabbriche) e partono verso il settore; quelli che non arrivano a caricare tornano verso il porto con piu' truppe. 4) Acquisti (ordini, non tutto il turno): trasporti se le truppe in patria superano il posto, truppe se i trasporti hanno posto (al massimo quota_pu_max dei PU). 5) Stallo della rete = tentativi reali falliti (sbarchi persi entro un round o forza in portata senza sbarco tenibile), non piu' il massimo storico. Nessun nome di territorio nel codice: il settore lo sceglie l'AI.",
+  "acceso_di_default": {"valore": false, "origine": "richiesta dello step: interruttore nuovo spento di default (catena_sbarchi; variante forte con catena_forte)"},
+  "nazioni": {"valore": ["Americans", "British"], "origine": "coordinatore e Matteo 17/12: USA e Regno Unito insieme (gli USA coprono, il Regno Unito sbarca), un solo settore per l'alleanza"},
+  "parametri": {
+    "inerzia_leggera": {"valore": {"bonus_pct": 20, "durata_minima": 2}, "origine": "variante leggera da misurare (17/12)"},
+    "inerzia_forte": {"valore": {"bonus_pct": 40, "durata_minima": 4}, "origine": "variante forte da misurare (17/12), interruttore catena_forte"},
+    "bonus_per_nodo_pct": {"valore": 10, "origine": "proposta approvata: piu' nodi tieni nel settore, piu' costa abbandonarlo"},
+    "bonus_massimo_pct": {"valore": 60, "origine": "proposta approvata"},
+    "tentativi_chiusura": {"valore": 2, "origine": "proposta approvata: 2 tentativi reali falliti di fila chiudono il settore"},
+    "tentativi_stallo": {"valore": 1, "origine": "scelto: dopo 1 tentativo reale fallito la rete puo' colpire il bersaglio importante anche se non tiene (la via d'uscita della rete); dopo 2 il settore si chiude"},
+    "distanza_settore": {"valore": 2, "origine": "come distanza_rete della rete: confinante o a 2 movimenti"},
+    "peso_distanza_2": {"valore": 0.5, "origine": "come la rete"},
+    "soglia_emergenza": {"valore": 50, "origine": "proposta approvata: Londra o Il Cairo a rischio = l'Asse li prende piu' di una volta su due (generalizzato: capitali e citta' della vittoria delle nazioni della catena)"},
+    "forza_minima": {"valore": 10, "origine": "scelto: TUV minimo della forza nostra nella debolezza (evita 0/0)"},
+    "trasporti_max_turno": {"valore": 2, "origine": "come le altre leve d'acquisto (P5, operazioni anfibie)"},
+    "truppe_max_turno": {"valore": 8, "origine": "scelto: tetto alle truppe ordinate per turno"},
+    "quota_pu_max": {"valore": 60, "origine": "indicazione, non acquisto forzato: gli ordini della catena usano al massimo il 60% dei PU del turno"},
+    "turni_scorta_patria": {"valore": 2, "origine": "scelto: in patria servono truppe per 2 turni di spola"},
+    "raggio_spola": {"valore": 12, "origine": "scelto: zone di mare cercate per il porto di carico"}
+  }
+}

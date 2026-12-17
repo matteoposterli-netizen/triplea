@@ -339,6 +339,14 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   intercettori: Hard non intercetta MAI, `AbstractAi.selectUnitsQuery` = null). `niente_neutrali` sull'Asse = stessi dati
   di P7 con Germans e Italians in `nazioni` (Finlandia e Bulgaria sono `Neutral_Axis`: restano attaccabili). Registro tipi
   `difesa_riparazioni`, `difesa_caccia`, `difesa_decollo`. Vedi "Step DIFESA AEREA" nel log.
+- Step CATENA DI SBARCHI (17/12, Alleati): `ai/proplus/CatenaSbarchi` (dati `proplus/strategia/catena-sbarchi.json`,
+  interruttori `StrategaInterruttori.CATENA_SBARCHI` e `CATENA_FORTE` (variante d'inerzia forte), spenti di default, NON negli
+  Alleati consigliati; agisce solo con `rete_sbarchi` acceso e per USA e Regno Unito). Settore memorizzato per alleanza
+  (proprieta' `Pro+ catena sbarchi: <alleanza>`, JSON), scelto a inizio round (`ProPlusAi.startLevers` -> `inizioTurno`);
+  filtri in `SbarcoConcentrato` (sbarco in forza, dopo l'attesa, raduno), stallo della rete = tentativi falliti
+  (`ReteSbarchi.scegli`, `SbarcoConcentrato`), spola patria->base (`SbarcoConcentrato.nonCombattimento` -> `spola`), ordini
+  d'acquisto sulla capacita' dei trasporti (`ProPlusTuning.purchaseOrders` -> `ordini`, riga con `registraAcquisto`). Nessun
+  aggancio in `ai/pro`. Registro tipo `catena_sbarchi`. Vedi "Step CATENA DI SBARCHI" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7827,4 +7835,32 @@ solo cio' che non peggiora il proprio lato.
   caccia_intercettori (12). Profilo: chiavi `difesa_aerea_asse`, `difesa_aerea_alleati` (accese con la casella; un
   profilo PF1 salvato con la casella accesa le riceve al caricamento), lette da `Stratega.interruttoriDelProfilo`. Testi
   delle due caselle aggiornati. Da qui `Allies=si` dell'autoplay include la difesa aerea; l'Asse resta esplicito.
+### Step CATENA DI SBARCHI — settore memorizzato, inerzia, spola e acquisti sui trasporti (2026-12-17)
 
+Origine: analisi 16/12 della rete R50 (nessuna catena: sbarco scelto turno per turno, 9/10 trasporti USA fermi al R12,
+27-42% delle truppe USA in patria, stallo dovuto alla misura). Approvato da Matteo il 17/12, test completo con due varianti.
+- Settore = ancora (bersaglio importante di `ReteSbarchi` con zone di mare) + terre entro `distanza_settore` (2) via terra.
+  Scelto dall'AI, mai fisso: punteggio = valore di raduno (`ReteSbarchi.valoreRaduno`) x debolezza dell'Asse (nostra forza /
+  (nostra + Asse) nell'area, nostra minima 10) / (1 + distanza dalla base piu' vicina). Base = costa di USA/UK, sua dall'inizio,
+  senza nemici confinanti. Uno stato per alleanza: USA e UK nello stesso settore (USA copre, UK sbarca).
+- Inerzia (`CatenaSbarchi.scegli`, regola pura): si cambia solo se il migliore > attuale x (1 + bonus); bonus = base + 10%
+  per nodo tenuto (territorio nemico d'origine ora alleato nell'area), tetto 60%; durata minima nel settore. Leggera = +20%/2
+  round, forte (`catena_forte`) = +40%/4 round. Uscite forzate: base persa, ancora presa (diventa alleata), settore chiuso
+  dopo 2 tentativi falliti di fila (escluso dai punteggi), EMERGENZA (capitale o VC di USA/UK con contrattacco Asse >= 50%:
+  salta solo la durata minima, il bonus resta).
+- Tentativi (valutati una volta per round, all'inizio): sbarco del round prima ripreso dall'Asse = fallito; forza in portata
+  del settore senza sbarco (`CATENA_VUOTO`) = fallito; sbarco tenuto = riuscito (azzera). Stallo della rete = falliti >= 1
+  (invece del massimo storico, che non decade). Nessun conteggio senza settore (USA non in guerra: decide il Regno Unito).
+- Spola (non combattimento, dopo il raduno): trasporti vuoti con movimento ai porti (costa alleata senza nemici confinanti con
+  truppe proprie caricabili), carico con `MoveDescription`; capitali e fabbriche minacciate tengono meta' delle truppe finche'
+  il nemico vincerebbe; trasporti non usati tornano verso i porti (entro `raggio_spola`).
+- Acquisti (indicazioni, non obblighi di Hard): con piu' truppe ai porti che posto, fino a 2 trasporti; altrimenti fino a 8
+  unita' di terra (`ForzaSbarco.riempi`) finche' le truppe ai porti arrivano al posto per ciclo (andata e ritorno). Tetto 60%
+  dei PU, dopo gli altri obbligatori.
+- Due partite locali (seme 3699, 9 round): settore scelto dal UK al R1 (Western Germany), chiuso al R4 dopo due tentativi,
+  poi France tenuta 5 round, poi di nuovo Western Germany; spola 7-9 trasporti USA caricati per round dal R7; truppe USA in
+  patria ancora 13-21. EMERGENZA quasi ogni round (Egitto a rischio): toglie la durata minima. Raggio 2 = settore largo (da
+  France arriva a Denmark).
+- Misura: `[completa]` = C0 (controllo, `Allies=si`), CL (+ catena_sbarchi), CF (+ catena_sbarchi + catena_forte), Asse =
+  ASSE_CONSIGLIATO esplicito (7 interruttori, G90R), x semi 3699-3898 (600 partite). Prossimo seme libero 3899.
+- Test: `CatenaSbarchiTest` (dati e interruttori spenti, registro, bonus, punteggio, inerzia, stato).

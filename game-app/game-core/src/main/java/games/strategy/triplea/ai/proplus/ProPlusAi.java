@@ -226,6 +226,8 @@ public class ProPlusAi extends ProAi {
       BombardamentoGermania.registraAcquisto(data, player);
       // step DIFESA AEREA: the fighters ordered (switch off: nothing)
       DifesaAerea.registraAcquisto(data, player);
+      // step CATENA DI SBARCHI: the orders sized on the transports (switch off: nothing)
+      CatenaSbarchi.registraAcquisto(data, player);
     }
     // step P12: the balance's row, on the real game
     if (!purchaseForBid
@@ -589,6 +591,14 @@ public class ProPlusAi extends ProAi {
       // step P6 (A): last round's landings after the enemy's turn
       if (SbarcoConcentrato.attivo(data, player)) {
         SbarcoConcentrato.inizioTurno(data, player, tuning.p6a());
+      }
+      // step CATENA DI SBARCHI: last round's attempts and the sector of the round (real board)
+      if (CatenaSbarchi.attiva(data, player)) {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        CatenaSbarchi.inizioTurno(getProData(), getCalc());
       }
       // step P7 (B): the ally's landings of this round (the weight acts on Hard's copy too)
       if (IndicazioniP7.attivo(data, player, StrategaInterruttori.PONTE_UK)) {

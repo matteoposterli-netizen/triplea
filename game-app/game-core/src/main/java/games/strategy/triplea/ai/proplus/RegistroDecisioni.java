@@ -135,7 +135,8 @@ public final class RegistroDecisioni {
           // step DIFESA AEREA
           "difesa_riparazioni",
           "difesa_caccia",
-          "difesa_decollo");
+          "difesa_decollo",
+          "catena_sbarchi");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
@@ -240,6 +241,12 @@ public final class RegistroDecisioni {
           "RETE_ATTESA",
           "RETE_CONVERGENZA",
           "RETE_ESPOSTA",
+          "CATENA_SCELTA",
+          "CATENA_CAMBIO",
+          "CATENA_STATO",
+          "CATENA_VUOTO",
+          "CATENA_SPOLA",
+          "CATENA_ACQUISTO",
           "SBARCO_ESPOSTO",
           "ESITO_ESPOSTO",
           "PERDITE_ESPOSTO",

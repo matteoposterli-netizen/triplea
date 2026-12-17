@@ -513,7 +513,11 @@ public final class ReteSbarchi {
     final GameState data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     final double holdMax = sogliaTenuta(data, player);
-    final boolean stalled = st.stallo(cfg.roundStallo());
+    // step CATENA DI SBARCHI: the stall = real failed attempts in the sector
+    final boolean stalled =
+        CatenaSbarchi.attiva(data, player)
+            ? CatenaSbarchi.stallo(data, player)
+            : st.stallo(cfg.roundStallo());
     final Set<GamePlayer> axis = new LinkedHashSet<>();
     for (final GamePlayer p : data.getPlayerList().getPlayers()) {
       if (!p.equals(player) && player.isAtWar(p)) {

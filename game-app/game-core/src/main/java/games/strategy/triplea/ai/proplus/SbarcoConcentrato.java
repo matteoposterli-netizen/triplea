@@ -268,6 +268,7 @@ public final class SbarcoConcentrato {
     if (rete) {
       ReteSbarchi.aggiorna(proData, st.rete);
     }
+    final boolean catena = CatenaSbarchi.attiva(data, player);
     final List<Unit> loaded = caricati(data, player);
     // the force at the bases: empty transports next to a friendly base with own troops (planned
     // load)
@@ -327,6 +328,9 @@ public final class SbarcoConcentrato {
     }
     ctx.add("scorta_in_mare", TrasportiProtetti.perTipo(ForzaSbarco.flotta(data, player)));
     ctx.addProperty("soglia_vittoria", cfg.sogliaVittoria());
+    if (catena) {
+      ctx.addProperty("settore_catena", CatenaSbarchi.settore(data, player).orElse(""));
+    }
 
     final Set<Unit> remaining = new LinkedHashSet<>(inReach);
     final JsonArray targets = new JsonArray();
@@ -343,7 +347,10 @@ public final class SbarcoConcentrato {
       if (first) {
         est.forEach(s -> targets.add(json(s)));
         ctx.add("bersagli", targets);
-        first = false;
+      }
+      // step CATENA DI SBARCHI: only the sector's targets
+      if (catena) {
+        est.removeIf(s -> !CatenaSbarchi.nelSettore(data, player, s.bersaglio()));
       }
       final Optional<ReteSbarchi.Scelta> netChoice =
           rete
@@ -368,8 +375,13 @@ public final class SbarcoConcentrato {
       final Optional<Stima> best =
           rete ? netChoice.map(ReteSbarchi.Scelta::stima) : inForza(est, cfg.sogliaVittoria());
       if (best.isEmpty()) {
+        // step CATENA DI SBARCHI: the force reaches the sector and lands nothing = failed attempt
+        if (catena && first && !est.isEmpty()) {
+          CatenaSbarchi.vuoto(data, player, ctx);
+        }
         break;
       }
+      first = false;
       final Territory t = data.getMap().getTerritoryOrNull(best.get().bersaglio());
       final List<Unit> group = gruppo(reach.get(t), remaining);
       final int before = st.sbarchi.size();
@@ -436,6 +448,9 @@ public final class SbarcoConcentrato {
             est.add(stima(proData, calc, player, e.getKey(), group, risk, f));
           }
         }
+        if (catena) {
+          est.removeIf(s -> !CatenaSbarchi.nelSettore(data, player, s.bersaglio()));
+        }
         if (rete) {
           // step RETE DI SBARCHI: after the wait no unsafe important target and no losing exchange,
           // unless the force waited attesa_massima rounds (then the rule of sbarco_concentrato)
@@ -446,7 +461,10 @@ public final class SbarcoConcentrato {
                       since ->
                           since != null
                               && round - since >= ReteSbarchi.Config.get().attesaMassima());
-          final boolean stalled = st.rete.stallo(ReteSbarchi.Config.get().roundStallo());
+          final boolean stalled =
+              catena
+                  ? CatenaSbarchi.stallo(data, player)
+                  : st.rete.stallo(ReteSbarchi.Config.get().roundStallo());
           if (!longWait) {
             est.removeIf(
                 s ->
@@ -670,6 +688,10 @@ public final class SbarcoConcentrato {
           new Sbarco(d.name(), t.getName(), List.copyOf(ids), zones, landed, st.round, row);
       sb.sbarcate = landed;
       st.sbarchi.add(sb);
+      // step CATENA DI SBARCHI: an attempt in the sector (judged next round)
+      if (CatenaSbarchi.attiva(data, player)) {
+        CatenaSbarchi.sbarco(data, player, t.getName());
+      }
     }
   }
 
@@ -761,6 +783,23 @@ public final class SbarcoConcentrato {
       if (tr != null && tr.isTransporting() && tr.getUnloaded().isEmpty()) {
         onBoard.add(tr);
       }
+    }
+    // step CATENA DI SBARCHI: the shuttle loads at home / at the bases and joins the gathering
+    if (CatenaSbarchi.attiva(data, player)) {
+      final Set<Unit> busy = new HashSet<>(held);
+      onBoard.forEach(
+          tr -> {
+            busy.add(tr);
+            busy.addAll(tr.getTransporting());
+          });
+      for (final Unit tr : CatenaSbarchi.spola(proData, calc, del, busy)) {
+        if (!onBoard.contains(tr)) {
+          onBoard.add(tr);
+        }
+      }
+      busy.removeAll(onBoard);
+      onBoard.forEach(tr -> busy.removeAll(tr.getTransporting()));
+      held.addAll(busy);
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
     final boolean rete = ReteSbarchi.attiva(data, player);
@@ -1094,8 +1133,17 @@ public final class SbarcoConcentrato {
     // the attack positions and their best target (Hard's value)
     final Map<Territory, Double> value = new HashMap<>();
     final Map<Territory, String> target = new HashMap<>();
+    // step CATENA DI SBARCHI: only toward the sector (all the targets if none is in reach)
+    final boolean catena =
+        CatenaSbarchi.attiva(data, player)
+            && data.getMap().getTerritories().stream()
+                .anyMatch(
+                    t ->
+                        bersaglioValido(player, t)
+                            && CatenaSbarchi.nelSettore(data, player, t.getName()));
     for (final Territory t : data.getMap().getTerritories()) {
-      if (!bersaglioValido(player, t)) {
+      if (!bersaglioValido(player, t)
+          || (catena && !CatenaSbarchi.nelSettore(data, player, t.getName()))) {
         continue;
       }
       // step RETE DI SBARCHI: the target's value + the important targets it brings closer
@@ -1604,7 +1652,7 @@ public final class SbarcoConcentrato {
   }
 
   /** The route from {@code from} toward {@code z}: all of it if in reach, else as far as it can. */
-  private static Optional<Route> rottaVerso(
+  static Optional<Route> rottaVerso(
       final GameData data,
       final GamePlayer player,
       final Territory from,
