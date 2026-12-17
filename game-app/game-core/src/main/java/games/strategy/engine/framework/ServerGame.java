@@ -49,6 +49,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -59,6 +60,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NonNls;
 import org.triplea.java.Interruptibles;
 import org.triplea.java.ThreadRunner;
+import org.triplea.proplus.LineaDelTempo;
 import org.triplea.util.ExitStatus;
 
 /** Implementation of {@link IGame} for a network server node. */
@@ -81,6 +83,8 @@ public class ServerGame extends AbstractGame {
   private final LaunchAction launchAction;
   private final ClientNetworkBridge clientNetworkBridge;
   @Setter private boolean delegateAutosavesEnabled = true;
+  // Pro+: saves at the start of each phase (local headed games only)
+  @Nullable private final LineaDelTempo lineaDelTempo;
 
   /**
    * When the delegate execution is stopped, we countdown on this latch to prevent the
@@ -123,6 +127,7 @@ public class ServerGame extends AbstractGame {
     this.clientNetworkBridge = clientNetworkBridge;
     this.launchAction = launchAction;
     this.inGameLobbyWatcher = inGameLobbyWatcher;
+    this.lineaDelTempo = launchAction.scriveLineaDelTempo() ? LineaDelTempo.predefinita() : null;
     // Keep a ref to the history writer. This not only makes the calls below more concise, but also
     // prevents a need to grab the lock on gameData (as its history object can get reset temporarily
     // during game cloning operations for the battle calculator, e.g. by AIs).
@@ -307,6 +312,11 @@ public class ServerGame extends AbstractGame {
         IRemoteRandom.class);
   }
 
+  /** Pro+: the timeline of this game, when it writes one. */
+  public Optional<LineaDelTempo> getLineaDelTempo() {
+    return Optional.ofNullable(lineaDelTempo);
+  }
+
   private GameStep getCurrentStep() {
     return gameData.getSequence().getStep();
   }
@@ -455,6 +465,9 @@ public class ServerGame extends AbstractGame {
     final IDelegate currentDelegate = currentStep.getDelegate();
     if (!stepIsRestoredFromSavedGame && shouldAutoSaveBeforeStart(currentDelegate)) {
       autoSaveBefore(currentDelegate);
+    }
+    if (!stepIsRestoredFromSavedGame && lineaDelTempo != null) {
+      lineaDelTempo.primaDellaFase(gameData, this::saveGame);
     }
     startStep(stepIsRestoredFromSavedGame);
     if (!stepIsRestoredFromSavedGame && shouldAutoSaveAfterStart(currentDelegate)) {

@@ -67,6 +67,7 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
   @Override
   public Optional<ILauncher> getLauncher() {
     return Optional.of(
-        LocalLauncher.create(gameSelectorModel, playerTypes, this, new HeadedLaunchAction(this)));
+        LocalLauncher.create(
+            gameSelectorModel, playerTypes, this, HeadedLaunchAction.perPartitaLocale(this)));
   }
 }

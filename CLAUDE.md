@@ -339,6 +339,12 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   intercettori: Hard non intercetta MAI, `AbstractAi.selectUnitsQuery` = null). `niente_neutrali` sull'Asse = stessi dati
   di P7 con Germans e Italians in `nazioni` (Finlandia e Bulgaria sono `Neutral_Axis`: restano attaccabili). Registro tipi
   `difesa_riparazioni`, `difesa_caccia`, `difesa_decollo`. Vedi "Step DIFESA AEREA" nel log.
+- Linea del tempo / "Torna indietro" (17/12, NON e' AI, motore + UI): `game-core/.../org/triplea/proplus/LineaDelTempo.java`
+  (punti, nomi dei file, pulizia, ripresa), hook `ServerGame.runStep` (prima di `startStep`, solo se non ripreso da
+  salvataggio) + `ServerGame.getLineaDelTempo`, `LaunchAction.scriveLineaDelTempo` (default false; vero solo per
+  `HeadedLaunchAction.perPartitaLocale`, usata da `LocalSetupPanel`: niente rete, PBEM, bot, autoplay), ripresa in
+  `GameSelectorModel.onGameEnded` + avvio automatico registrato in `MainPanelBuilder`, menu `GameMenu` "Torna
+  indietro..." -> `menubar/TornaIndietro`. Vedi "Step LINEA DEL TEMPO" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7827,4 +7833,31 @@ solo cio' che non peggiora il proprio lato.
   caccia_intercettori (12). Profilo: chiavi `difesa_aerea_asse`, `difesa_aerea_alleati` (accese con la casella; un
   profilo PF1 salvato con la casella accesa le riceve al caricamento), lette da `Stratega.interruttoriDelProfilo`. Testi
   delle due caselle aggiornati. Da qui `Allies=si` dell'autoplay include la difesa aerea; l'Asse resta esplicito.
+
+### Step LINEA DEL TEMPO — "Torna indietro" in partita (2026-12-17, branch `linea-tempo`)
+
+Richiesta di Matteo: tornare a un punto della partita (anche dopo che l'AI ha mosso) e ripartire da li'. Verifica
+prima: "Save Game at this point (BETA)" della Storia salva lo stato dei delegate ATTUALE (battaglie in sospeso perse
+se si sceglie l'inizio della fase Battaglia) e non riporta indietro la memoria Pro+ (proprieta' scritte senza Change):
+scartato. Soluzione: salvataggi veri tra due step, nello stesso punto degli autosave del motore.
+- Punti (`LineaDelTempo.punto`): giocatore umano = inizio turno (primo step suo del round, aste escluse) + Acquisto,
+  Movimento di combattimento, Battaglie, Movimento non di combattimento, Piazzamento (dai nomi degli step:
+  `GameStep.is*StepName`; airborne escluso); giocatore AI = solo inizio turno. Europe 1940 con 1 nazione umana: 6 + 5 =
+  11 salvataggi a round.
+- File: `<savedGames>/lineaDelTempo/<id partita>/R<round>_F<indice step>_<nazione>_<fase>.tsvg`; id = proprieta' stringa
+  `Pro+ linea del tempo: id` (salvataggio apribile dalla TripleA ufficiale). Scrivere un punto cancella quelli dallo
+  stesso punto in poi (dopo un ritorno il vecchio futuro sparisce alla prima fase giocata) e i round piu' vecchi degli
+  ultimi 3; tenute le cartelle delle ultime 3 partite. Errori: solo log, la partita continua.
+- Ripresa: il menu chiede conferma, `LineaDelTempo.richiediRipresa` + `ServerGame.stopGame`; a fine partita
+  `GameSelectorModel.onGameEnded` carica quel file al posto del gioco predefinito e chiama `avviaRipresa`, che
+  `MainPanelBuilder` collega al pulsante "Play" (solo se il pannello e' quello locale; tipi dei giocatori dal
+  salvataggio).
+- Test: `game-core` `LineaDelTempoTest` (nomi, fasi, pulizia, potatura, punti di un umano su revised); `smoke-testing`
+  `LineaDelTempoGameTest` (WW2v3-1941 tutto AI: round 1 con un punto per nazione, ricarica dal terzo, la partita arriva
+  al round 2 e riscrive gli stessi punti; ~70 s). Il giro UI (menu, chiusura, ricarica, Play automatico) NON e'
+  testabile qui: da provare in partita. WW2v3 alterna Americans e Chinese nello stesso turno: per questo "inizio turno"
+  = primo step del giocatore nel round, non "step precedente di un altro".
+- CI: `proplus-release.yml` builda anche il branch `linea-tempo` e pubblica nella release `linea-tempo-latest` (zip
+  senza `aggiorna.ps1`, cosi' l'aggiornamento automatico non lo sostituisce con proplus-latest); autoplay solo su
+  `proplus`.
 
