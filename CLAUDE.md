@@ -340,7 +340,7 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   di P7 con Germans e Italians in `nazioni` (Finlandia e Bulgaria sono `Neutral_Axis`: restano attaccabili). Registro tipi
   `difesa_riparazioni`, `difesa_caccia`, `difesa_decollo`. Vedi "Step DIFESA AEREA" nel log.
 - Linea del tempo / "Torna indietro" (17/12, NON e' AI, motore + UI): `game-core/.../org/triplea/proplus/LineaDelTempo.java`
-  (punti, nomi dei file, pulizia, ripresa), hook `ServerGame.runStep` (prima di `startStep`, solo se non ripreso da
+  (punti, nomi dei file, pulizia, ripresa, chiusura), hook `TripleAFrame.stopGame` e `FileMenu` (Save), hook `ServerGame.runStep` (prima di `startStep`, solo se non ripreso da
   salvataggio) + `ServerGame.getLineaDelTempo`, `LaunchAction.scriveLineaDelTempo` (default false; vero solo per
   `HeadedLaunchAction.perPartitaLocale`, usata da `LocalSetupPanel`: niente rete, PBEM, bot, autoplay), ripresa in
   `GameSelectorModel.onGameEnded` + avvio automatico registrato in `MainPanelBuilder`, menu `GameMenu` "Torna
@@ -7857,6 +7857,11 @@ scartato. Soluzione: salvataggi veri tra due step, nello stesso punto degli auto
   al round 2 e riscrive gli stessi punti; ~70 s). Il giro UI (menu, chiusura, ricarica, Play automatico) NON e'
   testabile qui: da provare in partita. WW2v3 alterna Americans e Chinese nello stesso turno: per questo "inizio turno"
   = primo step del giocatore nel round, non "step precedente di un altro".
+- Chiusura (17/12, richiesta di Matteo per non accumulare file): `LineaDelTempo.allaChiusura`, chiamata da
+  `TripleAFrame.stopGame` (Leave Game, Exit Program, fine partita; NON con "Torna indietro", ripresa in attesa).
+  Partita salvata dall'utente (File > Save -> `segnaSalvataggio`, oppure avviata da un suo salvataggio:
+  `daSalvataggioUtente` = nome del file non della linea del tempo) => file segno `salvata.txt` nella cartella e alla
+  chiusura restano solo i punti dell'ultimo round; mai salvata => cartella cancellata. Durante il gioco restano 3 round.
 - CI: `proplus-release.yml` builda anche il branch `linea-tempo` e pubblica nella release `linea-tempo-latest` (zip
   senza `aggiorna.ps1`, cosi' l'aggiornamento automatico non lo sostituisce con proplus-latest); autoplay solo su
   `proplus`.

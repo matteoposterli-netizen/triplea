@@ -105,4 +105,40 @@ final class LineaDelTempoTest {
     // the first German step is a point (start of turn or one of the phases)
     assertThat(umano).isNotEmpty();
   }
+
+  @Test
+  void allaChiusuraSenzaSalvataggioCancellaTutto() throws IOException {
+    final Path cartella = Files.createDirectory(radice.resolve("partita"));
+    Files.writeString(cartella.resolve("R002_F010_Germans_inizio_turno.tsvg"), "x");
+    Files.writeString(cartella.resolve("R003_F010_Germans_acquisto.tsvg"), "x");
+    LineaDelTempo.chiudi(cartella);
+    assertThat(cartella).doesNotExist();
+  }
+
+  @Test
+  void allaChiusuraConSalvataggioTieneLUltimoRound() throws IOException {
+    final Path cartella = Files.createDirectory(radice.resolve("partita"));
+    Files.writeString(cartella.resolve(LineaDelTempo.SEGNO_SALVATA), "");
+    Files.writeString(cartella.resolve("R002_F010_Germans_inizio_turno.tsvg"), "x");
+    Files.writeString(cartella.resolve("R003_F010_Germans_inizio_turno.tsvg"), "x");
+    Files.writeString(cartella.resolve("R003_F013_Germans_acquisto.tsvg"), "x");
+    LineaDelTempo.chiudi(cartella);
+    assertThat(LineaDelTempo.voci(cartella))
+        .extracting(LineaDelTempo.Voce::round)
+        .containsExactly(3, 3);
+  }
+
+  @Test
+  void segnaIlSalvataggioEDistingueIPuntiDallaLinea() {
+    final GameData data = TestMapGameData.REVISED.getGameData();
+    assertThat(LineaDelTempo.daSalvataggioUtente(data)).isFalse();
+    data.setSaveGameFileName("mia partita.tsvg");
+    assertThat(LineaDelTempo.daSalvataggioUtente(data)).isTrue();
+    data.setSaveGameFileName("R003_F013_Germans_acquisto.tsvg");
+    assertThat(LineaDelTempo.daSalvataggioUtente(data)).isFalse();
+    final var linea = new LineaDelTempo(radice);
+    linea.segnaSalvataggio(data);
+    final String id = (String) data.getProperties().get(LineaDelTempo.PROPRIETA_ID);
+    assertThat(radice.resolve(id).resolve(LineaDelTempo.SEGNO_SALVATA)).exists();
+  }
 }

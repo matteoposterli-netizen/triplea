@@ -128,6 +128,9 @@ public class ServerGame extends AbstractGame {
     this.launchAction = launchAction;
     this.inGameLobbyWatcher = inGameLobbyWatcher;
     this.lineaDelTempo = launchAction.scriveLineaDelTempo() ? LineaDelTempo.predefinita() : null;
+    if (lineaDelTempo != null && LineaDelTempo.daSalvataggioUtente(data)) {
+      lineaDelTempo.segnaSalvataggio(data);
+    }
     // Keep a ref to the history writer. This not only makes the calls below more concise, but also
     // prevents a need to grab the lock on gameData (as its history object can get reset temporarily
     // during game cloning operations for the battle calculator, e.g. by AIs).

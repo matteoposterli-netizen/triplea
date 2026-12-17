@@ -42,6 +42,7 @@ public final class LineaDelTempo {
   static final int ROUND_TENUTI = 3;
   static final int PARTITE_TENUTE = 3;
   static final String CARTELLA = "lineaDelTempo";
+  static final String SEGNO_SALVATA = "salvata.txt";
   private static final String ESTENSIONE = ".tsvg";
   private static final Pattern NOME =
       Pattern.compile("R(\\d{3,})_F(\\d{3,})_([A-Za-z0-9-]+)_([a-z_]+)\\.tsvg");
@@ -121,6 +122,65 @@ public final class LineaDelTempo {
       salva.accept(cartella.resolve(p.nomeFile()));
     } catch (final IOException | RuntimeException e) {
       log.warn("[Pro+] Linea del tempo: punto non salvato", e);
+    }
+  }
+
+  /**
+   * The user saved this game (File > Save) or started it from one of his saves: when the game is
+   * closed only the last round is kept (see {@link #allaChiusura}).
+   */
+  public void segnaSalvataggio(final GameData data) {
+    try {
+      final Path cartella = radice.resolve(idPartita(data));
+      Files.createDirectories(cartella);
+      final Path segno = cartella.resolve(SEGNO_SALVATA);
+      if (!Files.exists(segno)) {
+        Files.writeString(segno, "");
+      }
+    } catch (final IOException | RuntimeException e) {
+      log.warn("[Pro+] Linea del tempo: salvataggio non segnato", e);
+    }
+  }
+
+  /**
+   * Called when the game window closes (Leave Game, Exit, end of the game). Not when the game is
+   * closed by "Torna indietro". Game saved by the user: only the points of the last round stay (to
+   * go back after loading the save); never saved: the whole folder of the game is deleted.
+   */
+  public void allaChiusura(final GameData data) {
+    if (ripresa.get() != null) {
+      return;
+    }
+    final Object id = data.getProperties().get(PROPRIETA_ID);
+    if (!(id instanceof String s) || s.isBlank()) {
+      return;
+    }
+    chiudi(radice.resolve(s));
+  }
+
+  /** Whether the game was loaded from a save of the user (not from a point of the timeline). */
+  public static boolean daSalvataggioUtente(final GameData data) {
+    return data.getSaveGameFileName().filter(nome -> !NOME.matcher(nome).matches()).isPresent();
+  }
+
+  static void chiudi(final Path cartella) {
+    if (!Files.isDirectory(cartella)) {
+      return;
+    }
+    final List<Voce> voci = voci(cartella);
+    final Path segno = cartella.resolve(SEGNO_SALVATA);
+    if (Files.exists(segno)) {
+      final int ultimo = voci.isEmpty() ? 0 : voci.get(0).round();
+      voci.stream().filter(v -> v.round() < ultimo).forEach(v -> cancella(v.file()));
+      return;
+    }
+    voci.forEach(v -> cancella(v.file()));
+    try (Stream<Path> resto = Files.list(cartella)) {
+      if (resto.findAny().isEmpty()) {
+        Files.delete(cartella);
+      }
+    } catch (final IOException e) {
+      log.warn("[Pro+] Linea del tempo: cartella non cancellata {}", cartella, e);
     }
   }
 
@@ -285,6 +345,7 @@ public final class LineaDelTempo {
         for (final Voce v : voci(vecchia)) {
           cancella(v.file());
         }
+        cancella(vecchia.resolve(SEGNO_SALVATA));
         try (Stream<Path> resto = Files.list(vecchia)) {
           if (resto.findAny().isEmpty()) {
             Files.delete(vecchia);
