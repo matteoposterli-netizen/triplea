@@ -347,6 +347,12 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   (`ReteSbarchi.scegli`, `SbarcoConcentrato`), spola patria->base (`SbarcoConcentrato.nonCombattimento` -> `spola`), ordini
   d'acquisto sulla capacita' dei trasporti (`ProPlusTuning.purchaseOrders` -> `ordini`, riga con `registraAcquisto`). Nessun
   aggancio in `ai/pro`. Registro tipo `catena_sbarchi`. Vedi "Step CATENA DI SBARCHI" nel log.
+- Linea del tempo / "Torna indietro" (17/12, NON e' AI, motore + UI): `game-core/.../org/triplea/proplus/LineaDelTempo.java`
+  (punti, nomi dei file, pulizia, ripresa, chiusura), hook `TripleAFrame.stopGame` e `FileMenu` (Save), hook `ServerGame.runStep` (prima di `startStep`, solo se non ripreso da
+  salvataggio) + `ServerGame.getLineaDelTempo`, `LaunchAction.scriveLineaDelTempo` (default false; vero solo per
+  `HeadedLaunchAction.perPartitaLocale`, usata da `LocalSetupPanel`: niente rete, PBEM, bot, autoplay), ripresa in
+  `GameSelectorModel.onGameEnded` + avvio automatico registrato in `MainPanelBuilder`, menu `GameMenu` "Torna
+  indietro..." -> `menubar/TornaIndietro`. Vedi "Step LINEA DEL TEMPO" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7864,3 +7870,42 @@ Origine: analisi 16/12 della rete R50 (nessuna catena: sbarco scelto turno per t
 - Misura: `[completa]` = C0 (controllo, `Allies=si`), CL (+ catena_sbarchi), CF (+ catena_sbarchi + catena_forte), Asse =
   ASSE_CONSIGLIATO esplicito (7 interruttori, G90R), x semi 3699-3898 (600 partite). Prossimo seme libero 3899.
 - Test: `CatenaSbarchiTest` (dati e interruttori spenti, registro, bonus, punteggio, inerzia, stato).
+- Risultati (run 50082267590, semi 3699-3898, Asse consigliato G90R): vittorie Asse C0 160/200 (80%), CL 179/199 (90%,
+  Fisher p=0,007), CF 184/199 (92%, p<0,001): la catena PEGGIORA gli Alleati, resta spenta e fuori dai consigliati
+  (nessun push di produzione). Trasporti USA inattivi al R8 scendono (12,2 -> 4,1) ma restano piu' truppe in patria e meno
+  sbarchi. Due partite (CL 3758, CF 3883) ferme al R3 per `IllegalStateException` "Attackers and defenders ... duplicates"
+  in `ProSimulateTurnUtils.simulateBattles` (mai in C0: probabilmente legato alla catena). Dettagli:
+  `/mnt/project-files/risultati/catena-17dic.md`.
+
+### Step LINEA DEL TEMPO — "Torna indietro" in partita (2026-12-17, branch `linea-tempo`)
+
+Richiesta di Matteo: tornare a un punto della partita (anche dopo che l'AI ha mosso) e ripartire da li'. Verifica
+prima: "Save Game at this point (BETA)" della Storia salva lo stato dei delegate ATTUALE (battaglie in sospeso perse
+se si sceglie l'inizio della fase Battaglia) e non riporta indietro la memoria Pro+ (proprieta' scritte senza Change):
+scartato. Soluzione: salvataggi veri tra due step, nello stesso punto degli autosave del motore.
+- Punti (`LineaDelTempo.punto`): giocatore umano = inizio turno (primo step suo del round, aste escluse) + Acquisto,
+  Movimento di combattimento, Battaglie, Movimento non di combattimento, Piazzamento (dai nomi degli step:
+  `GameStep.is*StepName`; airborne escluso); giocatore AI = solo inizio turno. Europe 1940 con 1 nazione umana: 6 + 5 =
+  11 salvataggi a round.
+- File: `<savedGames>/lineaDelTempo/<id partita>/R<round>_F<indice step>_<nazione>_<fase>.tsvg`; id = proprieta' stringa
+  `Pro+ linea del tempo: id` (salvataggio apribile dalla TripleA ufficiale). Scrivere un punto cancella quelli dallo
+  stesso punto in poi (dopo un ritorno il vecchio futuro sparisce alla prima fase giocata) e i round piu' vecchi degli
+  ultimi 3; tenute le cartelle delle ultime 3 partite. Errori: solo log, la partita continua.
+- Ripresa: il menu chiede conferma, `LineaDelTempo.richiediRipresa` + `ServerGame.stopGame`; a fine partita
+  `GameSelectorModel.onGameEnded` carica quel file al posto del gioco predefinito e chiama `avviaRipresa`, che
+  `MainPanelBuilder` collega al pulsante "Play" (solo se il pannello e' quello locale; tipi dei giocatori dal
+  salvataggio).
+- Test: `game-core` `LineaDelTempoTest` (nomi, fasi, pulizia, potatura, punti di un umano su revised); `smoke-testing`
+  `LineaDelTempoGameTest` (WW2v3-1941 tutto AI: round 1 con un punto per nazione, ricarica dal terzo, la partita arriva
+  al round 2 e riscrive gli stessi punti; ~70 s). Il giro UI (menu, chiusura, ricarica, Play automatico) NON e'
+  testabile qui: da provare in partita. WW2v3 alterna Americans e Chinese nello stesso turno: per questo "inizio turno"
+  = primo step del giocatore nel round, non "step precedente di un altro".
+- Chiusura (17/12, richiesta di Matteo per non accumulare file): `LineaDelTempo.allaChiusura`, chiamata da
+  `TripleAFrame.stopGame` (Leave Game, Exit Program, fine partita; NON con "Torna indietro", ripresa in attesa).
+  Partita salvata dall'utente (File > Save -> `segnaSalvataggio`, oppure avviata da un suo salvataggio:
+  `daSalvataggioUtente` = nome del file non della linea del tempo) => file segno `salvata.txt` nella cartella e alla
+  chiusura restano solo i punti dell'ultimo round; mai salvata => cartella cancellata. Durante il gioco restano 3 round.
+- CI: `proplus-release.yml` builda anche il branch `linea-tempo` e pubblica nella release `linea-tempo-latest` (zip
+  senza `aggiorna.ps1`, cosi' l'aggiornamento automatico non lo sostituisce con proplus-latest); autoplay solo su
+  `proplus`.
+

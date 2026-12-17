@@ -49,9 +49,26 @@ import org.triplea.util.LocalizeHtml;
 public class HeadedLaunchAction implements LaunchAction {
 
   private final Component ui;
+  // Pro+: local games write the "linea del tempo"
+  private final boolean lineaDelTempo;
 
   public HeadedLaunchAction(final Component ui) {
+    this(ui, false);
+  }
+
+  private HeadedLaunchAction(final Component ui, final boolean lineaDelTempo) {
     this.ui = ui;
+    this.lineaDelTempo = lineaDelTempo;
+  }
+
+  /** Pro+: launch action of a local game (one computer): it writes the "linea del tempo". */
+  public static HeadedLaunchAction perPartitaLocale(final Component ui) {
+    return new HeadedLaunchAction(ui, true);
+  }
+
+  @Override
+  public boolean scriveLineaDelTempo() {
+    return lineaDelTempo;
   }
 
   @Override

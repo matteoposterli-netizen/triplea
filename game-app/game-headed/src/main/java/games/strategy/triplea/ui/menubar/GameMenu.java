@@ -4,6 +4,7 @@ import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.properties.PropertiesUi;
 import games.strategy.engine.framework.ClientGame;
 import games.strategy.engine.framework.IGame;
+import games.strategy.engine.framework.ServerGame;
 import games.strategy.engine.framework.system.SystemProperties;
 import games.strategy.engine.random.IRandomStats;
 import games.strategy.engine.random.PlainRandomSource;
@@ -91,6 +92,13 @@ final class GameMenu {
                 // 'H' is a reserved hotkey in Mac, used to minimize apps use 'Y' instead for macOS.
                 (SystemProperties.isMac() ? Mnemonic.SHOW_HISTORY_MAC : Mnemonic.SHOW_HISTORY)
                     .getMnemonicCode()))
+        .addMenuItemIf(
+            frame.getGame() instanceof ServerGame serverGame
+                && serverGame.getLineaDelTempo().isPresent(),
+            () ->
+                new JMenuItemBuilder("Torna indietro...", KeyCode.T)
+                    .actionListener(() -> TornaIndietro.mostra(frame))
+                    .build())
         .addSeparator()
         .addMenuItemIf(
             !gameData.getProperties().getEditableProperties().isEmpty(),

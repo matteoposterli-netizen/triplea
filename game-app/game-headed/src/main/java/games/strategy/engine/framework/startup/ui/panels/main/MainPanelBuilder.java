@@ -1,6 +1,7 @@
 package games.strategy.engine.framework.startup.ui.panels.main;
 
 import games.strategy.engine.framework.startup.launcher.ILauncher;
+import games.strategy.engine.framework.startup.ui.LocalSetupPanel;
 import games.strategy.engine.framework.startup.ui.panels.main.game.selector.GameSelectorModel;
 import games.strategy.engine.framework.startup.ui.panels.main.game.selector.GameSelectorPanel;
 import games.strategy.engine.framework.ui.background.WaitWindow;
@@ -8,9 +9,11 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import lombok.AllArgsConstructor;
 import org.triplea.game.startup.SetupModel;
 import org.triplea.java.ThreadRunner;
+import org.triplea.proplus.LineaDelTempo;
 
 /**
  * Can be used to create a {@link MainPanel} UI component class, which is a UI holder. The final
@@ -40,6 +43,21 @@ public class MainPanelBuilder {
             headedServerSetupModel::showSelectType);
     headedServerSetupModel.setPanelChangeListener(mainPanel::setSetupPanel);
     gameSelectorModel.addObserver((observable, arg) -> mainPanel.updatePlayButtonState());
+    // Pro+ "Torna indietro": once the chosen save is loaded, press "Play" for the user (queued on
+    // the event thread after the setup panel has laid out the players of the loaded save)
+    final Consumer<MainPanel> launchAction = getMainPanelLaunchAction(headedServerSetupModel);
+    LineaDelTempo.setAvvioRipresa(
+        () ->
+            SwingUtilities.invokeLater(
+                () ->
+                    SwingUtilities.invokeLater(
+                        () -> {
+                          // only a local game is started again; otherwise the save stays loaded
+                          if (headedServerSetupModel.getPanel() instanceof LocalSetupPanel
+                              && headedServerSetupModel.getPanel().canGameStart()) {
+                            launchAction.accept(mainPanel);
+                          }
+                        })));
     return mainPanel;
   }
 

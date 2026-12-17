@@ -28,6 +28,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.triplea.java.ThreadRunner;
+import org.triplea.proplus.LineaDelTempo;
 
 /**
  * Model class that tracks the currently 'selected' game. This is the info that appears in the game
@@ -183,6 +184,19 @@ public class GameSelectorModel extends Observable implements GameSelector {
     // clear out AI cached properties (this ended up being the best place to put it,
     // as we have definitely left a game at this point)
     GameShutdownRegistry.runShutdownActions();
+    // Pro+ "Torna indietro": load the chosen point of the timeline and start it again
+    final Optional<Path> ripresa = LineaDelTempo.prendiRipresa();
+    if (ripresa.isPresent()) {
+      ThreadRunner.runInNewThread(
+          () -> {
+            if (loadSave(ripresa.get())) {
+              LineaDelTempo.avviaRipresa();
+            } else {
+              loadDefaultGameSameThread();
+            }
+          });
+      return;
+    }
     ThreadRunner.runInNewThread(this::loadDefaultGameSameThread);
   }
 

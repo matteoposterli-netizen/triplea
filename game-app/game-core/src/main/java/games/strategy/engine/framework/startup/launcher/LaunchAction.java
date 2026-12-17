@@ -68,4 +68,12 @@ public interface LaunchAction {
   boolean promptGameStop(String status, String title, @Nullable Path mapLocation);
 
   PlayerTypes.Type getDefaultLocalPlayerType();
+
+  /**
+   * Pro+: whether the game writes the "linea del tempo" (a save at the start of each phase, see
+   * {@link org.triplea.proplus.LineaDelTempo}). Only local headed games do.
+   */
+  default boolean scriveLineaDelTempo() {
+    return false;
+  }
 }

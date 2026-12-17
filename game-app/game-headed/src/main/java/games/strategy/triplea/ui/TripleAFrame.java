@@ -569,6 +569,10 @@ public final class TripleAFrame extends JFrame implements QuitHandler {
 
   /** Stops the game and closes this frame window. */
   public void stopGame() {
+    // Pro+: on closing, the "linea del tempo" keeps only what the user may still need
+    if (game instanceof ServerGame serverGame) {
+      serverGame.getLineaDelTempo().ifPresent(l -> l.allaChiusura(serverGame.getData()));
+    }
     this.setVisible(false);
     TripleAFrame.this.getUiContext().getClipPlayer().stopAllSounds();
     TripleAFrame.this.dispose();

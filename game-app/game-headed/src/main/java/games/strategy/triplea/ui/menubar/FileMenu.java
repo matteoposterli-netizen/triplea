@@ -4,6 +4,7 @@ import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.GameStep;
 import games.strategy.engine.framework.IGame;
+import games.strategy.engine.framework.ServerGame;
 import games.strategy.engine.framework.startup.ui.panels.main.game.selector.GameFileSelector;
 import games.strategy.engine.framework.system.SystemProperties;
 import games.strategy.engine.posted.game.pbem.PbemMessagePoster;
@@ -74,6 +75,10 @@ final class FileMenu {
               final Optional<Path> f = GameFileSelector.getSaveGameLocation(frame, game.getData());
               if (f.isPresent()) {
                 game.saveGame(f.get());
+                // Pro+: a saved game keeps its last round of the "linea del tempo" on closing
+                if (game instanceof ServerGame serverGame) {
+                  serverGame.getLineaDelTempo().ifPresent(l -> l.segnaSalvataggio(game.getData()));
+                }
                 JOptionPane.showMessageDialog(
                     frame, "Game Saved", "Game Saved", JOptionPane.INFORMATION_MESSAGE);
               }
