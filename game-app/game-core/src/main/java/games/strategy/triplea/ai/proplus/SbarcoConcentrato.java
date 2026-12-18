@@ -1166,6 +1166,27 @@ public final class SbarcoConcentrato {
         }
       }
     }
+    // step CATENA (catena 3): the loaded force gathers first next to the nodes of the sector, so
+    // that it can feed them next turn (above every landing target)
+    if (CatenaSbarchi.attiva(data, player)) {
+      final double top = value.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
+      for (final Territory t : CatenaSbarchi.nodiDaRinforzare(data, player)) {
+        final double v = top + 1000 + (rete ? ReteSbarchi.valoreRaduno(proData, t) : 0);
+        final List<Territory> unload =
+            data.getMap().getNeighbors(t, Matches.territoryIsWater()).stream()
+                .filter(free)
+                .toList();
+        if (unload.isEmpty()) {
+          continue;
+        }
+        for (final var e : distanze(data, unload, move, free).entrySet()) {
+          if (value.getOrDefault(e.getKey(), -1.0) < v) {
+            value.put(e.getKey(), v);
+            target.put(e.getKey(), t.getName());
+          }
+        }
+      }
+    }
     if (value.isEmpty()) {
       return Optional.empty();
     }

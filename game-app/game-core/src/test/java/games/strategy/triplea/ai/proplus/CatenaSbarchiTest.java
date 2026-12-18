@@ -13,9 +13,9 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * Step CATENA DI SBARCHI (catena 2): the data, the switches off by default and outside the boxes,
- * the pure rules (score, progress, rounds without progress, choice, reinforcing nations), the saved
- * state.
+ * Step CATENA DI SBARCHI (catena 2 e 3): the data, the switches off by default and outside the
+ * boxes, the pure rules (score, progress, rounds without progress, choice, reinforcing nations),
+ * the saved state.
  */
 class CatenaSbarchiTest {
   private final GameData data = TestMapGameData.GLOBAL1940.getGameData();
@@ -51,7 +51,26 @@ class CatenaSbarchiTest {
             "CATENA_ACQUISTO",
             "CATENA_PRENOTAZIONE",
             "CATENA_PRENOTAZIONE_ESITO",
-            "CATENA_RINFORZO");
+            "CATENA_RINFORZO",
+            "CATENA_RINFORZO_QUADRO");
+    // catena 3
+    assertThat(c.riduzioneMinimaRinforzo()).isEqualTo(20);
+    assertThat(c.roundMaxAttesaAvvio()).isEqualTo(4);
+    assertThat(c.primoRound("British")).isEqualTo(4);
+    assertThat(c.primoRound("Americans")).isEqualTo(1);
+  }
+
+  @Test
+  void theCountStartsOnlyOnceTheChainHasStarted() {
+    // started (first landing) in round 6: counted from round 7
+    assertThat(CatenaSbarchi.inizioConteggio(4, 6, 3, 4)).isEqualTo(7);
+    // never started: at the latest 4 rounds after the choice (not before the base round)
+    assertThat(CatenaSbarchi.inizioConteggio(4, -1, 1, 4)).isEqualTo(8);
+    assertThat(CatenaSbarchi.inizioConteggio(4, -1, 6, 4)).isEqualTo(10);
+    // never below the base round
+    assertThat(CatenaSbarchi.inizioConteggio(4, 1, 1, 4)).isEqualTo(4);
+    // no sector yet: never
+    assertThat(CatenaSbarchi.inizioConteggio(4, -1, -1, 4)).isEqualTo(Integer.MAX_VALUE);
   }
 
   @Test
@@ -124,6 +143,7 @@ class CatenaSbarchiTest {
     s.ultimaForza = 17.5;
     s.prenotate = 4;
     s.arrivate = 3;
+    s.avviatoDal = 4;
     s.sbarchi.add(new String[] {"Norway", "4"});
     s.prenotazioni.add(
         new CatenaSbarchi.Prenotazione("Norway", "British", List.of("a", "b"), 5, "Americans"));

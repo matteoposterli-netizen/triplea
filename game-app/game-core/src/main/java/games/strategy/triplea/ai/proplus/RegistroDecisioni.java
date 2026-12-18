@@ -252,6 +252,7 @@ public final class RegistroDecisioni {
           "CATENA_PRENOTAZIONE_ESITO",
           "CATENA_RINFORZO",
           "CATENA_RINFORZO_INUTILE",
+          "CATENA_RINFORZO_QUADRO",
           "SBARCO_ESPOSTO",
           "ESITO_ESPOSTO",
           "PERDITE_ESPOSTO",

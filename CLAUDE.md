@@ -349,7 +349,9 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   `eseguiPrenotazioni` da `ProPlusAi.playLevers` per ogni nazione dell'alleanza, `unitaPrenotate` in
   `ProPlusTuning.combatHeldUnits`); rinforzo dei nodi (`rinforzaNodi` da `SbarcoConcentrato.nonCombattimento` dopo la spola);
   ordini di soli trasporti (`ProPlusTuning.purchaseOrders` -> `ordini`). Nessun aggancio in `ai/pro`. Registro tipo
-  `catena_sbarchi`. Vedi "Step CATENA DI SBARCHI" e "Step CATENA 2" nel log.
+  `catena_sbarchi`. Catena 3 (18/12 sera): `dal_round_per_nazione` (UK dal R4), `inizioConteggio`, rinforzo parziale,
+  `nodiDaRinforzare` usato anche dal raduno di `SbarcoConcentrato`, esposizione dei trasporti ignorata in `ReteSbarchi.scegli`
+  per gli sbarchi che tengono. Vedi "Step CATENA DI SBARCHI", "Step CATENA 2" e "Step CATENA 3" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7933,3 +7935,26 @@ concordata con Matteo (18/12):
   ASSE_CONSIGLIATO esplicito, x semi 3899-4098 (600 partite). Prossimo seme libero 4099.
 - Test: `CatenaSbarchiTest` (dati, interruttori, punteggio, progresso, round senza progresso, scelta, nazioni che rinforzano,
   stato).
+- RISULTATO run 50275201969 (commit 689fed1, 597 partite valide): vittorie Asse K0 157/200, N50 180/200 (p 0.002), N33 177/197
+  (p 0.002): peggiora, NON promossa. Mosca entro R8 30% -> 42-44%; truppe USA+UK+FRA in Europa/Africa + a bordo al R7 27,9 -> 25,8.
+  Cause: (A) UK compra trasporti dal R1 e li perde (7,0 persi entro R7 contro 2,2); (B) USA restano a bordo (in mare al R8 11,9
+  contro 2,3; sul continente 4,8 contro 12,2), rinforzo dei nodi saltato 81-89% (tutto o niente, ripresa 100% anche con tutti i
+  trasporti in portata), e ~5 sbarchi USA per partita che vincono e tengono (14-16 unita') bloccati SOLO dai trasporti esposti
+  (`RETE_ESPOSTA`, anche in K0: e' una regola della rete in produzione); (C) settore chiuso al R5 nel 96% delle partite. 3 crash al
+  R3 (duplicati nel calcolo battaglie di Hard, solo con catena: N33 semi 3963, 4004, 4061). Estratto
+  /mnt/project-files/risultati/catena2-18dic.md.
+
+### Step CATENA 3 — correzioni dalla run della catena 2 (2026-12-18 sera)
+
+Approvato da Matteo ("ok") dopo l'analisi in chat. Stessi interruttori (`catena_sbarchi`, `catena_nodi33`), spenti di default.
+- UK: niente spola ne' ordini di trasporti della catena prima del R4 (`dal_round_per_nazione` {"British": 4}, `Config.primoRound`).
+- Progresso: contato solo da quando la catena e' avviata nel settore (primo sbarco o nodo tenuto, `Stato.avviatoDal`, azzerato al
+  cambio), al piu' tardi `round_max_attesa_avvio` (4) round dopo max(scelta, R4) (`inizioConteggio`, puro).
+- Rinforzo dei nodi: anche parziale se la ripresa dell'Asse scende di almeno `riduzione_minima_rinforzo` (20) punti
+  (`parziale` nella riga); riga `CATENA_RINFORZO_QUADRO` a ogni turno (trasporti carichi, nodi, che reggono, senza trasporti in
+  portata, inutili, rinforzati).
+- Raduno (`SbarcoConcentrato.raduno`): con la catena le zone accanto ai nodi del settore (`nodiDaRinforzare`) vengono prima di ogni
+  bersaglio.
+- Esposizione: con la catena uno sbarco che tiene (ripresa <= soglia del suo tipo) si fa anche coi trasporti esposti
+  (`esposizione_ignorata` nei candidati della rete). Nelle prove locali gli USA sbarcano di piu' ma perdono piu' trasporti.
+- Misura: `[completa]` = K0 / N50 / N33 come catena 2, semi 4099-4298 (600 partite). Prossimo seme libero 4299.

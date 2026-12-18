@@ -94,7 +94,10 @@ public final class CatenaSbarchi {
       int turniScortaPatria,
       int raggioSpola,
       int maxNodiRinforzati,
-      int maxTrasportiPerNodo) {
+      int maxTrasportiPerNodo,
+      double riduzioneMinimaRinforzo,
+      int roundMaxAttesaAvvio,
+      Map<String, Integer> dalRound) {
 
     private static @Nullable Config cache;
 
@@ -135,7 +138,21 @@ public final class CatenaSbarchi {
           v(p, "turni_scorta_patria").getAsInt(),
           v(p, "raggio_spola").getAsInt(),
           v(p, "max_nodi_rinforzati").getAsInt(),
-          v(p, "max_trasporti_per_nodo").getAsInt());
+          v(p, "max_trasporti_per_nodo").getAsInt(),
+          v(p, "riduzione_minima_rinforzo").getAsDouble(),
+          v(p, "round_max_attesa_avvio").getAsInt(),
+          dalRound(v(p, "dal_round_per_nazione").getAsJsonObject()));
+    }
+
+    private static Map<String, Integer> dalRound(final JsonObject o) {
+      final Map<String, Integer> out = new LinkedHashMap<>();
+      o.entrySet().forEach(e -> out.put(e.getKey(), e.getValue().getAsInt()));
+      return Map.copyOf(out);
+    }
+
+    /** The first round in which {@code nation} shuttles and buys transports for the chain. */
+    int primoRound(final String nation) {
+      return dalRound.getOrDefault(nation, 1);
     }
 
     private static JsonElement v(final JsonObject o, final String key) {
@@ -194,6 +211,7 @@ public final class CatenaSbarchi {
     double ultimaForza;
     int prenotate;
     int arrivate;
+    int avviatoDal = -1;
     final List<String[]> sbarchi = new ArrayList<>();
     final List<Prenotazione> prenotazioni = new ArrayList<>();
 
@@ -215,6 +233,7 @@ public final class CatenaSbarchi {
         s.ultimaForza = o.get("ultima_forza").getAsDouble();
         s.prenotate = o.get("prenotate").getAsInt();
         s.arrivate = o.get("arrivate").getAsInt();
+        s.avviatoDal = o.has("avviato_dal") ? o.get("avviato_dal").getAsInt() : -1;
         for (final JsonElement e : o.getAsJsonArray("sbarchi")) {
           final JsonObject x = e.getAsJsonObject();
           s.sbarchi.add(
@@ -256,6 +275,7 @@ public final class CatenaSbarchi {
       o.addProperty("ultima_forza", ultimaForza);
       o.addProperty("prenotate", prenotate);
       o.addProperty("arrivate", arrivate);
+      o.addProperty("avviato_dal", avviatoDal);
       final JsonArray a = new JsonArray();
       for (final String[] x : sbarchi) {
         final JsonObject j = new JsonObject();
@@ -345,6 +365,18 @@ public final class CatenaSbarchi {
       return 0;
     }
     return round < inizio ? prima : prima + 1;
+  }
+
+  /**
+   * The first round that counts for the progress (pure, catena 3): not before {@code base}, and
+   * only once the chain has started in the sector (first landing or held node, {@code avviato}), at
+   * the latest {@code maxWait} rounds after the sector was chosen ({@code dal}).
+   */
+  static int inizioConteggio(final int base, final int avviato, final int dal, final int maxWait) {
+    if (avviato >= 0) {
+      return Math.max(base, avviato + 1);
+    }
+    return dal < 0 ? Integer.MAX_VALUE : Math.max(base, dal) + maxWait;
   }
 
   /** The choice (pure): with a forced exit the best (the closed sector excluded by the caller). */
@@ -603,9 +635,17 @@ public final class CatenaSbarchi {
       final boolean progress =
           progresso(nodes, s.ultimiNodi, force, s.ultimaForza, cfg.crescitaMinimaForza());
       s.senzaProgresso =
-          senzaProgresso(s.senzaProgresso, progress, round, cfg.roundInizioConteggio());
+          senzaProgresso(
+              s.senzaProgresso,
+              progress,
+              round,
+              inizioConteggio(
+                  cfg.roundInizioConteggio(), s.avviatoDal, s.dalRound, cfg.roundMaxAttesaAvvio()));
       row.addProperty("progresso", progress);
       row.addProperty("sbarchi_respinti", lost);
+    }
+    if (s.avviatoDal < 0 && current != null && (nodes > 0 || !landed.isEmpty())) {
+      s.avviatoDal = round - 1;
     }
     s.sbarchi.removeIf(x -> Integer.parseInt(x[1]) < round - 1);
     final JsonArray lj = new JsonArray();
@@ -685,6 +725,7 @@ public final class CatenaSbarchi {
       s.settore = chosen;
       s.dalRound = round;
       s.senzaProgresso = 0;
+      s.avviatoDal = -1;
     }
     if (chosen != null) {
       s.base = baseOf.getOrDefault(chosen, s.base);
@@ -710,6 +751,7 @@ public final class CatenaSbarchi {
     row.addProperty("nodi_tenuti", s.ultimiNodi);
     row.addProperty("forza_alleata", AlleatiR5.round1(s.ultimaForza));
     row.addProperty("round_senza_progresso", s.senzaProgresso);
+    row.addProperty("avviato_dal", s.avviatoDal);
     row.addProperty("sbarchi_respinti_totali", s.falliti);
     row.addProperty("soglia_nodi", sogliaNodi(data, player));
     row.addProperty("cambi", s.cambi);
@@ -1239,7 +1281,7 @@ public final class CatenaSbarchi {
       final Stato s = stato(data, player);
       final Territory anchor =
           s.settore == null ? null : data.getMap().getTerritoryOrNull(s.settore);
-      if (anchor == null || onBoard.isEmpty()) {
+      if (anchor == null) {
         return used;
       }
       final double limit = sogliaNodi(data, player);
@@ -1249,29 +1291,24 @@ public final class CatenaSbarchi {
           axis.add(p);
         }
       }
-      // the held nodes and the allied land of the sector next to the enemy
-      final List<Territory> nodes = new ArrayList<>(nodiTenuti(data, player, anchor));
-      for (final Territory t : area(data, anchor).keySet()) {
-        if (!t.isWater()
-            && !t.getOwner().isNull()
-            && player.isAllied(t.getOwner())
-            && !nodes.contains(t)
-            && data.getMap().getNeighbors(t, Matches.territoryIsLand()).stream()
-                .anyMatch(n -> SbarcoConcentrato.bersaglioValido(player, n))) {
-          nodes.add(t);
-        }
-      }
+      final List<Territory> nodes = nodiDaRinforzare(data, player);
       final Map<Unit, Territory> where = posizioni(data, onBoard);
       int done = 0;
+      int holding = 0;
+      int noReach = 0;
+      int useless = 0;
+      int examined = 0;
       for (final Territory t : nodes) {
         if (done >= cfg.maxNodiRinforzati()) {
           break;
         }
+        examined++;
         final JsonObject row = new JsonObject();
         row.addProperty("territorio", t.getName());
         Tenuta h = tenuta(proData, calc, t, List.of(), axis, row);
         final double before = h.ripresa();
         if (before <= limit) {
+          holding++;
           continue;
         }
         // the transports that reach a zone next to the node this turn
@@ -1284,6 +1321,7 @@ public final class CatenaSbarchi {
               .ifPresent(z -> reach.put(tr, z));
         }
         if (reach.isEmpty()) {
+          noReach++;
           continue;
         }
         final List<Unit> chosen = new ArrayList<>();
@@ -1299,8 +1337,12 @@ public final class CatenaSbarchi {
             break;
           }
         }
-        // a node that does not hold even with every transport in reach is not fed
-        if (h.ripresa() > limit) {
+        // catena 3: fed also below the threshold when the retake drops enough (it lasts longer and
+        // costs the Axis more); not fed if even every transport in reach changes little
+        final boolean partial =
+            h.ripresa() > limit && before - h.ripresa() >= cfg.riduzioneMinimaRinforzo();
+        if (h.ripresa() > limit && !partial) {
+          useless++;
           row.addProperty("ripresa_asse_prima", AlleatiR5.round1(before));
           row.addProperty("ripresa_asse_con_tutti", AlleatiR5.round1(h.ripresa()));
           row.addProperty("trasporti_in_portata", reach.size());
@@ -1346,18 +1388,61 @@ public final class CatenaSbarchi {
         row.addProperty("soglia_nodi", limit);
         row.addProperty("trasporti", chosen.size());
         row.addProperty("unita_sbarcate", landed);
+        row.addProperty("parziale", partial);
         row.addProperty("settore", s.settore);
         registra(
             data,
             player,
             "CATENA_RINFORZO",
-            "rinforzo di un nodo del settore: sbarco su un territorio gia' alleato",
+            partial
+                ? "rinforzo parziale di un nodo: non arriva alla soglia ma la ripresa dell'Asse"
+                    + " scende di molto"
+                : "rinforzo di un nodo del settore: sbarco su un territorio gia' alleato",
             row);
       }
+      final JsonObject sum = new JsonObject();
+      sum.addProperty("trasporti_carichi", onBoard.size());
+      sum.addProperty("nodi_del_settore", nodes.size());
+      sum.addProperty("nodi_esaminati", examined);
+      sum.addProperty("nodi_che_reggono", holding);
+      sum.addProperty("nodi_senza_trasporti_in_portata", noReach);
+      sum.addProperty("nodi_inutili", useless);
+      sum.addProperty("nodi_rinforzati", done);
+      sum.addProperty("settore", s.settore);
+      registra(
+          data,
+          player,
+          "CATENA_RINFORZO_QUADRO",
+          "quadro del rinforzo dei nodi in questo turno",
+          sum);
     } catch (final RuntimeException e) {
       ProLogger.warn("[Pro+] CATENA, rinforzo dei nodi: " + e);
     }
     return used;
+  }
+
+  /**
+   * The nodes to feed (real board): the held nodes of the sector and the allied land of the sector
+   * next to the enemy. Empty without a sector.
+   */
+  static List<Territory> nodiDaRinforzare(final GameState data, final GamePlayer player) {
+    final Stato s = stato(data, player);
+    final Territory anchor = s.settore == null ? null : data.getMap().getTerritoryOrNull(s.settore);
+    if (anchor == null) {
+      return List.of();
+    }
+    final List<Territory> nodes = new ArrayList<>(nodiTenuti(data, player, anchor));
+    for (final Territory t : area(data, anchor).keySet()) {
+      if (!t.isWater()
+          && !t.getOwner().isNull()
+          && player.isAllied(t.getOwner())
+          && !nodes.contains(t)
+          && data.getMap().getNeighbors(t, Matches.territoryIsLand()).stream()
+              .anyMatch(n -> SbarcoConcentrato.bersaglioValido(player, n))) {
+        nodes.add(t);
+      }
+    }
+    return nodes;
   }
 
   // ============================================================================== the shuttle
@@ -1377,6 +1462,9 @@ public final class CatenaSbarchi {
     final List<Unit> loadedNow = new ArrayList<>();
     try {
       final Config cfg = Config.get();
+      if (data.getSequence().getRound() < cfg.primoRound(player.getName())) {
+        return loadedNow;
+      }
       final Predicate<Territory> free = SbarcoConcentrato.libera(player);
       // the empty transports that can still move
       final List<Unit> empty = new ArrayList<>();
@@ -1681,7 +1769,9 @@ public final class CatenaSbarchi {
     try {
       final Config cfg = Config.get();
       final Stato s = stato(data, player);
-      if (s.settore == null || !inGuerra(data, player)) {
+      if (s.settore == null
+          || !inGuerra(data, player)
+          || data.getSequence().getRound() < cfg.primoRound(player.getName())) {
         return base;
       }
       final Territory anchor = data.getMap().getTerritoryOrNull(s.settore);

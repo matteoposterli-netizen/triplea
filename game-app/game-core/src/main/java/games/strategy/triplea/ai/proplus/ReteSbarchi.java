@@ -579,7 +579,14 @@ public final class ReteSbarchi {
       // the transports: only for a landing the rule keeps (one more battle estimate)
       final double exposed =
           e0 == Esito.PRESA_STABILE || e0 == Esito.NODO ? esposizione.applyAsDouble(s) : 0;
-      final Esito e = esposta(e0, exposed, cfg.sogliaEsposizione());
+      // step CATENA (catena 3): with the chain a landing that holds is made even if its transports
+      // are exposed (run 18/12: ~5 US landings per game that won and held, 14-16 units, were
+      // blocked only by the transports; the troops on land are worth more than the transports)
+      final boolean holds = back <= (imp ? holdMax : minori);
+      final Esito e = catena && holds ? e0 : esposta(e0, exposed, cfg.sogliaEsposizione());
+      row.addProperty(
+          "esposizione_ignorata",
+          catena && holds && e0 != esposta(e0, exposed, cfg.sogliaEsposizione()));
       row.addProperty("territorio", t.getName());
       row.addProperty("importante", imp);
       row.addProperty("esito", e.name());

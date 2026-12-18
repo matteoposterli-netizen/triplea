@@ -1,5 +1,5 @@
 {
-  "nota": "Step CATENA DI SBARCHI, catena 2 (18/12, concordato con Matteo). Con rete_sbarchi acceso, per USA e Regno Unito: un settore (bersaglio importante raggiungibile dal mare + terre entro distanza_settore) scelto dall'AI e tenuto finche' c'e' progresso (nodi tenuti o forza alleata nel settore che cresce); cambia dopo round_senza_progresso round senza progresso (contati dal round_inizio_conteggio), se la base passa al nemico o se il bersaglio e' preso. Il rifiuto della rete e' ammasso, non fallimento. La tenuta di nodi e bersagli si stima al contrattacco dell'Asse contando i rinforzi delle nazioni alleate che muovono prima di chi contrattacca (truppe confinanti, aerei in portata, carico dei loro trasporti): quei rinforzi sono prenotati e la loro nazione li manda li' per primi. I trasporti carichi rinforzano i nodi tenuti del settore che non reggono. Soglia dei nodi soglia_nodi (o soglia_nodi_variante con catena_nodi33), bersagli importanti con la soglia della rete. Spola patria/basi -> settore; trasporti comprati se le truppe ai porti superano il posto. Nessun nome di territorio nel codice.",
+  "nota": "Step CATENA DI SBARCHI, catena 2 (18/12, concordato con Matteo). Con rete_sbarchi acceso, per USA e Regno Unito: un settore (bersaglio importante raggiungibile dal mare + terre entro distanza_settore) scelto dall'AI e tenuto finche' c'e' progresso (nodi tenuti o forza alleata nel settore che cresce); cambia dopo round_senza_progresso round senza progresso (contati dal round_inizio_conteggio), se la base passa al nemico o se il bersaglio e' preso. Il rifiuto della rete e' ammasso, non fallimento. La tenuta di nodi e bersagli si stima al contrattacco dell'Asse contando i rinforzi delle nazioni alleate che muovono prima di chi contrattacca (truppe confinanti, aerei in portata, carico dei loro trasporti): quei rinforzi sono prenotati e la loro nazione li manda li' per primi. I trasporti carichi rinforzano i nodi tenuti del settore che non reggono. Soglia dei nodi soglia_nodi (o soglia_nodi_variante con catena_nodi33), bersagli importanti con la soglia della rete. Spola patria/basi -> settore; trasporti comprati se le truppe ai porti superano il posto. Nessun nome di territorio nel codice. Catena 3 (18/12 sera, Matteo ok): il Regno Unito non fa spola ne' compra trasporti per la catena prima del R4 (li perdeva tutti); il progresso si conta solo da quando la catena e' avviata nel settore (primo sbarco o nodo tenuto, al piu' tardi round_max_attesa_avvio round dopo la scelta); un nodo si rinforza anche sotto soglia se la ripresa dell'Asse scende di almeno riduzione_minima_rinforzo punti; l'esercito carico si raduna prima accanto ai nodi del settore; con la catena uno sbarco che tiene si fa anche se i trasporti restano esposti.",
   "acceso_di_default": {
     "valore": false,
     "origine": "richiesta dello step: interruttore nuovo spento di default (catena_sbarchi; variante forte con catena_forte)"
@@ -67,6 +67,20 @@
     "max_trasporti_per_nodo": {
       "valore": 6,
       "origine": "scelto: limite di calcolo; 6 trasporti = 12 unita'"
+    },
+    "riduzione_minima_rinforzo": {
+      "valore": 20,
+      "origine": "catena 3, Matteo 18/12: niente piu' tutto-o-niente; un rinforzo che abbassa la ripresa dell'Asse di 20 punti si fa anche se il nodo non arriva alla soglia"
+    },
+    "round_max_attesa_avvio": {
+      "valore": 4,
+      "origine": "catena 3: run 18/12, il settore si chiudeva al R5 nel 96% delle partite prima di ogni sbarco; ora il conteggio parte dal primo sbarco o nodo, al piu' tardi 4 round dopo la scelta (non prima del round_inizio_conteggio)"
+    },
+    "dal_round_per_nazione": {
+      "valore": {
+        "British": 4
+      },
+      "origine": "catena 3: run 18/12, il Regno Unito comprava trasporti dal R1 e ne perdeva 7 entro il R7 (2,2 senza catena); niente spola ne' trasporti della catena prima del R4"
     }
   }
 }
