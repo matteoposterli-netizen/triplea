@@ -915,7 +915,17 @@ public final class ProPlusTuning implements ProTuning {
 
   @Override
   public java.util.Set<Unit> combatHeldUnits(final ProData proData) {
-    return withAlleatiForti(proData, withPonteAlleato(proData, combatHeldUnitsBase(proData)));
+    final java.util.Set<Unit> out =
+        withAlleatiForti(proData, withPonteAlleato(proData, combatHeldUnitsBase(proData)));
+    // step CATENA (catena 2): the units booked to reinforce a node stay out of Hard's attacks
+    final java.util.Set<Unit> booked =
+        CatenaSbarchi.unitaPrenotate(proData.getData(), proData.getPlayer());
+    if (booked.isEmpty()) {
+      return out;
+    }
+    final java.util.Set<Unit> all = new java.util.LinkedHashSet<>(out);
+    all.addAll(booked);
+    return all;
   }
 
   /**

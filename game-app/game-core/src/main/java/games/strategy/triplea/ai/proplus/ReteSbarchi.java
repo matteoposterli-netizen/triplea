@@ -494,7 +494,8 @@ public final class ReteSbarchi {
       double ripresa,
       double valoreRete,
       List<Unit> confinanti,
-      JsonObject riga) {}
+      JsonObject riga,
+      List<Unit> rinforzi) {}
 
   /**
    * Among the estimates of the turn, the landing of the network (empty: no landing in force). The
@@ -514,10 +515,12 @@ public final class ReteSbarchi {
     final GamePlayer player = proData.getPlayer();
     final double holdMax = sogliaTenuta(data, player);
     // step CATENA DI SBARCHI: the stall = real failed attempts in the sector
+    final boolean catena = CatenaSbarchi.attiva(data, player);
     final boolean stalled =
-        CatenaSbarchi.attiva(data, player)
-            ? CatenaSbarchi.stallo(data, player)
-            : st.stallo(cfg.roundStallo());
+        catena ? CatenaSbarchi.stallo(data, player) : st.stallo(cfg.roundStallo());
+    // step CATENA (catena 2): the nodes' hold threshold of the chain (50%, or 33% in the variant)
+    final double minori =
+        catena ? CatenaSbarchi.sogliaNodi(data, player) : cfg.sogliaTenutaMinori();
     final Set<GamePlayer> axis = new LinkedHashSet<>();
     for (final GamePlayer p : data.getPlayerList().getPlayers()) {
       if (!p.equals(player) && player.isAtWar(p)) {
@@ -554,24 +557,25 @@ public final class ReteSbarchi {
       final double net = imp ? 0 : valoreRete(proData, t);
       double back = 100;
       final JsonObject row = new JsonObject();
+      List<Unit> booked = List.of();
       if (win >= sogliaVittoria && (imp || net > 0)) {
-        final List<Unit> hold = new ArrayList<>(survivors);
-        final List<Unit> uk = rinforzi(data, player, t);
-        hold.addAll(uk);
-        back = PonteConcentrato.contrattacco(proData, calc, t, hold, axis, row)[1];
-        row.addProperty("rinforzi", uk.size());
+        if (catena) {
+          // step CATENA (catena 2): the hold at the counterattack, with the allied reinforcements
+          // that move before it (booked if the landing is made)
+          final CatenaSbarchi.Tenuta h =
+              CatenaSbarchi.tenuta(proData, calc, t, new LinkedHashSet<>(survivors), axis, row);
+          back = h.ripresa();
+          booked = h.rinforzi();
+          row.addProperty("rinforzi", booked.size());
+        } else {
+          final List<Unit> hold = new ArrayList<>(survivors);
+          final List<Unit> uk = rinforzi(data, player, t);
+          hold.addAll(uk);
+          back = PonteConcentrato.contrattacco(proData, calc, t, hold, axis, row)[1];
+          row.addProperty("rinforzi", uk.size());
+        }
       }
-      final Esito e0 =
-          valuta(
-              imp,
-              win,
-              sogliaVittoria,
-              back,
-              holdMax,
-              stalled,
-              net,
-              cfg.sogliaTenutaMinori(),
-              swing);
+      final Esito e0 = valuta(imp, win, sogliaVittoria, back, holdMax, stalled, net, minori, swing);
       // the transports: only for a landing the rule keeps (one more battle estimate)
       final double exposed =
           e0 == Esito.PRESA_STABILE || e0 == Esito.NODO ? esposizione.applyAsDouble(s) : 0;
@@ -589,7 +593,7 @@ public final class ReteSbarchi {
       row.addProperty("trasporti_esposti_pct", AlleatiR5.round1(exposed));
       all.add(row);
       if (e == Esito.PRESA_STABILE || e == Esito.PRESA_STALLO || e == Esito.NODO) {
-        ok.add(new Scelta(s, e, win, back, net, join, row));
+        ok.add(new Scelta(s, e, win, back, net, join, row, booked));
       }
     }
     final JsonObject base = ctx.deepCopy();
@@ -663,7 +667,14 @@ public final class ReteSbarchi {
         row);
     return Optional.of(
         new Scelta(
-            c.stima(), c.esito(), c.vittoria(), c.ripresa(), c.valoreRete(), c.confinanti(), row));
+            c.stima(),
+            c.esito(),
+            c.vittoria(),
+            c.ripresa(),
+            c.valoreRete(),
+            c.confinanti(),
+            row,
+            c.rinforzi()));
   }
 
   /** Measures the network at the first combat move of the round and writes it. */

@@ -84,8 +84,8 @@ import java.util.Optional;
  *   <li>{@link #RETE_SBARCHI} (step RETE DI SBARCHI, default from {@code rete-sbarchi.json}: OFF,
  *       in no box): with sbarco_concentrato, the USA land on the important targets only when take
  *       and hold are safe and build the network of landings before ({@link ReteSbarchi}).
- *   <li>{@link #CATENA_SBARCHI}, {@link #CATENA_FORTE} (step CATENA DI SBARCHI, default from {@code
- *       catena-sbarchi.json}: OFF; catena_forte = the strong inertia).
+ *   <li>{@link #CATENA_SBARCHI}, {@link #CATENA_NODI_33} (step CATENA DI SBARCHI, default from
+ *       {@code catena-sbarchi.json}: OFF; catena_nodi33 = nodes held at 33%).
  *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
  *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
  *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
@@ -137,7 +137,7 @@ public enum StrategaInterruttori {
   RIPARAZIONI_MISURATE("riparazioni_misurate", false),
   CACCIA_INTERCETTORI("caccia_intercettori", false),
   CATENA_SBARCHI("catena_sbarchi", false),
-  CATENA_FORTE("catena_forte", false);
+  CATENA_NODI_33("catena_nodi33", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";
@@ -231,7 +231,7 @@ public enum StrategaInterruttori {
     if (this == RETE_SBARCHI) {
       return ReteSbarchi.Config.get().diDefault();
     }
-    if (this == CATENA_SBARCHI || this == CATENA_FORTE) {
+    if (this == CATENA_SBARCHI || this == CATENA_NODI_33) {
       return CatenaSbarchi.Config.get().diDefault();
     }
     if (DifesaAerea.LEVE.contains(this)) {

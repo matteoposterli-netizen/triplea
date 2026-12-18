@@ -421,6 +421,10 @@ public final class SbarcoConcentrato {
       remaining.removeAll(group);
       if (netChoice.isPresent() && st.sbarchi.size() > before) {
         held.addAll(convergi(data, player, del, t, netChoice.get().confinanti()));
+        // step CATENA (catena 2): the allied reinforcements counted in the hold are booked
+        if (catena) {
+          CatenaSbarchi.prenota(data, player, t, netChoice.get().rinforzi());
+        }
       }
     }
     if (first) {
@@ -800,6 +804,8 @@ public final class SbarcoConcentrato {
       busy.removeAll(onBoard);
       onBoard.forEach(tr -> busy.removeAll(tr.getTransporting()));
       held.addAll(busy);
+      // step CATENA (catena 2): the loaded transports reinforce the held nodes that do not hold
+      onBoard.removeAll(CatenaSbarchi.rinforzaNodi(proData, calc, del, onBoard, held));
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
     final boolean rete = ReteSbarchi.attiva(data, player);

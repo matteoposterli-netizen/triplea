@@ -7,12 +7,15 @@ import games.strategy.engine.data.GamePlayer;
 import games.strategy.triplea.ai.proplus.CatenaSbarchi.Uscita;
 import games.strategy.triplea.xml.TestMapGameData;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * Step CATENA DI SBARCHI: the data, the switches off by default and outside the boxes, the pure
- * rules (bonus, score, choice with inertia and forced exits), the saved state.
+ * Step CATENA DI SBARCHI (catena 2): the data, the switches off by default and outside the boxes,
+ * the pure rules (score, progress, rounds without progress, choice, reinforcing nations), the saved
+ * state.
  */
 class CatenaSbarchiTest {
   private final GameData data = TestMapGameData.GLOBAL1940.getGameData();
@@ -22,68 +25,89 @@ class CatenaSbarchiTest {
     final CatenaSbarchi.Config c = CatenaSbarchi.Config.get();
     assertThat(c.diDefault()).isFalse();
     assertThat(c.nazioni()).containsExactly("Americans", "British");
-    assertThat(c.leggera()).isEqualTo(new CatenaSbarchi.Inerzia(20, 2));
-    assertThat(c.forte()).isEqualTo(new CatenaSbarchi.Inerzia(40, 4));
-    assertThat(c.tentativiChiusura()).isEqualTo(2);
+    assertThat(c.sogliaNodi()).isEqualTo(50);
+    assertThat(c.sogliaNodiVariante()).isEqualTo(33);
+    assertThat(c.roundSenzaProgresso()).isEqualTo(2);
+    assertThat(c.roundInizioConteggio()).isEqualTo(4);
+    assertThat(c.distanzaSettore()).isEqualTo(1);
+    assertThat(c.truppeMaxTurno()).isZero();
     assertThat(StrategaInterruttori.CATENA_SBARCHI.predefinito()).isFalse();
-    assertThat(StrategaInterruttori.CATENA_FORTE.predefinito()).isFalse();
-    assertThat(StrategaInterruttori.of("catena_sbarchi"))
-        .contains(StrategaInterruttori.CATENA_SBARCHI);
+    assertThat(StrategaInterruttori.CATENA_NODI_33.predefinito()).isFalse();
+    assertThat(StrategaInterruttori.of("catena_nodi33"))
+        .contains(StrategaInterruttori.CATENA_NODI_33);
     assertThat(Stratega.ALLEATI_CONSIGLIATI)
-        .doesNotContain(StrategaInterruttori.CATENA_SBARCHI, StrategaInterruttori.CATENA_FORTE);
+        .doesNotContain(StrategaInterruttori.CATENA_SBARCHI, StrategaInterruttori.CATENA_NODI_33);
     final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
     assertThat(CatenaSbarchi.attiva(data, usa)).isFalse();
+    assertThat(CatenaSbarchi.unitaPrenotate(data, usa)).isEmpty();
     assertThat(RegistroDecisioni.TIPI).contains(CatenaSbarchi.TIPO);
     assertThat(RegistroDecisioni.MOTIVI)
         .contains(
             "CATENA_SCELTA",
             "CATENA_CAMBIO",
             "CATENA_STATO",
-            "CATENA_VUOTO",
+            "CATENA_AMMASSO",
             "CATENA_SPOLA",
-            "CATENA_ACQUISTO");
-  }
-
-  @Test
-  void theBonusGrowsWithTheNodesUpToTheCap() {
-    final CatenaSbarchi.Config c = CatenaSbarchi.Config.get();
-    assertThat(CatenaSbarchi.bonus(20, 0, c)).isEqualTo(20);
-    assertThat(CatenaSbarchi.bonus(20, 2, c)).isEqualTo(40);
-    assertThat(CatenaSbarchi.bonus(40, 5, c)).isEqualTo(60);
+            "CATENA_ACQUISTO",
+            "CATENA_PRENOTAZIONE",
+            "CATENA_PRENOTAZIONE_ESITO",
+            "CATENA_RINFORZO");
   }
 
   @Test
   void theScoreIsValueTimesWeaknessTimesCloseness() {
     assertThat(CatenaSbarchi.punteggio(100, 50, 50, 1, 10)).isEqualTo(25);
-    // the minimum force avoids 0 / 0
     assertThat(CatenaSbarchi.punteggio(100, 0, 0, 0, 10)).isEqualTo(100);
     assertThat(CatenaSbarchi.punteggio(100, 10, 90, 0, 10))
         .isLessThan(CatenaSbarchi.punteggio(100, 90, 10, 0, 10));
   }
 
   @Test
-  void theChoiceKeepsTheSectorWithInertia() {
+  void progressIsMoreNodesOrMoreForce() {
+    assertThat(CatenaSbarchi.progresso(2, 1, 10, 10, 1)).isTrue();
+    assertThat(CatenaSbarchi.progresso(1, 1, 12, 10, 1)).isTrue();
+    assertThat(CatenaSbarchi.progresso(1, 1, 10.5, 10, 1)).isFalse();
+    assertThat(CatenaSbarchi.progresso(0, 1, 5, 10, 1)).isFalse();
+  }
+
+  @Test
+  void roundsWithoutProgressCountOnlyFromTheStartRound() {
+    // before round 4 (the UK alone) nothing is counted
+    assertThat(CatenaSbarchi.senzaProgresso(0, false, 2, 4)).isZero();
+    assertThat(CatenaSbarchi.senzaProgresso(0, false, 4, 4)).isEqualTo(1);
+    assertThat(CatenaSbarchi.senzaProgresso(1, false, 5, 4)).isEqualTo(2);
+    assertThat(CatenaSbarchi.senzaProgresso(1, true, 5, 4)).isZero();
+  }
+
+  @Test
+  void theSectorIsKeptUnlessAForcedExit() {
     final Map<String, Double> s = new LinkedHashMap<>();
     s.put("A", 100.0);
-    s.put("B", 115.0);
-    // first choice: the best
-    assertThat(CatenaSbarchi.scegli(null, s, Uscita.PRIMA_SCELTA, 0, 2, 20)).isEqualTo("B");
-    // in the minimum duration the current stays even if worse
     s.put("B", 300.0);
-    assertThat(CatenaSbarchi.scegli("A", s, Uscita.NESSUNA, 1, 2, 20)).isEqualTo("A");
-    // after it: only if better than the current by the bonus
-    s.put("B", 115.0);
-    assertThat(CatenaSbarchi.scegli("A", s, Uscita.NESSUNA, 2, 2, 20)).isEqualTo("A");
-    s.put("B", 121.0);
-    assertThat(CatenaSbarchi.scegli("A", s, Uscita.NESSUNA, 2, 2, 20)).isEqualTo("B");
-    // forced exit: the best at once
-    s.put("B", 101.0);
-    assertThat(CatenaSbarchi.scegli("A", s, Uscita.BASE_PERSA, 1, 2, 20)).isEqualTo("B");
-    // the emergency skips the duration, not the bonus
-    assertThat(CatenaSbarchi.scegli("A", s, Uscita.EMERGENZA, 1, 2, 20)).isEqualTo("A");
-    // a closed sector is not among the scores: another one
+    assertThat(CatenaSbarchi.scegli(null, s, Uscita.PRIMA_SCELTA)).isEqualTo("B");
+    assertThat(CatenaSbarchi.scegli("A", s, Uscita.NESSUNA)).isEqualTo("A");
+    assertThat(CatenaSbarchi.scegli("A", s, Uscita.BASE_PERSA)).isEqualTo("B");
+    s.remove("B");
+    s.put("C", 50.0);
     s.remove("A");
-    assertThat(CatenaSbarchi.scegli("A", s, Uscita.SETTORE_CHIUSO, 1, 2, 20)).isEqualTo("B");
+    assertThat(CatenaSbarchi.scegli("A", s, Uscita.SETTORE_CHIUSO)).isEqualTo("C");
+    assertThat(CatenaSbarchi.scegli("A", Map.of(), Uscita.NESSUNA)).isEqualTo("A");
+  }
+
+  @Test
+  void theReinforcingNationsMoveBetweenTheMoverAndTheAttacker() {
+    final List<String> order =
+        List.of("Germans", "Russians", "Americans", "British", "Italians", "French");
+    final Set<String> allies = Set.of("Russians", "Americans", "British", "French");
+    // a German counterattack on a US node: the UK and France move before it
+    assertThat(CatenaSbarchi.primaDelContrattacco(order, "Americans", "Germans", allies::contains))
+        .containsExactly("British", "French");
+    // an Italian counterattack: only the UK
+    assertThat(CatenaSbarchi.primaDelContrattacco(order, "Americans", "Italians", allies::contains))
+        .containsExactly("British");
+    // a node of the UK attacked by Germany: France
+    assertThat(CatenaSbarchi.primaDelContrattacco(order, "British", "Germans", allies::contains))
+        .containsExactly("French");
   }
 
   @Test
@@ -95,8 +119,14 @@ class CatenaSbarchiTest {
     s.dalRound = 3;
     s.falliti = 1;
     s.cambi = 2;
-    s.vuoto = 4;
+    s.senzaProgresso = 1;
+    s.ultimiNodi = 2;
+    s.ultimaForza = 17.5;
+    s.prenotate = 4;
+    s.arrivate = 3;
     s.sbarchi.add(new String[] {"Norway", "4"});
+    s.prenotazioni.add(
+        new CatenaSbarchi.Prenotazione("Norway", "British", List.of("a", "b"), 5, "Americans"));
     s.scrivi(data.getProperties(), "Allies");
     final CatenaSbarchi.Stato r = CatenaSbarchi.Stato.leggi(data.getProperties(), "Allies");
     assertThat(r.json()).isEqualTo(s.json());

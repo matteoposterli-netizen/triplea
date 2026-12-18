@@ -800,6 +800,17 @@ public class ProPlusAi extends ProAi {
       return;
     }
     final java.util.Set<games.strategy.engine.data.Unit> held = new java.util.LinkedHashSet<>();
+    // step CATENA (catena 2): the units booked by an ally go to their node first
+    if (CatenaSbarchi.accesa(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        initializeData();
+        held.addAll(CatenaSbarchi.eseguiPrenotazioni(getProData(), moveDel));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "chain bookings failed: " + e);
+      }
+    }
     // step PV1 (B, C): the Russian capital, the British troops in America (switches off: nothing)
     held.addAll(playPv1(moveDel, data, player));
     // step P15: A's outcomes, B's reinforcements of Ukraine (switches off: nothing)

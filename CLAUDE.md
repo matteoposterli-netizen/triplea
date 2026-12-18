@@ -339,20 +339,17 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   intercettori: Hard non intercetta MAI, `AbstractAi.selectUnitsQuery` = null). `niente_neutrali` sull'Asse = stessi dati
   di P7 con Germans e Italians in `nazioni` (Finlandia e Bulgaria sono `Neutral_Axis`: restano attaccabili). Registro tipi
   `difesa_riparazioni`, `difesa_caccia`, `difesa_decollo`. Vedi "Step DIFESA AEREA" nel log.
-- Step CATENA DI SBARCHI (17/12, Alleati): `ai/proplus/CatenaSbarchi` (dati `proplus/strategia/catena-sbarchi.json`,
-  interruttori `StrategaInterruttori.CATENA_SBARCHI` e `CATENA_FORTE` (variante d'inerzia forte), spenti di default, NON negli
-  Alleati consigliati; agisce solo con `rete_sbarchi` acceso e per USA e Regno Unito). Settore memorizzato per alleanza
-  (proprieta' `Pro+ catena sbarchi: <alleanza>`, JSON), scelto a inizio round (`ProPlusAi.startLevers` -> `inizioTurno`);
-  filtri in `SbarcoConcentrato` (sbarco in forza, dopo l'attesa, raduno), stallo della rete = tentativi falliti
-  (`ReteSbarchi.scegli`, `SbarcoConcentrato`), spola patria->base (`SbarcoConcentrato.nonCombattimento` -> `spola`), ordini
-  d'acquisto sulla capacita' dei trasporti (`ProPlusTuning.purchaseOrders` -> `ordini`, riga con `registraAcquisto`). Nessun
-  aggancio in `ai/pro`. Registro tipo `catena_sbarchi`. Vedi "Step CATENA DI SBARCHI" nel log.
-- Linea del tempo / "Torna indietro" (17/12, NON e' AI, motore + UI): `game-core/.../org/triplea/proplus/LineaDelTempo.java`
-  (punti, nomi dei file, pulizia, ripresa, chiusura), hook `TripleAFrame.stopGame` e `FileMenu` (Save), hook `ServerGame.runStep` (prima di `startStep`, solo se non ripreso da
-  salvataggio) + `ServerGame.getLineaDelTempo`, `LaunchAction.scriveLineaDelTempo` (default false; vero solo per
-  `HeadedLaunchAction.perPartitaLocale`, usata da `LocalSetupPanel`: niente rete, PBEM, bot, autoplay), ripresa in
-  `GameSelectorModel.onGameEnded` + avvio automatico registrato in `MainPanelBuilder`, menu `GameMenu` "Torna
-  indietro..." -> `menubar/TornaIndietro`. Vedi "Step LINEA DEL TEMPO" nel log.
+- Step CATENA DI SBARCHI (17/12, rifatto il 18/12 come "catena 2", Alleati): `ai/proplus/CatenaSbarchi` (dati
+  `proplus/strategia/catena-sbarchi.json`, interruttori `StrategaInterruttori.CATENA_SBARCHI` e `CATENA_NODI_33` (nodi al 33%
+  invece del 50%; ha preso il posto di `catena_forte`), spenti di default, NON negli Alleati consigliati; agisce solo con
+  `rete_sbarchi` acceso e per USA e Regno Unito, le prenotazioni anche per la Francia). Settore memorizzato per alleanza
+  (proprieta' `Pro+ catena sbarchi: <alleanza>`, JSON con prenotazioni), scelto a inizio round (`ProPlusAi.startLevers` ->
+  `inizioTurno`); filtri in `SbarcoConcentrato` (sbarco in forza, dopo l'attesa, raduno); tenuta al contrattacco coi rinforzi
+  alleati (`CatenaSbarchi.tenuta`, chiamata da `ReteSbarchi.scegli`, `Scelta.rinforzi`) e prenotazioni (`prenota` dopo lo sbarco,
+  `eseguiPrenotazioni` da `ProPlusAi.playLevers` per ogni nazione dell'alleanza, `unitaPrenotate` in
+  `ProPlusTuning.combatHeldUnits`); rinforzo dei nodi (`rinforzaNodi` da `SbarcoConcentrato.nonCombattimento` dopo la spola);
+  ordini di soli trasporti (`ProPlusTuning.purchaseOrders` -> `ordini`). Nessun aggancio in `ai/pro`. Registro tipo
+  `catena_sbarchi`. Vedi "Step CATENA DI SBARCHI" e "Step CATENA 2" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7908,4 +7905,31 @@ scartato. Soluzione: salvataggi veri tra due step, nello stesso punto degli auto
 - CI: `proplus-release.yml` builda anche il branch `linea-tempo` e pubblica nella release `linea-tempo-latest` (zip
   senza `aggiorna.ps1`, cosi' l'aggiornamento automatico non lo sostituisce con proplus-latest); autoplay solo su
   `proplus`.
+### Step CATENA 2 — rinforzo dei nodi, tenuta coi rinforzi alleati, progresso (2026-12-18)
 
+Origine: run 17/12 (catena 1 peggiora gli Alleati) e analisi del 18/12: il rifiuto della rete contava come fallimento (circa
+1.000 casi) e chiudeva il settore quasi sempre al R4, bug della base persa al R2-R3 (USA non alleati del Regno Unito prima della
+guerra), emergenza quasi solo sull'Egitto gia' perso, nodi tenuti mediana 1, nessuno sbarco su territori gia' nostri. Specifica
+concordata con Matteo (18/12):
+- Rinforzo dei nodi (scopo principale): nel non combattimento, dopo la spola, i trasporti carichi che arrivano accanto a un nodo
+  tenuto del settore (o a terra alleata del settore confinante col nemico) che non regge sbarcano li', un trasporto alla volta
+  finche' l'Asse lo riprende al massimo con la soglia dei nodi; se non regge neanche con tutti, niente (`CATENA_RINFORZO_INUTILE`;
+  la prima partita locale buttava 12 unita' su un nodo che restava al 100%).
+- Tenuta al contrattacco: difensori presenti + superstiti/sbarcati + unita' gia' prenotate + rinforzi delle nazioni alleate che
+  muovono dopo chi sbarca e prima del contrattaccante principale (nazione con piu' TUV nell'attacco massimo; ordine dei turni dai
+  passi del gioco): truppe confinanti (non dalle capitali), aerei con difesa in portata (non bombardieri strategici), carico dei
+  loro trasporti entro 2 zone. Attacco tedesco su un nodo USA: Regno Unito e Francia; italiano: solo Regno Unito.
+- Prenotazioni: i rinforzi contati per uno sbarco o un rinforzo fatto sono prenotati (stato della catena); la nazione li muove li'
+  per primi nel suo non combattimento (prima di Hard) e Hard non li usa negli attacchi. Esito per prenotazione nel registro.
+- Settore: raggio 1; cambia solo per base passata al nemico (bug corretto: prima bastava "non alleata"), bersaglio preso o 2 round
+  senza progresso (nodi tenuti in piu' o forza alleata di terra nel settore cresciuta di almeno 1 TUV), contati dal R4. Il rifiuto
+  della rete e' `CATENA_AMMASSO`, non fallimento. Stallo della rete = almeno 1 round senza progresso. Emergenza tolta. Inerzia a
+  bonus tolta (cambio solo per uscita forzata).
+- Soglie: bersagli importanti 50% (rete), nodi 50% o 33% (`catena_nodi33`), entrambe coi rinforzi.
+- Acquisti: solo trasporti (`truppe_max_turno` 0: nella run 17/12 la fanteria per la catena toglieva PU a Hard).
+- Crash del R3 della run 17/12 (`IllegalStateException` duplicati nella simulazione d'acquisto di Hard, 2 partite su 400): non
+  riprodotto in locale; aggiunti controlli nella spola (unita' ancora al porto, non gia' a bordo, trasporto nella zona).
+- Misura: `[completa]` = K0 (controllo, `Allies=si`), N50 (+ catena_sbarchi), N33 (+ catena_sbarchi + catena_nodi33), Asse =
+  ASSE_CONSIGLIATO esplicito, x semi 3899-4098 (600 partite). Prossimo seme libero 4099.
+- Test: `CatenaSbarchiTest` (dati, interruttori, punteggio, progresso, round senza progresso, scelta, nazioni che rinforzano,
+  stato).
