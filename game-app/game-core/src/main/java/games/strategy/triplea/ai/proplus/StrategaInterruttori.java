@@ -86,6 +86,8 @@ import java.util.Optional;
  *       and hold are safe and build the network of landings before ({@link ReteSbarchi}).
  *   <li>{@link #CATENA_SBARCHI}, {@link #CATENA_NODI_33} (step CATENA DI SBARCHI, default from
  *       {@code catena-sbarchi.json}: OFF; catena_nodi33 = nodes held at 33%).
+ *   <li>{@link #SBARCHI_ESPOSTI} (step SBARCHI ESPOSTI, 18/12: OFF, in no box): with the network, a
+ *       landing that holds is made even if its transports stay exposed ({@link ReteSbarchi}).
  *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
  *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
  *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
@@ -137,7 +139,8 @@ public enum StrategaInterruttori {
   RIPARAZIONI_MISURATE("riparazioni_misurate", false),
   CACCIA_INTERCETTORI("caccia_intercettori", false),
   CATENA_SBARCHI("catena_sbarchi", false),
-  CATENA_NODI_33("catena_nodi33", false);
+  CATENA_NODI_33("catena_nodi33", false),
+  SBARCHI_ESPOSTI("sbarchi_esposti", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

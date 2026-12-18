@@ -247,6 +247,13 @@ public final class ReteSbarchi {
     return e;
   }
 
+  /** Step SBARCHI ESPOSTI: the switch {@code sbarchi_esposti} on for {@code player}'s alliance. */
+  static boolean sbarchiEsposti(final GameState data, final GamePlayer player) {
+    return ProPlusSettings.allianceOf(data, player)
+        .map(a -> StrategaInterruttori.SBARCHI_ESPOSTI.acceso(data.getProperties(), a))
+        .orElse(false);
+  }
+
   /** The stall of the network (pure): growth below the minimum for {@code rounds} rounds. */
   static final class Stato {
     double massimo = -1;
@@ -516,6 +523,7 @@ public final class ReteSbarchi {
     final double holdMax = sogliaTenuta(data, player);
     // step CATENA DI SBARCHI: the stall = real failed attempts in the sector
     final boolean catena = CatenaSbarchi.attiva(data, player);
+    final boolean esposti = sbarchiEsposti(data, player);
     final boolean stalled =
         catena ? CatenaSbarchi.stallo(data, player) : st.stallo(cfg.roundStallo());
     // step CATENA (catena 2): the nodes' hold threshold of the chain (50%, or 33% in the variant)
@@ -579,14 +587,14 @@ public final class ReteSbarchi {
       // the transports: only for a landing the rule keeps (one more battle estimate)
       final double exposed =
           e0 == Esito.PRESA_STABILE || e0 == Esito.NODO ? esposizione.applyAsDouble(s) : 0;
-      // step CATENA (catena 3): with the chain a landing that holds is made even if its transports
-      // are exposed (run 18/12: ~5 US landings per game that won and held, 14-16 units, were
-      // blocked only by the transports; the troops on land are worth more than the transports)
+      // step CATENA (catena 3) and step SBARCHI ESPOSTI (sbarchi_esposti, alone): a landing that
+      // holds is made even if its transports are exposed (run 18/12: ~5 US landings per game that
+      // won and held, 14-16 units, were blocked only by the transports)
       final boolean holds = back <= (imp ? holdMax : minori);
-      final Esito e = catena && holds ? e0 : esposta(e0, exposed, cfg.sogliaEsposizione());
+      final boolean ignore = (catena || esposti) && holds;
+      final Esito e = ignore ? e0 : esposta(e0, exposed, cfg.sogliaEsposizione());
       row.addProperty(
-          "esposizione_ignorata",
-          catena && holds && e0 != esposta(e0, exposed, cfg.sogliaEsposizione()));
+          "esposizione_ignorata", ignore && e0 != esposta(e0, exposed, cfg.sogliaEsposizione()));
       row.addProperty("territorio", t.getName());
       row.addProperty("importante", imp);
       row.addProperty("esito", e.name());

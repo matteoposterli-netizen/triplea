@@ -39,6 +39,16 @@ class ReteSbarchiTest {
   }
 
   @Test
+  void theExposedLandingsSwitchIsOffByDefaultAndOutsideTheBoxes() {
+    assertThat(StrategaInterruttori.SBARCHI_ESPOSTI.predefinito()).isFalse();
+    assertThat(StrategaInterruttori.of("sbarchi_esposti"))
+        .contains(StrategaInterruttori.SBARCHI_ESPOSTI);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.SBARCHI_ESPOSTI);
+    final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
+    assertThat(ReteSbarchi.sbarchiEsposti(data, usa)).isFalse();
+  }
+
+  @Test
   void theHoldThresholdIsReadFromTheGame() {
     ReteSbarchi.setTenuta(data.getProperties(), "Allies", 25.0);
     assertThat(ReteSbarchi.sogliaTenuta(data.getProperties(), "Allies")).isEqualTo(25);

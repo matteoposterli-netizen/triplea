@@ -7958,3 +7958,18 @@ Approvato da Matteo ("ok") dopo l'analisi in chat. Stessi interruttori (`catena_
 - Esposizione: con la catena uno sbarco che tiene (ripresa <= soglia del suo tipo) si fa anche coi trasporti esposti
   (`esposizione_ignorata` nei candidati della rete). Nelle prove locali gli USA sbarcano di piu' ma perdono piu' trasporti.
 - Misura: `[completa]` = K0 / N50 / N33 come catena 2, semi 4099-4298 (600 partite). Prossimo seme libero 4299.
+- RISULTATO run 50342443797 (commit 5a5d44f, 600 partite, 0 crash): vittorie Asse K0 156/200, N50 176/200 (p 0.011), N33 173/200
+  (p 0.036): peggiora ancora, NON promossa. Meglio della catena 2: Mosca entro R8 38% -> 31-34% (non significativo), trasporti UK
+  non piu' persi presto, settore non si chiude piu' al R5, truppe Europa/Africa + a bordo al R7 27,3 -> 31. Resta: ~14 unita' USA
+  ferme in mare dal R8 (continente R7 4,4 contro 10,5), stessi sbarchi totali del controllo; nodi esaminati: 47% senza trasporti in
+  portata, 45% dei turni USA senza nodi nel settore. Estratto /mnt/project-files/risultati/catena3-18dic.md.
+
+### Step SBARCHI ESPOSTI — la regola dei trasporti esposti misurata da sola (2026-12-18 notte)
+
+Scelta di Matteo dopo la catena 3: misurare da sola la regola della rete che scarta (`RETE_ESPOSTA`) uno sbarco che vince e tiene
+solo perche' i trasporti restano esposti (nella run catena 2 ~5 sbarchi USA a partita, 14-16 unita', anche nel controllo).
+- Interruttore nuovo `StrategaInterruttori.SBARCHI_ESPOSTI` (`sbarchi_esposti`), spento di default, in nessuna casella. Con la rete
+  accesa, uno sbarco che tiene (ripresa <= soglia del suo tipo) non e' scartato per l'esposizione dei trasporti
+  (`ReteSbarchi.sbarchiEsposti`, stessa regola della catena 3; `esposizione_ignorata` nei candidati). Vale per USA e Regno Unito.
+- Misura: `[completa]` = K0 (`Allies=si`) contro E1 (`Allies=si` + `sbarchi_esposti`), Asse = ASSE_CONSIGLIATO esplicito, semi
+  4299-4598 (600 partite). Prossimo seme libero 4599.
