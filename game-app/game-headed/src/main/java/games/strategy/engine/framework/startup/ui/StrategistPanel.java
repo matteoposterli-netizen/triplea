@@ -159,7 +159,8 @@ final class StrategistPanel {
             + " ai neutrali, Norvegia presto e anche con i trasporti esposti, ponte britannico"
             + " concentrato, attacco a Taranto al round 1, truppe britanniche d'America sui"
             + " trasporti USA, bombardamento delle fabbriche di Germania e Germania Ovest dal round"
-            + " 5, rete di sbarchi, riparazioni misurate e caccia contro i bombardieri; spenta ="
+            + " 5, rete di sbarchi (anche coi trasporti esposti se lo sbarco tiene), riparazioni"
+            + " misurate e caccia contro i bombardieri; spenta ="
             + " Alleati come Hard</html>");
     asseConsigliato.setSelected(profile.asseConsigliato());
     asseConsigliato.setText(

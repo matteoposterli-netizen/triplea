@@ -170,7 +170,9 @@ public final class Stratega {
    * bombardamento_germania} (step ALLEATI FORTI, confirmed on 300 games: Axis 184 vs 149 wins) +
    * {@code rete_sbarchi} (16/12, Matteo's choice after the R50 runs; hold threshold 50 from the
    * data) + {@code riparazioni_misurate} and {@code caccia_intercettori} (step DIFESA AEREA, 16/12:
-   * no measurable effect for the Allies, Axis wins 45 vs 43 on 100 games each, p 0.89).
+   * no measurable effect for the Allies, Axis wins 45 vs 43 on 100 games each, p 0.89) + {@code
+   * sbarchi_esposti} (19/12, Matteo: Axis wins unchanged 240 vs 239 on 300, Moscow by R8 29% vs
+   * 42%, p 0.002).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -185,7 +187,8 @@ public final class Stratega {
           StrategaInterruttori.BOMBARDAMENTO_GERMANIA,
           StrategaInterruttori.RETE_SBARCHI,
           StrategaInterruttori.RIPARAZIONI_MISURATE,
-          StrategaInterruttori.CACCIA_INTERCETTORI);
+          StrategaInterruttori.CACCIA_INTERCETTORI,
+          StrategaInterruttori.SBARCHI_ESPOSTI);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
@@ -380,6 +383,10 @@ public final class Stratega {
     // 16/12: "Alleati consigliati" also has rete_sbarchi (step RETE DI SBARCHI)
     if ("Allies".equals(alliance.get()) && profile.reteSbarchi()) {
       wanted.add(StrategaInterruttori.RETE_SBARCHI);
+    }
+    // 19/12: "Alleati consigliati" also has sbarchi_esposti (step SBARCHI ESPOSTI)
+    if ("Allies".equals(alliance.get()) && profile.sbarchiEsposti()) {
+      wanted.add(StrategaInterruttori.SBARCHI_ESPOSTI);
     }
     // 16/12: both boxes also have the air defence (step DIFESA AEREA); the Axis with
     // niente_neutrali

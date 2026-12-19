@@ -61,7 +61,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           "rete_sbarchi",
           // 16/12: step DIFESA AEREA (no measurable effect for the Allies, not worse)
           "riparazioni_misurate",
-          "caccia_intercettori");
+          "caccia_intercettori",
+          // 19/12: step SBARCHI ESPOSTI (Moscow by R8 29% vs 42%, wins unchanged)
+          "sbarchi_esposti");
 
   private @TempDir Path profile;
 

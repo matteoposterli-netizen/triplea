@@ -39,11 +39,12 @@ class ReteSbarchiTest {
   }
 
   @Test
-  void theExposedLandingsSwitchIsOffByDefaultAndOutsideTheBoxes() {
+  void theExposedLandingsSwitchIsOffByDefaultAndInTheRecommendedBox() {
     assertThat(StrategaInterruttori.SBARCHI_ESPOSTI.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of("sbarchi_esposti"))
         .contains(StrategaInterruttori.SBARCHI_ESPOSTI);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.SBARCHI_ESPOSTI);
+    // 19/12 Matteo: in "Alleati consigliati"
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.SBARCHI_ESPOSTI);
     final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
     assertThat(ReteSbarchi.sbarchiEsposti(data, usa)).isFalse();
   }

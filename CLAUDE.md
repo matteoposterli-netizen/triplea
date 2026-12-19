@@ -352,6 +352,10 @@ Package `games.strategy.triplea.ai` in `game-app/game-core/src/main/java/games/s
   `catena_sbarchi`. Catena 3 (18/12 sera): `dal_round_per_nazione` (UK dal R4), `inizioConteggio`, rinforzo parziale,
   `nodiDaRinforzare` usato anche dal raduno di `SbarcoConcentrato`, esposizione dei trasporti ignorata in `ReteSbarchi.scegli`
   per gli sbarchi che tengono. Vedi "Step CATENA DI SBARCHI", "Step CATENA 2" e "Step CATENA 3" nel log.
+- Step SBARCHI ESPOSTI (18-19/12): interruttore `StrategaInterruttori.SBARCHI_ESPOSTI` (`sbarchi_esposti`), dal 19/12 negli
+  Alleati consigliati (`Stratega.ALLEATI_CONSIGLIATI`, 13 interruttori; profilo `ProfiloStratega.sbarchiEsposti`, profili PF1 con la
+  casella Alleati migrati). Con la rete, uno sbarco che tiene non e' scartato per i trasporti esposti (`ReteSbarchi.sbarchiEsposti`,
+  `esposizione_ignorata` nei candidati). Vedi "Step SBARCHI ESPOSTI" nel log.
 - UI: `game-headed/.../startup/ui/ProPlusSettingsDialog.java` + pulsante in `SetupPanel`.
 - Registrazione: `HeadedPlayerTypes.PRO_PLUS_AI` (game-headed), sempre visibile (non dietro "beta
   features"), in lista subito dopo "Hard (AI)". Non è in `PlayerTypes.getBuiltInPlayerTypes()`
@@ -7973,3 +7977,10 @@ solo perche' i trasporti restano esposti (nella run catena 2 ~5 sbarchi USA a pa
   (`ReteSbarchi.sbarchiEsposti`, stessa regola della catena 3; `esposizione_ignorata` nei candidati). Vale per USA e Regno Unito.
 - Misura: `[completa]` = K0 (`Allies=si`) contro E1 (`Allies=si` + `sbarchi_esposti`), Asse = ASSE_CONSIGLIATO esplicito, semi
   4299-4598 (600 partite). Prossimo seme libero 4599.
+- RISULTATO run 50411548959 (600 partite, 0 crash): vittorie Asse K0 239/300, E1 240/300 (nessun effetto); Mosca entro R8 42% ->
+  29% (p 0.002), round mediano di caduta R8 -> R10, vittoria Asse mediana R17 -> R19; USA sbarcano entro R6 72% -> 81%, primo
+  sbarco USA R6 -> R5, unita' sbarcate entro R6 6,8 -> 8,2; trasporti persi entro R7 quasi uguali (+0,2-0,3). Estratto
+  /mnt/project-files/risultati/sbarchi-esposti-19dic.md.
+- 19/12 Matteo: in PRODUZIONE. `sbarchi_esposti` in `Stratega.ALLEATI_CONSIGLIATI` (13 interruttori), flag di profilo
+  `sbarchi_esposti` (profili PF1 con la casella Alleati salvata accesa lo ricevono), testo della casella aggiornato. Da qui
+  `Allies=si` comprende gli sbarchi esposti: per un controllo senza servono una lista esplicita.

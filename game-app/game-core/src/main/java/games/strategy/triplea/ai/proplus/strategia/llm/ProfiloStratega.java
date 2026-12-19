@@ -81,6 +81,13 @@ public final class ProfiloStratega {
         // rete_sbarchi (as bombardamento_germania)
         setReteSbarchi(true);
       }
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
+          && !values.containsKey(KEY_SBARCHI_ESPOSTI)) {
+        // 19/12 (step SBARCHI ESPOSTI): a PF1 profile with the Allies box saved on gets
+        // sbarchi_esposti (as rete_sbarchi)
+        setSbarchiEsposti(true);
+      }
       // 16/12 (step DIFESA AEREA): a PF1 profile with a box saved on gets the box's new switches
       if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
           && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
@@ -344,6 +351,20 @@ public final class ProfiloStratega {
     values.setProperty(KEY_RETE_SBARCHI, on ? "si" : "no");
   }
 
+  static final String KEY_SBARCHI_ESPOSTI = "sbarchi_esposti";
+
+  /**
+   * 19/12 (step SBARCHI ESPOSTI): "sbarchi_esposti" for the Allies (part of "Alleati consigliati").
+   * Off unless set.
+   */
+  public boolean sbarchiEsposti() {
+    return si(KEY_SBARCHI_ESPOSTI);
+  }
+
+  public void setSbarchiEsposti(final boolean on) {
+    values.setProperty(KEY_SBARCHI_ESPOSTI, on ? "si" : "no");
+  }
+
   static final String KEY_DIFESA_AEREA_ALLEATI = "difesa_aerea_alleati";
   static final String KEY_DIFESA_AEREA_ASSE = "difesa_aerea_asse";
 
@@ -497,6 +518,7 @@ public final class ProfiloStratega {
     setPonteAlleato(on);
     setBombardamentoGermania(on);
     setReteSbarchi(on);
+    setSbarchiEsposti(on);
     setDifesaAereaAlleati(on);
     setImpegno(false);
     setSquadraGibilterra(false);
