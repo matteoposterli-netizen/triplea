@@ -62,6 +62,13 @@ final class LineaDelTempoGameTest {
     game.stopGame();
 
     // back to the start of the turn of the third nation of the round
+    // every point remembers who plays each nation, the first one of the game too
+    for (final LineaDelTempo.Voce voce : voci) {
+      final GameData punto = GameDataManager.loadGame(voce.file()).orElseThrow();
+      assertThat(GamePlayer.currentPlayers(punto).values())
+          .as(voce.etichetta())
+          .allMatch("Hard (AI)"::equals);
+    }
     final LineaDelTempo.Voce scelta = voci.get(voci.size() - 3);
     final GameData caricata = GameDataManager.loadGame(scelta.file()).orElseThrow();
     assertThat(caricata.getSequence().getRound()).isEqualTo(1);

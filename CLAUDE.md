@@ -7908,6 +7908,12 @@ scartato. Soluzione: salvataggi veri tra due step, nello stesso punto degli auto
   Partita salvata dall'utente (File > Save -> `segnaSalvataggio`, oppure avviata da un suo salvataggio:
   `daSalvataggioUtente` = nome del file non della linea del tempo) => file segno `salvata.txt` nella cartella e alla
   chiusura restano solo i punti dell'ultimo round; mai salvata => cartella cancellata. Durante il gioco restano 3 round.
+- Fix 19/12 (partita vera di Matteo: un punto riaperto dopo aver chiuso TripleA non ricordava chi era umano e chi AI):
+  il motore scrive il tipo dei giocatori (`GamePlayer.whoAmI`) solo dal secondo step con un giocatore
+  (`ServerGame.addPlayerTypesToGameData`, `firstRun`), quindi i primi punti di una partita nuova (R1, primi step della
+  prima nazione) erano salvati con `null: no_one` e la schermata dei giocatori tornava ai tipi predefiniti della mappa.
+  `ServerGame.tipiGiocatoriPerLineaDelTempo` (solo con la linea del tempo, solo partite locali) scrive gli stessi valori
+  prima del salvataggio del punto. `LineaDelTempoGameTest` controlla che ogni punto ricordi i giocatori.
 - CI: `proplus-release.yml` builda anche il branch `linea-tempo` e pubblica nella release `linea-tempo-latest` (zip
   senza `aggiorna.ps1`, cosi' l'aggiornamento automatico non lo sostituisce con proplus-latest); autoplay solo su
   `proplus`.

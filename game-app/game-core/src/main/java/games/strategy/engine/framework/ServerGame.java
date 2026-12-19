@@ -470,6 +470,9 @@ public class ServerGame extends AbstractGame {
       autoSaveBefore(currentDelegate);
     }
     if (!stepIsRestoredFromSavedGame && lineaDelTempo != null) {
+      if (needToInitialize) {
+        tipiGiocatoriPerLineaDelTempo();
+      }
       lineaDelTempo.primaDellaFase(gameData, this::saveGame);
     }
     startStep(stepIsRestoredFromSavedGame);
@@ -658,6 +661,22 @@ public class ServerGame extends AbstractGame {
       return "are";
     } else {
       return "is";
+    }
+  }
+
+  /**
+   * Pro+ timeline: the engine records who plays each nation (human or which AI) only from the
+   * second step with a player ({@link #addPlayerTypesToGameData}), so the first points of a new
+   * game would be saved without it and reopen with the map's default player types. Local games only
+   * (no remote client): writes now the same values that the engine writes a step later.
+   */
+  private void tipiGiocatoriPerLineaDelTempo() {
+    for (final Player player : gamePlayers.values()) {
+      final GamePlayer p = gameData.getPlayerList().getPlayerId(player.getName());
+      final String whoAmI = (player.isAi() ? "AI" : "Human") + ":" + player.getPlayerLabel();
+      if (p != null && !p.getWhoAmI().equals(whoAmI)) {
+        p.setWhoAmI(whoAmI);
+      }
     }
   }
 
