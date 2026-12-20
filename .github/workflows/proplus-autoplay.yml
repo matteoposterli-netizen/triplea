@@ -281,11 +281,12 @@ jobs:
                   # step PRESIDIO ALLEATO (20/12, Matteo): misura preliminare. PO = Alleati consigliati +
                   # presidio_ombra (calcola e scrive, non muove: quante volte c'e' una base tenibile),
                   # PA = Alleati consigliati + presidio_alleato (prova che muova davvero), semi 4599-4618
-                  # = 40 partite in un blocco
+                  # = 40 partite in un blocco. Misura piena (20/12): K0 = Alleati consigliati, PA = + presidio_alleato,
+                  # semi 4619-4918 = 600 partite in tre blocchi
                   a = ("impegno+assedio+germania_veloce+guerra_russia_r3"
                        "+riparazioni_misurate+caccia_intercettori+niente_neutrali")
-                  catena = [("PO", ",Allies=presidio_ombra",
-                             "Alleati consigliati + presidio in ombra (nessuna mossa)"),
+                  catena = [("K0", "",
+                             "Alleati consigliati"),
                             ("PA", ",Allies=presidio_alleato",
                              "Alleati consigliati + presidio alleato")]
                   include = [{"id": f"{c}-europa1940-presidio-{c}-seme{seed}",
@@ -296,9 +297,9 @@ jobs:
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1}
+                              "blocco": 1 if seed <= 4718 else (2 if seed <= 4818 else 3)}
                              for (c, al, label) in catena
-                             for seed in range(4599, 4619)]
+                             for seed in range(4619, 4919)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")

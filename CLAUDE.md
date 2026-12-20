@@ -8018,4 +8018,13 @@ italiano; il suo scarico anfibio sceglie un territorio sicuro vicino al bersagli
   per i trasporti esposti (perdita attesa 7 TUV > valore 5). Corretto dopo la prova: le basi non minacciate (patria USA) non
   occupano piu' i 4 posti.
 - Misura preliminare: `[completa]` = PO (`Allies=si` + `presidio_ombra`) e PA (`Allies=si` + `presidio_alleato`), semi 4599-4618
-  (40 partite). Prossimo seme libero 4619.
+  (40 partite), run 50559925495, nessuna eccezione.
+- Esito preliminare (20 partite per configurazione):
+  - Vittorie Alleati 5/20 sia in PO sia in PA; il campione e' troppo piccolo per dire qualcosa.
+  - PO (ombra): 770 turni USA/UK. In 545 c'e' un carico libero, in 267 una base alleata minacciata, in 68 (9%) una base
+    tenibile. Scarti: non tenibile nemmeno con tutto 180, tiene gia' 142, trasporti esposti 58.
+  - PA: 58 presidi eseguiti (USA 31, UK 27; 133 unita'). Basi: Gibilterra 25, Egitto 13, Marocco 11, Normandia 4.
+  - Gibilterra alleata al R6/R8/R10 in 19/20 partite in entrambe le configurazioni: la perdita vista da Matteo e' rara.
+  - Unita' USA lontane dal fronte, media: R6 1,9 (PO) / 2,5 (PA); R10 8,3 (PO) / 5,3 (PA).
+- Misura piena: `[completa]` = K0 (`Allies=si`) e PA (`Allies=si` + `presidio_alleato`), semi 4619-4918 (600 partite,
+  tre blocchi). Prossimo seme libero 4919.
