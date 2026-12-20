@@ -91,6 +91,10 @@ import java.util.Optional;
  *   <li>{@link #PRESIDIO_ALLEATO}, {@link #PRESIDIO_OMBRA} (step PRESIDIO ALLEATO, 20/12: OFF, in
  *       no box): the free US/UK troops on board land on a threatened allied base of value if it
  *       then holds; the shadow computes and writes only ({@link PresidioAlleato}).
+ *   <li>{@link #RETE_PESATA}, {@link #MINACCIA_OVEST} (step PRESSIONE A OVEST, 20/12: OFF, in no
+ *       box): weighted key targets and decaying distance in the network value; the shuttle of the
+ *       idle troops at the ports and no new US transports while many wait empty ({@link
+ *       PressioneOvest}).
  *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
  *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
  *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
@@ -145,7 +149,9 @@ public enum StrategaInterruttori {
   CATENA_NODI_33("catena_nodi33", false),
   SBARCHI_ESPOSTI("sbarchi_esposti", false),
   PRESIDIO_ALLEATO("presidio_alleato", false),
-  PRESIDIO_OMBRA("presidio_ombra", false);
+  PRESIDIO_OMBRA("presidio_ombra", false),
+  RETE_PESATA("rete_pesata", false),
+  MINACCIA_OVEST("minaccia_ovest", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

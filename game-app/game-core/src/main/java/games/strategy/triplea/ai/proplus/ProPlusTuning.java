@@ -1222,6 +1222,12 @@ public final class ProPlusTuning implements ProTuning {
     return !landingEnemies.isEmpty();
   }
 
+  /** Step PRESSIONE A OVEST: no new US transport while many wait empty (switch off: always). */
+  @Override
+  public boolean buysNewTransports(final ProData proData) {
+    return proData.getPlayer() == null || PressioneOvest.compraTrasporti(proData);
+  }
+
   /** Step P12: no ship of Hard's own for Italy while a sea lever is on (the balance's cap). */
   @Override
   public boolean buysOwnSeaUnits(final ProData proData) {

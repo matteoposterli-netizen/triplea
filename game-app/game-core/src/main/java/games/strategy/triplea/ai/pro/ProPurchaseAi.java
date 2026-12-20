@@ -2556,6 +2556,10 @@ class ProPurchaseAi {
             }
             transportsThatNeedUnits.remove(transport);
           } else {
+            // Pro+ step PRESSIONE A OVEST: a variant may buy no new transport (Hard: always true)
+            if (!proData.getTuning().buysNewTransports(proData)) {
+              break;
+            }
             if (proData.isBeta()
                 && !transportUnitsToPlace.isEmpty()
                 && potentialUnitsToLoad.isEmpty()) {

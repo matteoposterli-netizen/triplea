@@ -140,6 +140,31 @@ public final class SbarcoConcentrato {
    * The landing after the wait (pure rule): the best exchange, whatever the win and the exposure
    * (ties: higher value, then the name). Empty only without estimates.
    */
+  /**
+   * Step PRESSIONE A OVEST (rete_pesata): the landing after the wait by exchange + weighted network
+   * value (ties: higher value, then the name). Empty only without estimates.
+   */
+  static Optional<Stima> dopoAttesaPesata(
+      final Collection<Stima> stime, final ToDoubleFunction<Stima> rete) {
+    return stime.stream()
+        .filter(s -> s.unita() > 0)
+        .max(
+            Comparator.comparingDouble((Stima s) -> s.scambio() + rete.applyAsDouble(s))
+                .thenComparingDouble(Stima::valore)
+                .thenComparing(Stima::bersaglio, Comparator.reverseOrder()));
+  }
+
+  /** The weighted network value of an estimate's target (its own weight for an important one). */
+  private static double pesoRete(final ProData proData, final Stima s) {
+    final Territory t = proData.getData().getMap().getTerritoryOrNull(s.bersaglio());
+    if (t == null) {
+      return 0;
+    }
+    return ReteSbarchi.importante(t)
+        ? s.valore() * (ReteSbarchi.pesoProprio(proData, t) - 1)
+        : ReteSbarchi.valoreRete(proData, t);
+  }
+
   static Optional<Stima> dopoAttesa(final Collection<Stima> stime) {
     return stime.stream()
         .filter(s -> s.unita() > 0)
@@ -477,6 +502,16 @@ public final class SbarcoConcentrato {
                             && ReteSbarchi.importante(
                                 data.getMap().getTerritoryOrNull(s.bersaglio()))));
           }
+          // step PRESSIONE A OVEST (rete_pesata): also after the longest wait only important
+          // targets or territories with weighted network value (no landing far from every key)
+          if (PressioneOvest.pesata(data, player)) {
+            est.removeIf(
+                s -> {
+                  final Territory tt = data.getMap().getTerritoryOrNull(s.bersaglio());
+                  return tt == null
+                      || (!ReteSbarchi.importante(tt) && ReteSbarchi.valoreRete(proData, tt) <= 0);
+                });
+          }
           if (est.isEmpty()) {
             final JsonObject row = ctx.deepCopy();
             row.addProperty("trasporti", forced.size());
@@ -489,7 +524,10 @@ public final class SbarcoConcentrato {
             break;
           }
         }
-        final Optional<Stima> best = dopoAttesa(est);
+        final Optional<Stima> best =
+            rete && PressioneOvest.pesata(data, player)
+                ? dopoAttesaPesata(est, s -> pesoRete(proData, s))
+                : dopoAttesa(est);
         if (best.isEmpty()) {
           break;
         }
@@ -806,6 +844,25 @@ public final class SbarcoConcentrato {
       held.addAll(busy);
       // step CATENA (catena 2): the loaded transports reinforce the held nodes that do not hold
       onBoard.removeAll(CatenaSbarchi.rinforzaNodi(proData, calc, del, onBoard, held));
+    } else if (PressioneOvest.spola(data, player)) {
+      // step PRESSIONE A OVEST (minaccia_ovest): the same shuttle without the chain's sector; the
+      // gathering below takes the loaded force toward the zones of highest value
+      final Set<Unit> busy = new HashSet<>(held);
+      onBoard.forEach(
+          tr -> {
+            busy.add(tr);
+            busy.addAll(tr.getTransporting());
+          });
+      final List<Unit> loadedNow = CatenaSbarchi.spola(proData, calc, del, busy);
+      for (final Unit tr : loadedNow) {
+        if (!onBoard.contains(tr)) {
+          onBoard.add(tr);
+        }
+      }
+      busy.removeAll(onBoard);
+      onBoard.forEach(tr -> busy.removeAll(tr.getTransporting()));
+      held.addAll(busy);
+      PressioneOvest.registraSpola(data, player, loadedNow);
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
     final boolean rete = ReteSbarchi.attiva(data, player);

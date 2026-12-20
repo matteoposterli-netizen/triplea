@@ -395,22 +395,40 @@ public final class ReteSbarchi {
   static double valoreRete(final ProData proData, final Territory m) {
     final Config cfg = Config.get();
     final GamePlayer player = proData.getPlayer();
+    // step PRESSIONE A OVEST (rete_pesata): weighted key targets, decaying distance
+    final boolean pesata = PressioneOvest.pesata(proData.getData(), player);
+    final int max = pesata ? PressioneOvest.Config.get().distanzaMassima() : cfg.distanzaRete();
     double out = 0;
-    for (final var e : distanzeTerra(proData.getData(), m, cfg.distanzaRete()).entrySet()) {
+    for (final var e : distanzeTerra(proData.getData(), m, max).entrySet()) {
       final Territory i = e.getKey();
       if (e.getValue() == 0 || !SbarcoConcentrato.bersaglioValido(player, i) || !importante(i)) {
         continue;
       }
       out +=
-          SbarcoConcentrato.valore(proData, player, i)
-              * (e.getValue() == 1 ? 1.0 : cfg.pesoDistanza2());
+          pesata
+              ? SbarcoConcentrato.valore(proData, player, i)
+                  * PressioneOvest.peso(i.getName())
+                  * PressioneOvest.fattoreDistanza(e.getValue())
+              : SbarcoConcentrato.valore(proData, player, i)
+                  * (e.getValue() == 1 ? 1.0 : cfg.pesoDistanza2());
     }
     return out;
   }
 
   /** The value of a target for the gathering: its own value + its network value. */
   static double valoreRaduno(final ProData proData, final Territory t) {
-    return SbarcoConcentrato.valore(proData, proData.getPlayer(), t) + valoreRete(proData, t);
+    return SbarcoConcentrato.valore(proData, proData.getPlayer(), t) * pesoProprio(proData, t)
+        + valoreRete(proData, t);
+  }
+
+  /**
+   * Step PRESSIONE A OVEST: the weight of an important target itself (1 without rete_pesata or for
+   * a minor one).
+   */
+  static double pesoProprio(final ProData proData, final Territory t) {
+    return PressioneOvest.pesata(proData.getData(), proData.getPlayer()) && importante(t)
+        ? PressioneOvest.peso(t.getName())
+        : 1.0;
   }
 
   /**
@@ -524,6 +542,8 @@ public final class ReteSbarchi {
     // step CATENA DI SBARCHI: the stall = real failed attempts in the sector
     final boolean catena = CatenaSbarchi.attiva(data, player);
     final boolean esposti = sbarchiEsposti(data, player);
+    // step PRESSIONE A OVEST (rete_pesata): the takes ranked by weighted value
+    final boolean pesata = PressioneOvest.pesata(data, player);
     final boolean stalled =
         catena ? CatenaSbarchi.stallo(data, player) : st.stallo(cfg.roundStallo());
     // step CATENA (catena 2): the nodes' hold threshold of the chain (50%, or 33% in the variant)
@@ -626,7 +646,8 @@ public final class ReteSbarchi {
                         c ->
                             c.esito() == Esito.NODO
                                 ? -c.valoreRete() - c.stima().valore()
-                                : -c.stima().valore())
+                                : -c.stima().valore()
+                                    * (pesata ? PressioneOvest.peso(c.stima().bersaglio()) : 1.0))
                     .thenComparing(c -> c.stima().bersaglio()));
     for (final JsonElement x : all) {
       final JsonObject r = x.getAsJsonObject();

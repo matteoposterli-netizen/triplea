@@ -1469,7 +1469,9 @@ public final class CatenaSbarchi {
     final List<Unit> loadedNow = new ArrayList<>();
     try {
       final Config cfg = Config.get();
-      if (data.getSequence().getRound() < cfg.primoRound(player.getName())) {
+      // step PRESSIONE A OVEST: minaccia_ovest has its own first round (checked by the caller)
+      if (attiva(data, player)
+          && data.getSequence().getRound() < cfg.primoRound(player.getName())) {
         return loadedNow;
       }
       final Predicate<Territory> free = SbarcoConcentrato.libera(player);

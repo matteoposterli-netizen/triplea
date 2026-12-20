@@ -138,7 +138,9 @@ public final class RegistroDecisioni {
           "difesa_decollo",
           "catena_sbarchi",
           // step PRESIDIO ALLEATO
-          "presidio_alleato");
+          "presidio_alleato",
+          // step PRESSIONE A OVEST
+          "minaccia_ovest");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
@@ -262,6 +264,10 @@ public final class RegistroDecisioni {
           "PRESIDIO_TURNO",
           "PRESIDIO_OMBRA",
           "PRESIDIO_ESEGUITO",
+          // step PRESSIONE A OVEST
+          "MINACCIA_TRASPORTI_AMMESSI",
+          "MINACCIA_TRASPORTI_FERMATI",
+          "MINACCIA_SPOLA",
           // step P5
           "PIANO_NEUTRALE",
           "PIANO_PRIMO_TURNO",

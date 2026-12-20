@@ -1,0 +1,15 @@
+{
+  "nota": "Step PRESSIONE A OVEST (20/12 sera, Matteo: 'fai sia la rete pesata che la minaccia a ovest che la combo'). Due interruttori degli Alleati, spenti di default e fuori dalle caselle. rete_pesata (con rete_sbarchi): i bersagli importanti pesano diversamente (pesi, gli altri peso_altri) e il valore di rete di un territorio minore cala con la distanza da loro (1, decadimento, decadimento^2, ... fino a distanza_massima passi di terra) invece di sparire oltre i 2 passi; dopo l'attesa massima si sbarca solo su bersagli importanti o con valore di rete pesato, scelti per scambio + valore di rete pesato (prima: lo scambio migliore ovunque). minaccia_ovest (con sbarco_concentrato): dal primo_round della nazione la spola carica i trasporti vuoti con le truppe ferme ai porti (guardia di capitali e fabbriche come la catena) e il raduno di sbarco_concentrato li porta verso le zone di valore piu' alto (nessuna base fissa: Londra, Gibilterra o altro decide il valore); gli USA non comprano trasporti nuovi quando ne hanno almeno max_trasporti_vuoti vuoti accanto alle proprie fabbriche (i PU restano a Hard). I nomi dei territori stanno solo qui.",
+  "nazioni": {"valore": ["Americans", "British"], "origine": "Matteo 20/12: pressione di USA e Regno Unito"},
+  "pesi": {
+    "valore": {"France": 3, "Germany": 3, "Western Germany": 3, "Southern Italy": 3, "Northern Italy": 2},
+    "origine": "Matteo 20/12: le cose importanti dell'Asse sono la ripresa della Francia, Berlino, la Germania Ovest e l'Italia (Roma = Southern Italy pesa come le capitali; Nord Italia un po' meno)"
+  },
+  "parametri": {
+    "peso_altri": {"valore": 1, "origine": "scelto: gli altri bersagli importanti (fabbriche, citta' della vittoria minori) valgono come oggi"},
+    "decadimento": {"valore": 0.5, "origine": "Matteo 20/12: peso proporzionale alla distanza dai territori chiave; scelto 1, 1/2, 1/4, 1/8"},
+    "distanza_massima": {"valore": 4, "origine": "scelto: oltre 4 passi di terra il peso (1/8) e' trascurabile"},
+    "max_trasporti_vuoti": {"valore": 4, "origine": "scelto: con almeno 4 trasporti USA vuoti accanto alle proprie fabbriche non se ne comprano altri (misura del 20/12: 14 vuoti su 17 al R10)"},
+    "primo_round": {"valore": {"British": 2, "Americans": 3}, "origine": "Matteo 20/12: pressione a ovest dal R2-R3 (gli USA entrano in guerra al R3); la catena faceva partire il Regno Unito dal R4 perche' perdeva i trasporti: da verificare nella prova"}
+  }
+}

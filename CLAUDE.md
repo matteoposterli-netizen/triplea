@@ -8043,3 +8043,31 @@ italiano; il suo scarico anfibio sceglie un territorio sicuro vicino al bersagli
   `ProfiloStratega` (un profilo PF1 con la casella Alleati accesa la riceve accesa), pannello e `LEGGIMI.txt`. Il default
   dell'interruttore resta spento fuori dalla casella; `presidio_ombra` in nessuna casella. Con `Allies=si` in autoplay il
   controllo ora include il presidio.
+
+### Step PRESSIONE A OVEST - rete pesata, minaccia a ovest e combo (2026-12-20 sera)
+
+Origine: analisi delle 600 partite K0/PA (Mosca decide: Alleati 129/129 quando non cade, 0/133 se cade entro R7; nelle
+partite senza caduta la Germania ha al R4 10,6 unita' a ovest e 40 a est contro 4,3 e 59) e domanda di Matteo sul peso
+dei bersagli ("punteggio proporzionale alla distanza dai territori chiave"). Matteo: "fai sia questa, che la minaccia
+ad ovest che la combo".
+- Dati in `proplus/strategia/pressione-ovest.json`, classe `PressioneOvest`, interruttori `rete_pesata` e
+  `minaccia_ovest` (Alleati, spenti, in nessuna casella). Registro: tipo `minaccia_ovest`, MINACCIA_TRASPORTI_AMMESSI /
+  FERMATI, MINACCIA_SPOLA (piu' CATENA_SPOLA della spola riusata).
+- `rete_pesata` (con `rete_sbarchi`): `ReteSbarchi.valoreRete` pesa ogni bersaglio importante con `pesi` (Francia,
+  Germania, Germania Ovest, Sud Italia 3; Nord Italia 2; altri 1) e la distanza con 0,5^(d-1) fino a 4 passi (prima:
+  1 / 0,5 / zero oltre 2). Il raduno (`valoreRaduno`) e la scelta delle prese usano anche il peso del bersaglio stesso
+  (`pesoProprio`). Dopo l'attesa massima lo sbarco forzato va solo su bersagli importanti o con valore di rete pesato,
+  scelto per scambio + valore di rete pesato (`SbarcoConcentrato.dopoAttesaPesata`).
+- `minaccia_ovest` (con `sbarco_concentrato`): dal primo round della nazione (UK 2, USA 3) la spola della catena
+  (`CatenaSbarchi.spola`, senza settore; la condizione sul primo round della catena vale solo con la catena accesa)
+  carica i trasporti vuoti con le truppe ferme ai porti (guardia di capitali e fabbriche), e il raduno di
+  `sbarco_concentrato` li porta verso le zone di valore piu' alto (nessuna base fissa). Acquisto: nuovo hook di Hard
+  `ProTuning.buysNewTransports` (default true, Hard identica; in `ProPurchaseAi` prima dell'acquisto di un trasporto
+  nuovo nel passo mare); Pro+ risponde false per gli USA con almeno 4 trasporti vuoti accanto alle proprie fabbriche.
+  Il carico dei trasporti esistenti si compra come prima.
+- Test: `PressioneOvestTest` (3); verdi anche ReteSbarchi, Catena, Presidio, Pannello, golden Hard/Pro+/Nudo
+  (`HardNeutralityGoldenTest` fallisce come prima, gia' noto).
+- Prova locale (seme 4919, 7 round, combo): 0 eccezioni; USA: trasporti vuoti 0/9-0/12 dal R3 al R6 (5 caricati al R3),
+  stop ai trasporti nuovi al R2 (4 vuoti); 14 unita' USA in Normandia al R7; il Regno Unito carica anche fuori Europa
+  (Persia, Somalia: la spola carica in ogni porto).
+- Misura preliminare: `[completa]` = K0, RP, MO, RM x semi 4919-4928 (40 partite). Prossimo seme libero 4929.

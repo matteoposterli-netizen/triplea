@@ -277,6 +277,15 @@ public interface ProTuning {
   }
 
   /**
+   * Pro+ step PRESSIONE A OVEST: whether the Pro purchase buys new transports in its sea step (the
+   * cargo of the transports already there is bought anyway). True by default: Hard and Hard Beta as
+   * always.
+   */
+  default boolean buysNewTransports(final ProData proData) {
+    return true;
+  }
+
+  /**
    * Enemy win% above which the non-combat move keeps units in, or brings units back to, each own
    * capital ({@link ProCapitalGuard}), and above which a factory or capital may take more than the
    * defense share a plan leaves ({@link ProPurchaseOrders#minimumShare}). Empty by default: Hard

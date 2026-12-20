@@ -228,6 +228,8 @@ public class ProPlusAi extends ProAi {
       DifesaAerea.registraAcquisto(data, player);
       // step CATENA DI SBARCHI: the orders sized on the transports (switch off: nothing)
       CatenaSbarchi.registraAcquisto(data, player);
+      // step PRESSIONE A OVEST: the US transports bought or stopped (switch off: nothing)
+      PressioneOvest.registraAcquisto(data, player);
     }
     // step P12: the balance's row, on the real game
     if (!purchaseForBid
