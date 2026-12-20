@@ -8028,3 +8028,12 @@ italiano; il suo scarico anfibio sceglie un territorio sicuro vicino al bersagli
   - Unita' USA lontane dal fronte, media: R6 1,9 (PO) / 2,5 (PA); R10 8,3 (PO) / 5,3 (PA).
 - Misura piena: `[completa]` = K0 (`Allies=si`) e PA (`Allies=si` + `presidio_alleato`), semi 4619-4918 (600 partite,
   tre blocchi). Prossimo seme libero 4919.
+- Esito misura piena (run 50565821776, commit 0c0a498, 300+300 partite, tutte completate, nessun errore):
+  - Vittorie Alleati: K0 78/300 (26,0%), PA 72/300 (24,0%); differenza -2 punti, z=0,57, non significativa.
+  - Egitto alleato al R6: K0 212/300 (70,7%), PA 236/300 (78,7%), z=2,25 (p circa 0,02); al R8 81% contro 84%; al R10
+    88% contro 91%. Gibilterra alleata al R6: 95% contro 97% (gia' quasi sempre tenuta).
+  - Reddito italiano medio R6 17,0 contro 16,1; R10 16,0 contro 15,1. Unita' USA lontane R10 4,9 contro 4,1.
+  - PA: 887 presidi eseguiti, 2580 unita' sbarcate su basi alleate.
+  - Lettura: la leva tiene meglio l'Egitto e toglie un po' di reddito all'Italia, ma non sposta le vittorie (anzi -2 punti,
+    entro il rumore). Non aggiunta ad ALLEATI_CONSIGLIATI: la regola era aggiungerla solo se le vittorie non peggiorano.
+    Resta disponibile come interruttore (decisione finale di Matteo).
