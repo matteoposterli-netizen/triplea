@@ -1284,7 +1284,7 @@ public final class SbarcoConcentrato {
    * {@code loaded} (the troops are on board), none for empty transports (they are Hard's again).
    * Moves it, adds it to {@code held}; returns the row.
    */
-  private static JsonObject scorta(
+  static JsonObject scorta(
       final ProData proData,
       final ProOddsCalculator calc,
       final ProTerritoryManager tm,

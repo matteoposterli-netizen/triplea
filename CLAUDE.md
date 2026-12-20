@@ -7990,3 +7990,32 @@ solo perche' i trasporti restano esposti (nella run catena 2 ~5 sbarchi USA a pa
 - 19/12 Matteo: in PRODUZIONE. `sbarchi_esposti` in `Stratega.ALLEATI_CONSIGLIATI` (13 interruttori), flag di profilo
   `sbarchi_esposti` (profili PF1 con la casella Alleati salvata accesa lo ricevono), testo della casella aggiornato. Da qui
   `Allies=si` comprende gli sbarchi esposti: per un controllo senza servono una lista esplicita.
+
+### Step PRESIDIO ALLEATO - le truppe libere USA/UK su una base alleata di valore che cosi' tiene (2026-12-20)
+
+Partita di Matteo 19-20/12 (Germania e Italia umane): dal R8 gli USA lasciano Gibilterra vuota e sbarcano in Africa Occidentale /
+Equatoriale Francese per poi camminare verso l'Egitto. Causa: SbarcoConcentrato e la rete sbarcano solo su bersagli nemici, la
+catena (unica che rinforzava basi alleate) e' spenta, Hard difende solo cio' che `canHold` (Gibilterra 0%) e ignora l'obiettivo
+italiano; il suo scarico anfibio sceglie un territorio sicuro vicino al bersaglio di valore (Africa Occidentale).
+- Leva nuova `PresidioAlleato` (`presidio-alleato.json`), interruttori `presidio_alleato` (muove) e `presidio_ombra` (calcola e
+  scrive soltanto), spenti, in nessuna casella. Solo USA e Regno Unito, mossa non di combattimento DOPO SbarcoConcentrato (gli
+  sbarchi d'attacco vengono prima), PRIMA di Hard: carichi liberi = trasporti carichi che nessuna leva tiene + trasporti vuoti gia'
+  accanto a un porto con truppe libere (`CatenaSbarchi.porti` + `guardia` di capitali e fabbriche). Basi = territori propri o alleati
+  costieri (non la propria capitale) con valore = `ProNationalObjectiveUtils.stake` + produzione + 5 se citta'/capitale; mai senza
+  obiettivi, citta' o fabbrica. Solo basi minacciate (opzioni d'attacco dell'Asse, una sola `ProTerritoryManager` per turno), le 4
+  di valore piu' alto. Tenuta: ripresa dell'Asse (stima di Hard) contro difensori + carichi + rinforzi DI TERRA delle nazioni alleate
+  che muovono prima del contrattacco (aerei esclusi: non si prenotano); scartata se tiene gia' o se non tiene nemmeno con tutto;
+  altrimenti il minimo di trasporti per bisezione (`minimo`). Trasporti: scorta minima (`SbarcoConcentrato.scorta`, ora
+  package-private); senza scorta sufficiente si scarica solo se la perdita attesa (vittoria nemica x TUV per zona) < valore base
+  (`scaricoAmmesso`). Max 2 basi a turno. Il presidio resta (tenuto fuori dalla mossa di Hard) finche' la base e' minacciata.
+  Rinforzi prenotati con `CatenaSbarchi.prenota`; le prenotazioni ora funzionano con `CatenaSbarchi.prenotazioniAttive` = catena
+  O presidio (spenti entrambi: come prima). Registro: tipo `presidio_alleato`, motivi `PRESIDIO_TURNO`, `PRESIDIO_OMBRA`,
+  `PRESIDIO_ESEGUITO`. Stato per nazione in `Pro+ presidio alleato: <nazione>` (contatori + presidi).
+- Misura nel riepilogo di ogni round (`Monitor`, chiave `presidio`, anche a leva spenta): proprietari di Gibilterra ed Egitto,
+  contatori della leva, `unita_lontane` (unita' di terra a piu' di 3 passi di terra dal territorio nemico piu' vicino, fuori dai
+  territori di partenza e dalle citta').
+- Prova locale seme 4599, 9 round: il Regno Unito presidia Egitto (R5, R9) e Gibilterra (R6); gli USA scartano Gibilterra al R9
+  per i trasporti esposti (perdita attesa 7 TUV > valore 5). Corretto dopo la prova: le basi non minacciate (patria USA) non
+  occupano piu' i 4 posti.
+- Misura preliminare: `[completa]` = PO (`Allies=si` + `presidio_ombra`) e PA (`Allies=si` + `presidio_alleato`), semi 4599-4618
+  (40 partite). Prossimo seme libero 4619.

@@ -88,6 +88,9 @@ import java.util.Optional;
  *       {@code catena-sbarchi.json}: OFF; catena_nodi33 = nodes held at 33%).
  *   <li>{@link #SBARCHI_ESPOSTI} (step SBARCHI ESPOSTI, 18/12: OFF, in no box): with the network, a
  *       landing that holds is made even if its transports stay exposed ({@link ReteSbarchi}).
+ *   <li>{@link #PRESIDIO_ALLEATO}, {@link #PRESIDIO_OMBRA} (step PRESIDIO ALLEATO, 20/12: OFF, in
+ *       no box): the free US/UK troops on board land on a threatened allied base of value if it
+ *       then holds; the shadow computes and writes only ({@link PresidioAlleato}).
  *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
  *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
  *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
@@ -140,7 +143,9 @@ public enum StrategaInterruttori {
   CACCIA_INTERCETTORI("caccia_intercettori", false),
   CATENA_SBARCHI("catena_sbarchi", false),
   CATENA_NODI_33("catena_nodi33", false),
-  SBARCHI_ESPOSTI("sbarchi_esposti", false);
+  SBARCHI_ESPOSTI("sbarchi_esposti", false),
+  PRESIDIO_ALLEATO("presidio_alleato", false),
+  PRESIDIO_OMBRA("presidio_ombra", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";
@@ -233,6 +238,9 @@ public enum StrategaInterruttori {
     }
     if (this == RETE_SBARCHI) {
       return ReteSbarchi.Config.get().diDefault();
+    }
+    if (this == PRESIDIO_ALLEATO) {
+      return PresidioAlleato.Config.get().diDefault();
     }
     if (this == CATENA_SBARCHI || this == CATENA_NODI_33) {
       return CatenaSbarchi.Config.get().diDefault();

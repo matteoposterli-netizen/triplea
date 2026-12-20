@@ -1,0 +1,13 @@
+{
+  "nota": "Step PRESIDIO ALLEATO (20/12, Matteo: 'perche' gli USA sbarcano in Africa equatoriale anziche' rinforzare Gibilterra?'). Mossa non di combattimento degli USA e del Regno Unito, dopo sbarco_concentrato e la rete (gli sbarchi d'attacco vengono prima): le truppe libere a bordo (trasporti carichi che nessuna leva tiene, o trasporti vuoti gia' accanto a un porto con truppe libere) sbarcano su una base propria o alleata di valore minacciata dall'Asse, se cosi' la base tiene. Valore = PU degli obiettivi nazionali che dipendono dal territorio (ProNationalObjectiveUtils.stake) + produzione + citta' della vittoria/capitale; mai territori senza valore. Tenuta = il miglior contrattacco dell'Asse (stima di Hard) contro i difensori presenti + le truppe sbarcate + i rinforzi di terra delle nazioni alleate che muovono prima del contrattacco (prenotati: muovono li' per primi). Si manda il minimo che porta la ripresa dell'Asse sotto ripresa_massima; le basi gia' tenute o non tenibili si scartano. I trasporti restano accanto con la scorta minima; senza scorta sufficiente si scarica solo se la perdita attesa dei trasporti e' minore del valore della base. Le truppe del presidio restano finche' la base e' minacciata. Con presidio_ombra (senza presidio_alleato) calcola e scrive nel diario senza muovere niente. Nessun nome di territorio nel codice.",
+  "acceso_di_default": {"valore": false, "origine": "richiesta dello step: spento di default, entra negli Alleati consigliati solo se le vittorie non peggiorano (decisione di Matteo)"},
+  "nazioni": {"valore": ["Americans", "British"], "origine": "Matteo 20/12: solo USA e Regno Unito"},
+  "territori_monitorati": {"valore": ["Gibraltar", "Egypt"], "origine": "solo per la misura (riepilogo delle partite automatiche): proprietario a ogni round; la leva non li usa"},
+  "parametri": {
+    "ripresa_massima": {"valore": 50, "origine": "Matteo 20/12: la base deve tenere almeno una volta su due (stessa soglia della rete)"},
+    "max_basi_valutate": {"valore": 4, "origine": "scelto: le 4 basi di valore piu' alto raggiungibili (tetto ai calcoli di battaglia)"},
+    "max_basi_turno": {"valore": 2, "origine": "Matteo 20/12: il resto torna a Hard o va su una seconda base"},
+    "valore_citta": {"valore": 5, "origine": "scelto: una citta' della vittoria o una capitale vale come un obiettivo nazionale tipico (5 PU)"},
+    "distanza_lontane": {"valore": 3, "origine": "solo per la misura: un'unita' di terra e' lontana dal fronte se il territorio nemico piu' vicino e' a piu' di 3 passi di terra (o irraggiungibile via terra), fuori dai territori di partenza della nazione e dalle citta'"}
+  }
+}

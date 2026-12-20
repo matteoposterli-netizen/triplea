@@ -183,6 +183,14 @@ public final class CatenaSbarchi {
         .orElse(false);
   }
 
+  /**
+   * The bookings work: the chain on, or (step PRESIDIO ALLEATO) the garrison lever on (it books the
+   * allied reinforcements of its bases). Both off: nothing, as before.
+   */
+  static boolean prenotazioniAttive(final GameState data, @Nullable final GamePlayer player) {
+    return accesa(data, player) || PresidioAlleato.acceso(data, player);
+  }
+
   /** The hold threshold of the nodes: 50% (data), 33% with {@code catena_nodi33}. */
   static double sogliaNodi(final GameState data, final GamePlayer player) {
     final boolean low =
@@ -987,7 +995,7 @@ public final class CatenaSbarchi {
   // ============================================================================== bookings
 
   /** The ids of the units booked this round (any node). */
-  private static Set<String> prenotateOra(final GameState data, final GamePlayer player) {
+  static Set<String> prenotateOra(final GameState data, final GamePlayer player) {
     final int round = data.getSequence().getRound();
     final Set<String> out = new HashSet<>();
     for (final Prenotazione p : stato(data, player).prenotazioni) {
@@ -999,8 +1007,7 @@ public final class CatenaSbarchi {
   }
 
   /** The units booked this round for {@code t} (still alive). */
-  private static List<Unit> prenotatePer(
-      final GameState data, final GamePlayer player, final Territory t) {
+  static List<Unit> prenotatePer(final GameState data, final GamePlayer player, final Territory t) {
     final int round = data.getSequence().getRound();
     final Set<String> ids = new HashSet<>();
     for (final Prenotazione p : stato(data, player).prenotazioni) {
@@ -1072,7 +1079,7 @@ public final class CatenaSbarchi {
 
   /** The units of {@code player} booked this round (kept out of Hard's attacks). */
   public static Set<Unit> unitaPrenotate(final GameState data, final GamePlayer player) {
-    if (!accesa(data, player)) {
+    if (!prenotazioniAttive(data, player)) {
       return Set.of();
     }
     try {
@@ -1110,7 +1117,7 @@ public final class CatenaSbarchi {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     final Set<Unit> moved = new LinkedHashSet<>();
-    if (!accesa(data, player)) {
+    if (!prenotazioniAttive(data, player)) {
       return moved;
     }
     try {
@@ -1641,7 +1648,7 @@ public final class CatenaSbarchi {
   }
 
   /** Own loadable troops on coastal friendly land with no enemy land next to it. */
-  private static Map<Territory, List<Unit>> porti(
+  static Map<Territory, List<Unit>> porti(
       final GameState data, final GamePlayer player, final Set<Unit> held) {
     final Map<Territory, List<Unit>> out = new LinkedHashMap<>();
     for (final Territory t :
@@ -1685,7 +1692,7 @@ public final class CatenaSbarchi {
    * The guard of capitals and factories (as ponte_concentrato): the troops leaving them are cut
    * until the enemy's best attack wins at most 100 - Hard's win threshold.
    */
-  private static void guardia(
+  static void guardia(
       final ProData proData,
       final ProOddsCalculator calc,
       final Map<Territory, List<Unit>> waiting) {

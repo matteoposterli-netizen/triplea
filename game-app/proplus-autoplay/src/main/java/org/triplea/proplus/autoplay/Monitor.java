@@ -997,6 +997,9 @@ final class Monitor {
     r3aTheater().ifPresent(t -> json.addProperty("teatro_r3a", t));
     json.add("r4", r4.snapshot(round, alliances));
     json.add("r5", r5Snapshot());
+    // step PRESIDIO ALLEATO: the counters of the lever, the US/UK units far from the front, the
+    // owner of the watched territories (every game, also with the lever off: the control)
+    json.add("presidio", games.strategy.triplea.ai.proplus.PresidioAlleato.istantanea(data));
     // step P1: US land units by region (base Gibraltar), US transports and warships
     json.add("p1", p1.snapshot());
     // step P2: Egypt, troops on board, joint landings and bridgeheads held

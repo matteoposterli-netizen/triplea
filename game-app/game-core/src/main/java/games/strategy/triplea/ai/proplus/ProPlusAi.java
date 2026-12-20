@@ -800,8 +800,9 @@ public class ProPlusAi extends ProAi {
       return;
     }
     final java.util.Set<games.strategy.engine.data.Unit> held = new java.util.LinkedHashSet<>();
-    // step CATENA (catena 2): the units booked by an ally go to their node first
-    if (CatenaSbarchi.accesa(data, player)) {
+    // step CATENA (catena 2): the units booked by an ally go to their node first (also the
+    // reinforcements booked by presidio_alleato)
+    if (CatenaSbarchi.prenotazioniAttive(data, player)) {
       try {
         initializeData();
         prepareData(data);
@@ -840,6 +841,23 @@ public class ProPlusAi extends ProAi {
             SbarcoConcentrato.nonCombattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
       } catch (final RuntimeException e) {
         ProLogger.warn(LOG_PREFIX + "P6 non-combat failed: " + e);
+      }
+    }
+    // step PRESIDIO ALLEATO: the free troops on board land on a threatened allied base of value
+    // that then holds (after the attack landings); presidio_ombra writes only. Switches off:
+    // nothing
+    if (PresidioAlleato.attivo(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        final java.util.Set<games.strategy.engine.data.Unit> before =
+            new java.util.LinkedHashSet<>(held);
+        before.addAll(tuning.heldUnits(getProData()));
+        held.addAll(PresidioAlleato.nonCombattimento(getProData(), getCalc(), moveDel, before));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "presidio alleato failed: " + e);
       }
     }
     // step P7 (B): the UK reinforces the ally's bridgehead of the round (after Hard's combat)

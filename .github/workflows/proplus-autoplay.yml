@@ -278,22 +278,27 @@ jobs:
                   # semi nuovi 4099-4298
                   # step SBARCHI ESPOSTI (18/12 notte, Matteo): K0 = Alleati consigliati, E1 = + sbarchi_esposti
                   # (senza catena), 2 configurazioni x semi 4299-4598 = 600 partite in tre blocchi
+                  # step PRESIDIO ALLEATO (20/12, Matteo): misura preliminare. PO = Alleati consigliati +
+                  # presidio_ombra (calcola e scrive, non muove: quante volte c'e' una base tenibile),
+                  # PA = Alleati consigliati + presidio_alleato (prova che muova davvero), semi 4599-4618
+                  # = 40 partite in un blocco
                   a = ("impegno+assedio+germania_veloce+guerra_russia_r3"
                        "+riparazioni_misurate+caccia_intercettori+niente_neutrali")
-                  catena = [("K0", "", "controllo: Asse consigliato / Alleati consigliati"),
-                            ("E1", ",Allies=sbarchi_esposti",
-                             "Alleati + sbarchi coi trasporti esposti")]
-                  include = [{"id": f"{c}-europa1940-esposti-{c}-seme{seed}",
-                              "nome": f"Esposti {c} ({label}) (seme {seed})",
+                  catena = [("PO", ",Allies=presidio_ombra",
+                             "Alleati consigliati + presidio in ombra (nessuna mossa)"),
+                            ("PA", ",Allies=presidio_alleato",
+                             "Alleati consigliati + presidio alleato")]
+                  include = [{"id": f"{c}-europa1940-presidio-{c}-seme{seed}",
+                              "nome": f"Presidio {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
                               "decisore": "", "ablazione": "", "operazione": "", "opllm": "",
                               "stratega": "", "budget": "", "tetto": "70",
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1 if seed <= 4398 else (2 if seed <= 4498 else 3)}
+                              "blocco": 1}
                              for (c, al, label) in catena
-                             for seed in range(4299, 4599)]
+                             for seed in range(4599, 4619)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")
