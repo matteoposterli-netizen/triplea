@@ -160,7 +160,8 @@ final class StrategistPanel {
             + " concentrato, attacco a Taranto al round 1, truppe britanniche d'America sui"
             + " trasporti USA, bombardamento delle fabbriche di Germania e Germania Ovest dal round"
             + " 5, rete di sbarchi (anche coi trasporti esposti se lo sbarco tiene), riparazioni"
-            + " misurate e caccia contro i bombardieri; spenta ="
+            + " misurate, caccia contro i bombardieri e truppe libere USA/UK a presidio delle basi"
+            + " alleate minacciate (Gibilterra, Egitto) se cosi' tengono; spenta ="
             + " Alleati come Hard</html>");
     asseConsigliato.setSelected(profile.asseConsigliato());
     asseConsigliato.setText(

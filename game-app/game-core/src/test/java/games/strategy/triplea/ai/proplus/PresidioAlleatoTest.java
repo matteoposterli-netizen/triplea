@@ -32,11 +32,12 @@ class PresidioAlleatoTest {
         .contains(StrategaInterruttori.PRESIDIO_ALLEATO);
     assertThat(StrategaInterruttori.of("presidio_ombra"))
         .contains(StrategaInterruttori.PRESIDIO_OMBRA);
-    // in no box until Matteo decides on the measure
-    assertThat(Stratega.ALLEATI_CONSIGLIATI)
-        .doesNotContain(StrategaInterruttori.PRESIDIO_ALLEATO, StrategaInterruttori.PRESIDIO_OMBRA);
-    assertThat(Stratega.ALLEATI_FORTI)
-        .doesNotContain(StrategaInterruttori.PRESIDIO_ALLEATO, StrategaInterruttori.PRESIDIO_OMBRA);
+    // 20/12 Matteo: the lever in "Alleati consigliati" (and so in "Alleati forti"), the shadow in
+    // none
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.PRESIDIO_ALLEATO);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.PRESIDIO_OMBRA);
+    assertThat(Stratega.ALLEATI_FORTI).contains(StrategaInterruttori.PRESIDIO_ALLEATO);
+    assertThat(Stratega.ALLEATI_FORTI).doesNotContain(StrategaInterruttori.PRESIDIO_OMBRA);
     final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
     assertThat(PresidioAlleato.attivo(data, usa)).isFalse();
     // the bookings stay as before (chain off, lever off: none)

@@ -8037,3 +8037,9 @@ italiano; il suo scarico anfibio sceglie un territorio sicuro vicino al bersagli
   - Lettura: la leva tiene meglio l'Egitto e toglie un po' di reddito all'Italia, ma non sposta le vittorie (anzi -2 punti,
     entro il rumore). Non aggiunta ad ALLEATI_CONSIGLIATI: la regola era aggiungerla solo se le vittorie non peggiorano.
     Resta disponibile come interruttore (decisione finale di Matteo).
+- 20/12 sera, decisione di Matteo: `presidio_alleato` entra in "Alleati consigliati" (quindi anche in "Alleati forti"),
+  nonostante le vittorie invariate (72 contro 78 su 300, non significativo), per l'Egitto tenuto di piu'. Stesso schema di
+  `sbarchi_esposti`: `Stratega.ALLEATI_CONSIGLIATI` + `profile.presidioAlleato()`, chiave `presidio_alleato` in
+  `ProfiloStratega` (un profilo PF1 con la casella Alleati accesa la riceve accesa), pannello e `LEGGIMI.txt`. Il default
+  dell'interruttore resta spento fuori dalla casella; `presidio_ombra` in nessuna casella. Con `Allies=si` in autoplay il
+  controllo ora include il presidio.
