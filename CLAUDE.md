@@ -8076,3 +8076,26 @@ ad ovest che la combo".
   trattiene i tedeschi a ovest nel preliminare. Trasporti USA vuoti al R8 13,1 / 9,8 / 3,2 / 5,2 (la spola funziona);
   USA in Europa occidentale al R8 2,8 / 4,9 / 4,5 / 1,8. Misura piena lanciata comunque (Matteo voleva il quadro completo).
 - Misura piena: `[completa]` = K0, RP, MO, RM x semi 4929-5078 (600 partite, tre blocchi). Prossimo seme libero 5079.
+
+### Step ORCHESTRATORE OVEST - fasi del fronte ovest USA (2026-12-21)
+
+Origine: preliminare della pressione a ovest (minaccia_ovest peggiora: gli inglesi caricano e portano i trasporti in mare
+aperto, la Germania li affonda e spende meno in difesa; gli USA restano nelle acque americane fino al loro R3 per regola
+della mappa, quindi la minaccia USA si vede a Berlino solo dal R5). Matteo: "ci vuole un orchestratore che faccia
+scattare le leve opportune a seconda del contesto"; poi: base Londra o Gibilterra decisa dal valore, porto +1 contato.
+- Classe `FronteOvest`, dati `proplus/strategia/fronte-ovest.json`, interruttore `orchestratore_ovest` (Alleati, spento,
+  in nessuna casella; con `sbarco_concentrato`). Solo USA; Regno Unito come Hard; presidio_alleato invariato.
+- Fasi (riga `fronte_ovest` FASE_PREPARAZIONE / FASE_PRESSIONE / FASE_SBARCO dopo il combattimento di sbarco
+  concentrato): SBARCO se c'e' stato uno sbarco nel round; PREPARAZIONE se nessun trasporto carico e nessuna pressione
+  in corso (l'orologio della verifica non parte); altrimenti PRESSIONE.
+- In PRESSIONE: niente sbarchi dopo l'attesa (`st.ovest.trattenuti`), salvo pressione inefficace = dopo
+  `round_verifica` 2 round i tedeschi in `territori_ovest` non sono cresciuti di `crescita_minima` 3. La spola di
+  `minaccia_ovest` e lo stop ai trasporti nuovi valgono per gli USA (`PressioneOvest.minaccia` vero anche con
+  l'orchestratore). Il raduno va nella zona di mare accanto a una base (`basi`: United Kingdom, Gibraltar) che minaccia
+  piu' valore (somma valore Hard x peso di pressione-ovest dei bersagli importanti raggiungibili il turno dopo, porto
+  incluso), sicura come il raduno (`scegliRaduno`), con inerzia (`st.ovest.base` per prima).
+- Porto +1 (`SbarcoConcentrato.bonusPorto`, porti alleati non danneggiati, come `MoveDelegate.giveBonusMovementToUnits`):
+  contato nel raduno e nelle basi SOLO con l'orchestratore acceso (il controllo resta identico).
+- Test `FronteOvestTest` (4). Prove locali (semi 4920, 4922, 10 round): 0 eccezioni; PREPARAZIONE R1-R3, PRESSIONE al R4
+  base Londra (zone 109/110), sbarco in Normandia al R5, base Gibilterra scelta una volta (R10, seme 4920); nessuno
+  sbarco in Africa; Francia ripresa al R7 in entrambe.

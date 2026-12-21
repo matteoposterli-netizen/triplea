@@ -1,0 +1,10 @@
+{
+  "descrizione": "Step ORCHESTRATORE OVEST (21/12): la fase del fronte ovest degli Alleati decisa ogni round (pressione o sbarco). Interruttore orchestratore_ovest, spento, in nessuna casella.",
+  "nazioni": {"valore": ["Americans"], "perche": "gli USA sono la forza di sbarco; il Regno Unito resta come Hard (Londra con trasporti e truppe e' gia' la minaccia che Berlino vede)"},
+  "territori_ovest": {"valore": ["France", "Normandy Bordeaux", "Holland Belgium", "Western Germany", "Southern France"], "perche": "dove si contano i tedeschi che la pressione deve trattenere (come le misure p12)"},
+  "basi": {"valore": ["United Kingdom", "Gibraltar"], "perche": "le basi della pressione: Londra minaccia Normandia, Olanda e Germania Ovest; Gibilterra (a un turno da New York col porto) Francia del Sud, Italia e Nord Africa. Si sceglie quella che minaccia piu' valore ed e' sicura"},
+  "parametri": {
+    "round_verifica": {"valore": 2, "perche": "dopo quanti round di pressione si controlla se Berlino ha spostato truppe a ovest"},
+    "crescita_minima": {"valore": 3, "perche": "unita' tedesche in piu' a ovest perche' la pressione conti come efficace"}
+  }
+}

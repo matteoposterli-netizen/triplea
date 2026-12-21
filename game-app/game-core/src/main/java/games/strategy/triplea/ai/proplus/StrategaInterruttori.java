@@ -95,6 +95,8 @@ import java.util.Optional;
  *       box): weighted key targets and decaying distance in the network value; the shuttle of the
  *       idle troops at the ports and no new US transports while many wait empty ({@link
  *       PressioneOvest}).
+ *   <li>{@link #ORCHESTRATORE_OVEST} (step ORCHESTRATORE OVEST, 21/12: OFF, in no box): the phase
+ *       of the USA on the western front every round, pressure or landing ({@link FronteOvest}).
  *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
  *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
  *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
@@ -151,7 +153,8 @@ public enum StrategaInterruttori {
   PRESIDIO_ALLEATO("presidio_alleato", false),
   PRESIDIO_OMBRA("presidio_ombra", false),
   RETE_PESATA("rete_pesata", false),
-  MINACCIA_OVEST("minaccia_ovest", false);
+  MINACCIA_OVEST("minaccia_ovest", false),
+  ORCHESTRATORE_OVEST("orchestratore_ovest", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

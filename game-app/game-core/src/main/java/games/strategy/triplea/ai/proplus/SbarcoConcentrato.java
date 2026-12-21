@@ -260,6 +260,9 @@ public final class SbarcoConcentrato {
     /** Step RETE DI SBARCHI: the measure of the network across the rounds. */
     final ReteSbarchi.Stato rete = new ReteSbarchi.Stato();
 
+    /** Step ORCHESTRATORE OVEST: the phase of the western front across the rounds. */
+    final FronteOvest.Stato ovest = new FronteOvest.Stato();
+
     int round = -1;
 
     void inizio(final int r) {
@@ -462,6 +465,12 @@ public final class SbarcoConcentrato {
           == Decisione.SBARCO_DOPO_ATTESA) {
         forced.add(tr);
       }
+    }
+    // step ORCHESTRATORE OVEST: in the pressure phase the loaded fleet is the threat, no landing
+    // after the wait (unless the pressure does not work)
+    if (FronteOvest.attivo(data, player) && !FronteOvest.sbarchiDopoAttesa(data, st.ovest)) {
+      st.ovest.trattenuti = forced.size();
+      forced.clear();
     }
     if (!forced.isEmpty()) {
       final Rischio risk =
@@ -866,7 +875,16 @@ public final class SbarcoConcentrato {
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
     final boolean rete = ReteSbarchi.attiva(data, player);
-    final Optional<Raduno> gather = raduno(proData, player, onBoard, where, cfg, rete);
+    Optional<Raduno> gather = raduno(proData, player, onBoard, where, cfg, rete);
+    // step ORCHESTRATORE OVEST: in the pressure phase the force waits at the base of highest value
+    boolean atBase = false;
+    if (FronteOvest.attivo(data, player) && FronteOvest.inPressione(data, st.ovest)) {
+      final Optional<Raduno> b = FronteOvest.base(proData, onBoard, st.ovest);
+      if (b.isPresent()) {
+        gather = b;
+        atBase = true;
+      }
+    }
     final Set<Territory> threatened = new LinkedHashSet<>(unloadZones);
     gather.ifPresent(r -> threatened.addAll(r.candidate()));
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
@@ -926,6 +944,10 @@ public final class SbarcoConcentrato {
       final JsonObject row = new JsonObject();
       row.addProperty("zona", z.getName());
       row.addProperty("bersaglio_vicino", r.bersaglio().getOrDefault(z, "-"));
+      if (atBase) {
+        st.ovest.base = z.getName();
+        row.addProperty("base_pressione", true);
+      }
       int arrived = 0;
       int transit = 0;
       final List<Unit> there = new ArrayList<>();
@@ -1193,6 +1215,9 @@ public final class SbarcoConcentrato {
     final Predicate<Territory> free = libera(player);
     final int move =
         onBoard.stream().mapToInt(u -> u.getUnitAttachment().getMovement(player)).min().orElse(0);
+    // step ORCHESTRATORE OVEST: the harbour's +1 counted for the strike of the next turn
+    final boolean porti = FronteOvest.attivo(data, player);
+    final Unit sample = onBoard.get(0);
     // the attack positions and their best target (Hard's value)
     final Map<Territory, Double> value = new HashMap<>();
     final Map<Territory, String> target = new HashMap<>();
@@ -1216,7 +1241,11 @@ public final class SbarcoConcentrato {
       if (unload.isEmpty()) {
         continue;
       }
-      for (final var e : distanze(data, unload, move, free).entrySet()) {
+      for (final var e : distanze(data, unload, porti ? move + 1 : move, free).entrySet()) {
+        // step ORCHESTRATORE OVEST: one zone more from a zone next to a friendly harbour
+        if (e.getValue() > move && bonusPorto(data, player, e.getKey(), sample) <= 0) {
+          continue;
+        }
         if (value.getOrDefault(e.getKey(), -1.0) < v) {
           value.put(e.getKey(), v);
           target.put(e.getKey(), t.getName());
@@ -1296,6 +1325,24 @@ public final class SbarcoConcentrato {
     final List<Territory> top =
         List.copyOf(cands.subList(0, Math.min(cfg.zoneRaduno(), cands.size())));
     return Optional.of(new Raduno(top, target));
+  }
+
+  /**
+   * Step ORCHESTRATORE OVEST: the movement a friendly harbour next to {@code zone} gives to units
+   * of {@code sample}'s type (0 without one; a damaged harbour gives nothing).
+   */
+  static int bonusPorto(
+      final GameState data, final GamePlayer player, final Territory zone, final Unit sample) {
+    int best = 0;
+    for (final Territory land : data.getMap().getNeighbors(zone, Matches.territoryIsLand())) {
+      for (final Unit x : land.getUnitCollection()) {
+        if (!Matches.alliedUnit(player).test(x) || Matches.unitIsDisabled().test(x)) {
+          continue;
+        }
+        best = Math.max(best, x.getUnitAttachment().getGivesMovement().getInt(sample.getType()));
+      }
+    }
+    return best;
   }
 
   /** The first candidate the force holds in (threat with every escort at most the threshold). */

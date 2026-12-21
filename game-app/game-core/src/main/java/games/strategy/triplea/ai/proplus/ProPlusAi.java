@@ -1103,8 +1103,20 @@ public class ProPlusAi extends ProAi {
       prepareData(data);
       attendiCalcolatore(data, player);
       initializeData();
+      tuning.p6a().ovest.trattenuti = 0;
       final java.util.Set<games.strategy.engine.data.Unit> moved =
           SbarcoConcentrato.combattimento(getProData(), getCalc(), moveDel, tuning.p6a());
+      // step ORCHESTRATORE OVEST: the phase of the round (pressure or landing) and why
+      if (FronteOvest.attivo(data, player)) {
+        FronteOvest.fineCombattimento(
+            data,
+            player,
+            tuning.p6a().ovest,
+            !tuning.p6a().sbarchi.isEmpty(),
+            SbarcoConcentrato.caricati(data, player).size(),
+            tuning.p6a().ovest.trattenuti,
+            tuning.p6a().sbarchi.stream().map(s -> s.bersaglio).toList());
+      }
       if (moved.isEmpty()) {
         return;
       }

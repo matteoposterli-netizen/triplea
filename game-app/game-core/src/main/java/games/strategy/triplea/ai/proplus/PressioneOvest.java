@@ -127,7 +127,9 @@ public final class PressioneOvest {
 
   /** {@code minaccia_ovest} on for {@code player} (a nation of the data, played by Pro+). */
   static boolean minaccia(final GameState data, @Nullable final GamePlayer player) {
-    return interruttore(data, player, StrategaInterruttori.MINACCIA_OVEST);
+    // step ORCHESTRATORE OVEST: in the orchestrator the USA load and stop the transports too
+    return interruttore(data, player, StrategaInterruttori.MINACCIA_OVEST)
+        || FronteOvest.attivo(data, player);
   }
 
   /** {@code minaccia_ovest} on and the nation's first round reached: the shuttle runs. */
