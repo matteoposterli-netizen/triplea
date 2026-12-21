@@ -8099,3 +8099,21 @@ scattare le leve opportune a seconda del contesto"; poi: base Londra o Gibilterr
 - Test `FronteOvestTest` (4). Prove locali (semi 4920, 4922, 10 round): 0 eccezioni; PREPARAZIONE R1-R3, PRESSIONE al R4
   base Londra (zone 109/110), sbarco in Normandia al R5, base Gibilterra scelta una volta (R10, seme 4920); nessuno
   sbarco in Africa; Francia ripresa al R7 in entrambe.
+
+### Step PORTATA - porto e aeroporto +1 in tutte le stime delle leve (2026-12-21)
+- Matteo: "il +1 dei porti va contato in tutti i ragionamenti, poi rilanciare i test". Le mosse vere
+  avevano gia' il bonus (lo da' il motore) e anche Hard lo conta nella previsione delle mosse nemiche
+  (`ProTerritoryManager.getUnitRange`); mancava nelle stime "dove arrivo / cosa raggiungo" scritte per Pro+.
+- `proplus/Portata.java`: `bonus(data, unit, t)` e `movimento(...)` come `MoveDelegate.giveBonusMovementToUnits`
+  (datori alleati non disabilitati nello stesso territorio; per una nave anche la terra vicina = porto; per
+  un'unita' di terra il mare vicino). Usata in: ReteSbarchi.convergenza, SbarcoConcentrato.raduno (sempre,
+  non piu' solo con l'orchestratore) e bonusPorto, SbarcoCoordinato, StrategaCandidati (4 punti),
+  TestaDiPonte, strategia/Ingresso, OperazioniAnfibie, OperazioniCongiunte (10 punti), CatenaSbarchi
+  (aerei), DifesaAerea, Compiti, BombardamentoGermania, BombardamentoMosca, Assedio.
+- Non toccati (gia' giusti o non stime di portata): AereiCorretti e SquadraGibilterra (avevano gia' il bonus),
+  CittaPonte/CatenaSbarchi acquisti (tempo di ciclo di massima), SnodoAlleati/StrumentiRitardo (classificano
+  le unita' "veloci"), OperazioniCongiunte riga dell'acquisto (tipo di unita', nessun luogo).
+- Test: 793 test AI, 1 rosso gia' noto (HardNeutralityGoldenTest). Due partite locali seme 4920 complete, 0 errori.
+- Misura: `[completa]` = K0 vs OR (orchestratore_ovest), entrambi con la correzione, semi 5079-5228
+  (300 partite, due blocchi). Prossimo seme libero 5229. NB: il controllo K0 qui NON e' confrontabile
+  con le misure precedenti (cambia la portata in tutte le leve).
