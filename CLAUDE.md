@@ -8161,3 +8161,16 @@ scattare le leve opportune a seconda del contesto"; poi: base Londra o Gibilterr
   alleata richiede entrambe. Basi: 109/110 (Londra) 535 raduni, 91/92 (Gibilterra) 332. Non entra nelle caselle da sola.
 - Misura successiva `[completa]`: K0 / SP (+spola Asse e Alleati) / OS (+spola+orchestratore), semi 5229-5378
   (450 partite, tre blocchi). Prossimo seme libero 5379.
+- Dettaglio USA K0 vs OR (stessa run, medie per partita): unita' USA in mare dal R8 10-12 (OR) contro ~1 (K0): la
+  spola (vecchia, solo OR) carica bene (6.2 unita'/turno, 95% da Central/Eastern US, 1.9 truppe lasciate ai porti),
+  ma i carichi aspettano al raduno (soglia 70%). Sbarcate R4-12: K0 46.6, OR 42.9 (OR piu' Normandia e Italia del
+  Sud, quasi niente Marocco/Italia del Nord). Trasporti persi R5: OR 3.0, K0 0.9 (convogli carichi poco scortati).
+  Fix candidati: tappe sicure per i convogli carichi verso il raduno; uscita dal raduno dopo 1-2 turni di attesa.
+- Correzione 21/12 sera (Matteo: "fai la correzzione e rilancia la run"): con `spola` accesa anche i convogli carichi
+  diretti al raduno (SbarcoConcentrato, blocco "the gathering") si fermano solo su tappe con vittoria nemica <=
+  soglia_rischio (Spola.rischi/tappa; la zona di raduno resta coperta dalla scorta); riga RADUNO ha
+  `fermati_per_rischio`. Prova seme 4930 (spola+orchestratore, 7 round): 0 errori, nessuna perdita in viaggio; al R5
+  persi 7 trasporti nella zona di scarico 96 dopo lo sbarco su Tobruk (scorta non basta, minaccia 3 bombardieri +
+  2 tattici): problema diverso, della decisione di sbarco, non del viaggio.
+- La run spola (50884370351) e' stata annullata dal nuovo invio. Nuova misura notturna `[completa]`: K0/SP/OS, semi
+  5229-5528 = 900 partite in tre blocchi. Prossimo seme libero 5529.

@@ -958,6 +958,31 @@ public final class SbarcoConcentrato {
       int arrived = 0;
       int transit = 0;
       final List<Unit> there = new ArrayList<>();
+      // step SPOLA (21/12, Matteo): with spola on, the loaded convoys too stop only where the
+      // realistic enemy attack wins at most soglia_rischio (the gathering zone has its escort
+      // below)
+      final boolean safe = Spola.attiva(data, player);
+      final Map<Unit, Route> planned = new HashMap<>();
+      Map<Territory, Double> risk = Map.of();
+      int heldBack = 0;
+      if (safe) {
+        final Set<Territory> stops = new HashSet<>();
+        for (final Unit tr : onBoard) {
+          final Territory from = where.get(tr);
+          if (from == null) {
+            continue;
+          }
+          final List<Unit> units = new ArrayList<>(List.of(tr));
+          units.addAll(tr.getTransporting());
+          rottaVerso(data, player, from, z, units)
+              .ifPresent(
+                  rt -> {
+                    planned.put(tr, rt);
+                    rt.getAllTerritories().stream().filter(x -> !x.equals(z)).forEach(stops::add);
+                  });
+        }
+        risk = Spola.rischi(proData, calc, stops);
+      }
       for (final Unit tr : onBoard) {
         final Territory from = where.get(tr);
         held.add(tr);
@@ -967,7 +992,23 @@ public final class SbarcoConcentrato {
         }
         final List<Unit> units = new ArrayList<>(List.of(tr));
         units.addAll(tr.getTransporting());
-        final Optional<Route> route = rottaVerso(data, player, from, z, units);
+        Optional<Route> route =
+            safe ? Optional.ofNullable(planned.get(tr)) : rottaVerso(data, player, from, z, units);
+        if (safe && route.isPresent() && route.get().numberOfSteps() > 0) {
+          final List<Territory> all = route.get().getAllTerritories();
+          final double[] rs = new double[all.size()];
+          for (int i = 0; i < all.size(); i++) {
+            rs[i] = all.get(i).equals(z) ? 0.0 : risk.getOrDefault(all.get(i), 0.0);
+          }
+          final int k = Spola.tappa(rs, Spola.Config.get().sogliaRischio());
+          if (k < all.size() - 1) {
+            heldBack++;
+            route =
+                k == 0
+                    ? Optional.empty()
+                    : Optional.of(new Route(all.get(0), all.subList(1, k + 1)));
+          }
+        }
         if (route.isEmpty() || route.get().numberOfSteps() == 0) {
           if (from.equals(z)) {
             arrived++;
@@ -990,6 +1031,9 @@ public final class SbarcoConcentrato {
       }
       row.addProperty("trasporti_arrivati", arrived);
       row.addProperty("trasporti_in_viaggio", transit);
+      if (safe) {
+        row.addProperty("fermati_per_rischio", heldBack);
+      }
       row.addProperty("unita_a_bordo", carico(onBoard).size());
       if (!there.isEmpty()) {
         row.add("scorta", scorta(proData, calc, tm, enemies, del, z, there, held, true, cfg));

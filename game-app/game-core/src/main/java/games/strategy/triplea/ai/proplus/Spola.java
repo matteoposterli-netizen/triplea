@@ -436,7 +436,7 @@ public final class Spola {
    * The win % of the realistic enemy attack on each zone against an empty transport and the own and
    * allied ships covering it there (0: no attack).
    */
-  private static Map<Territory, Double> rischi(
+  static Map<Territory, Double> rischi(
       final ProData proData, final ProOddsCalculator calc, final Set<Territory> zones) {
     final Map<Territory, Double> out = new HashMap<>();
     if (zones.isEmpty()) {

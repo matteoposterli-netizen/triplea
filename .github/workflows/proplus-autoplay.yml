@@ -292,7 +292,8 @@ jobs:
                   # in tutte le stime; K0 = Alleati consigliati, OR = + orchestratore_ovest.
                   # Semi 5079-5228 = 300 partite in due blocchi
                   # step SPOLA (21/12 sera, Matteo): K0 = consigliati, SP = + spola per Asse (Italia) e Alleati,
-                  # OS = + spola + orchestratore_ovest. Semi 5229-5378 = 450 partite in tre blocchi
+                  # OS = + spola + orchestratore_ovest; con la spola anche i convogli carichi si fermano solo in zone sicure.
+                  # Semi 5229-5528 = 900 partite in tre blocchi (notte 21-22/12)
                   catena = [("K0", "",
                              "Consigliati"),
                             ("SP", "+spola,Allies=spola",
@@ -307,9 +308,9 @@ jobs:
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1 if seed <= 5278 else (2 if seed <= 5328 else 3)}
+                              "blocco": 1 if seed <= 5328 else (2 if seed <= 5428 else 3)}
                              for (c, al, label) in catena
-                             for seed in range(5229, 5379)]
+                             for seed in range(5229, 5529)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")
