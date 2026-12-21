@@ -8070,4 +8070,9 @@ ad ovest che la combo".
 - Prova locale (seme 4919, 7 round, combo): 0 eccezioni; USA: trasporti vuoti 0/9-0/12 dal R3 al R6 (5 caricati al R3),
   stop ai trasporti nuovi al R2 (4 vuoti); 14 unita' USA in Normandia al R7; il Regno Unito carica anche fuori Europa
   (Persia, Somalia: la spola carica in ogni porto).
-- Misura preliminare: `[completa]` = K0, RP, MO, RM x semi 4919-4928 (40 partite). Prossimo seme libero 4929.
+- Misura preliminare: `[completa]` = K0, RP, MO, RM x semi 4919-4928 (40 partite), run 50680698097, 0 errori.
+- Esito preliminare (10 partite per configurazione, rumore alto): vittorie Alleati K0 3, RP 3, MO 0, RM 1; Mosca mai
+  caduta 2 / 3 / 0 / 1; tedeschi a ovest al R4 7,7 / 6,3 / 2,9 / 5,6 (a est 52 / 54 / 65 / 51): la minaccia NON
+  trattiene i tedeschi a ovest nel preliminare. Trasporti USA vuoti al R8 13,1 / 9,8 / 3,2 / 5,2 (la spola funziona);
+  USA in Europa occidentale al R8 2,8 / 4,9 / 4,5 / 1,8. Misura piena lanciata comunque (Matteo voleva il quadro completo).
+- Misura piena: `[completa]` = K0, RP, MO, RM x semi 4929-5078 (600 partite, tre blocchi). Prossimo seme libero 5079.

@@ -287,7 +287,7 @@ jobs:
                        "+riparazioni_misurate+caccia_intercettori+niente_neutrali")
                   # step PRESSIONE A OVEST (20/12 sera, Matteo): K0 = Alleati consigliati (con presidio),
                   # RP = + rete_pesata, MO = + minaccia_ovest, RM = + entrambe. Preliminare: semi 4919-4928
-                  # = 40 partite in un blocco
+                  # = 40 partite in un blocco. Misura piena: semi 4929-5078 = 600 partite in tre blocchi
                   catena = [("K0", "",
                              "Alleati consigliati"),
                             ("RP", ",Allies=rete_pesata",
@@ -304,9 +304,9 @@ jobs:
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1}
+                              "blocco": 1 if seed <= 4978 else (2 if seed <= 5028 else 3)}
                              for (c, al, label) in catena
-                             for seed in range(4919, 4929)]
+                             for seed in range(4929, 5079)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")
