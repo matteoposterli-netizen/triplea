@@ -8150,3 +8150,14 @@ scattare le leve opportune a seconda del contesto"; poi: base Londra o Gibilterr
   4-5 a 0-1 nei primi round; al R5 gli USA perdono 8 trasporti carichi in viaggio verso la zona 109 con un solo
   incrociatore di scorta (il raduno di sbarco_concentrato in viaggio non controlla le tappe: problema gia' noto,
   non della spola, ma la spola ne aumenta il carico). Da misurare.
+
+### Esito misura ORCHESTRATORE OVEST (run 50815760087, 300 partite, semi 5079-5228, 0 errori; portata corretta in entrambe)
+| conf | vittorie Alleati | Roma cade (round medio) | Berlino cade | Mosca cade (entro R7) | Parigi liberata | trasporti USA vuoti R8 | tedeschi ovest R8 |
+|---|---|---|---|---|---|---|---|
+| K0 | 33/150 (22%) | 46 (R16.1) | 33 | 123 (44) | 55% | 12.8 | 24.6 |
+| OR | 30/150 (20%) | 81 (R12.2) | 30 | 123 (37) | 67% | 4.6 | 21.4 |
+- Vittorie non diverse (z ~0.5). Roma cade molto piu' spesso e prima (z ~4): la base Gibilterra (zone 91/92 in ~1/3
+  dei raduni di pressione) apre il Mediterraneo (95 sbarchi in Italia del Sud). Berlino non cade di piu': la vittoria
+  alleata richiede entrambe. Basi: 109/110 (Londra) 535 raduni, 91/92 (Gibilterra) 332. Non entra nelle caselle da sola.
+- Misura successiva `[completa]`: K0 / SP (+spola Asse e Alleati) / OS (+spola+orchestratore), semi 5229-5378
+  (450 partite, tre blocchi). Prossimo seme libero 5379.

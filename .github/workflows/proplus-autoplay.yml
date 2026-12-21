@@ -291,21 +291,25 @@ jobs:
                   # step ORCHESTRATORE OVEST + PORTATA (21/12, Matteo): entrambi con il porto/aeroporto +1
                   # in tutte le stime; K0 = Alleati consigliati, OR = + orchestratore_ovest.
                   # Semi 5079-5228 = 300 partite in due blocchi
+                  # step SPOLA (21/12 sera, Matteo): K0 = consigliati, SP = + spola per Asse (Italia) e Alleati,
+                  # OS = + spola + orchestratore_ovest. Semi 5229-5378 = 450 partite in tre blocchi
                   catena = [("K0", "",
-                             "Alleati consigliati"),
-                            ("OR", ",Allies=orchestratore_ovest",
-                             "Alleati consigliati + orchestratore ovest")]
-                  include = [{"id": f"{c}-europa1940-orchestratore-{c}-seme{seed}",
-                              "nome": f"Orchestratore {c} ({label}) (seme {seed})",
+                             "Consigliati"),
+                            ("SP", "+spola,Allies=spola",
+                             "Consigliati + spola"),
+                            ("OS", "+spola,Allies=spola+orchestratore_ovest",
+                             "Consigliati + spola + orchestratore ovest")]
+                  include = [{"id": f"{c}-europa1940-spola-{c}-seme{seed}",
+                              "nome": f"Spola {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
                               "decisore": "", "ablazione": "", "operazione": "", "opllm": "",
                               "stratega": "", "budget": "", "tetto": "70",
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1 if seed <= 5153 else 2}
+                              "blocco": 1 if seed <= 5278 else (2 if seed <= 5328 else 3)}
                              for (c, al, label) in catena
-                             for seed in range(5079, 5229)]
+                             for seed in range(5229, 5379)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")
