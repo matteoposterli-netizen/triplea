@@ -97,6 +97,9 @@ import java.util.Optional;
  *       PressioneOvest}).
  *   <li>{@link #ORCHESTRATORE_OVEST} (step ORCHESTRATORE OVEST, 21/12: OFF, in no box): the phase
  *       of the USA on the western front every round, pressure or landing ({@link FronteOvest}).
+ *   <li>{@link #SPOLA} (step SPOLA, 21/12: OFF, in no box): the empty transports of the USA, the UK
+ *       and Italy go back toward the nearest port whose free troops fill them, stopping only in
+ *       safe zones ({@link Spola}).
  *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
  *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
  *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
@@ -154,7 +157,8 @@ public enum StrategaInterruttori {
   PRESIDIO_OMBRA("presidio_ombra", false),
   RETE_PESATA("rete_pesata", false),
   MINACCIA_OVEST("minaccia_ovest", false),
-  ORCHESTRATORE_OVEST("orchestratore_ovest", false);
+  ORCHESTRATORE_OVEST("orchestratore_ovest", false),
+  SPOLA("spola", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

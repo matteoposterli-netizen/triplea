@@ -1,0 +1,11 @@
+{
+  "descrizione": "Step SPOLA (21/12, Matteo: 'questa dovrebbe essere una regola di base che vale per tutti'). Interruttore spola, spento, in nessuna casella finche' non vince la misura. Ogni trasporto vuoto torna verso il porto piu' vicino con truppe libere che lo riempiono (contando quelle gia' prenotate da altri trasporti); la patria (fabbrica propria) vale sempre come porto; si ferma solo in zone dove il contrattacco nemico stimato resta sotto la soglia. Con sbarco concentrato (USA, UK) carica al porto e passa il trasporto pieno al raduno; senza (Italia) muove solo i vuoti e il carico lo fa Hard.",
+  "nazioni": {"valore": ["Americans", "British", "Italians"], "perche": "le nazioni che vivono di trasporti (Matteo: USA, UK e anche Italia)"},
+  "parametri": {
+    "raggio": {"valore": 12, "perche": "zone di mare entro cui si cerca un porto (come raggio_spola della catena)"},
+    "carico_minimo": {"valore": 4, "perche": "costo di trasporto libero minimo perche' un porto valga il viaggio: due fanti, o fante e artiglieria (un trasporto porta 5)"},
+    "produzione_per_carico": {"valore": 2, "perche": "una fabbrica propria conta come porto con, in piu' delle truppe gia' li', il costo di trasporto delle unita' che puo' piazzare (2 per unita')"},
+    "soglia_rischio": {"valore": 40, "perche": "come soglia_scorta di p6.json: una zona va bene se l'attacco realistico del nemico vince al massimo il 40% contro chi ci si ferma"},
+    "solo_patria_con_orchestratore": {"valore": true, "perche": "con orchestratore_ovest gli USA caricano solo in patria: la linea fissa patria -> base dell'orchestratore"}
+  }
+}

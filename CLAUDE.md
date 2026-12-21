@@ -8117,3 +8117,36 @@ scattare le leve opportune a seconda del contesto"; poi: base Londra o Gibilterr
 - Misura: `[completa]` = K0 vs OR (orchestratore_ovest), entrambi con la correzione, semi 5079-5228
   (300 partite, due blocchi). Prossimo seme libero 5229. NB: il controllo K0 qui NON e' confrontabile
   con le misure precedenti (cambia la portata in tutte le leve).
+
+### Esito misura piena PRESSIONE A OVEST (run 50758122337, 600 partite, semi 4929-5078, 0 errori)
+| conf | vittorie Alleati | Mosca cade (entro R7) | Roma cade | tedeschi ovest R4/R6 | est R4 | difesa GER R4 (PU) | trasporti USA inattivi R8 | trasporti UK persi R3 |
+|---|---|---|---|---|---|---|---|---|
+| K0 | 35/150 (23%) | 121 (38) | 42 | 6.4 / 16.6 | 50.2 | 8.5 | 12.9 | 0.4 |
+| RP | 29/150 (19%) | 125 (41) | 40 | 5.9 / 15.5 | 50.6 | 6.3 | 11.9 | 0.6 |
+| MO | 21/150 (14%) | 131 (41) | 39 | 4.3 / 13.0 | 49.2 | 7.1 | 4.2 | 0.8 |
+| RM | 30/150 (20%) | 122 (29) | 50 | 4.6 / 12.9 | 49.7 | 6.6 | 4.4 | 0.8 |
+- MO peggio di K0 (z = 2.1, p ~ 0.04); RP e RM non diversi da K0 (z < 1). Nessuna delle tre entra nelle caselle.
+- Conferma il preliminare: la minaccia riempie i trasporti USA (inattivi 12.9 -> 4.2) ma la Germania NON sposta
+  truppe a ovest (anzi meno: 6.4 -> 4.3 al R4) e non spende di piu' in difesa; UK perde piu' trasporti.
+  Da qui l'orchestratore (USA soli, pressione solo con forza caricata, sbarco dopo).
+
+### Step SPOLA - i trasporti vuoti tornano dove ci sono truppe (2026-12-21)
+- Matteo: "scriviamola come regola, una di base che vale per tutti (USA ed UK, anche Italia)" e "tiene conto del
+  rischio di contrattacco?". Analisi (600 partite K0): dal R8 13-16 trasporti USA su 17-18 vuoti e fermi mentre
+  14-16 truppe aspettano ai porti. Causa: Hard ragiona un turno alla volta; per i vuoti ("Move empty transports
+  to best loading territory", ProNonCombatMoveAi) ordina per valore crescente = valore territorio + 0.5 x turni
+  - 0.1 x truppe (le truppe pesano pochissimo) e muove solo su tappe "canHold"; la spola della catena
+  (CatenaSbarchi.spola) era accesa solo con catena/minaccia e prendeva come porto qualunque costa con truppe.
+- `proplus/Spola.java` + `spola.json`, interruttore `spola` (spento, in nessuna casella), nazioni USA, UK, Italia:
+  porti = costa alleata con truppe libere (guardia di capitali/fabbriche come la catena) + fabbriche proprie sulla
+  costa (contano anche 2 x produzione); prenotazione greedy per distanza: un porto vale se il carico libero (al
+  netto dei trasporti gia' prenotati) e' >= carico_minimo 4; tappa = la piu' lontana del percorso con vittoria
+  nemica stimata <= soglia_rischio 40 (ProTerritoryManager + calcolatore, contro trasporto + navi alleate che
+  coprono), altrimenti resta se e' sicuro; al porto carica se c'e' sbarco concentrato (il pieno va al raduno),
+  altrimenti (Italia) aspetta e carica Hard. Con orchestratore_ovest gli USA usano solo la patria.
+- Aggancio: SbarcoConcentrato.nonCombattimento (sostituisce CatenaSbarchi.spola quando spola e' accesa) e
+  ProPlusAi per chi non ha sbarco concentrato. Tipo registro `spola_trasporti`, motivo SPOLA_TURNO.
+- Test SpolaTest 3/3. Partita locale seme 4930 (spola accesa per entrambe): 0 errori, i vuoti USA passano da
+  4-5 a 0-1 nei primi round; al R5 gli USA perdono 8 trasporti carichi in viaggio verso la zona 109 con un solo
+  incrociatore di scorta (il raduno di sbarco_concentrato in viaggio non controlla le tappe: problema gia' noto,
+  non della spola, ma la spola ne aumenta il carico). Da misurare.

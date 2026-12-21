@@ -900,6 +900,24 @@ public class ProPlusAi extends ProAi {
     } else if (LeveItalia.tedeschiPerRoma(data, player)) {
       held.addAll(LeveItalia.tedeschi(data, player, moveDel));
     }
+    // step SPOLA: without sbarco_concentrato (Italy) the empty transports go back toward the
+    // nearest port that fills them; Hard loads them there. Switch off: nothing
+    if (Spola.attiva(data, player) && !SbarcoConcentrato.attivo(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        final java.util.Set<games.strategy.engine.data.Unit> before =
+            new java.util.LinkedHashSet<>(held);
+        before.addAll(tuning.heldUnits(getProData()));
+        Spola.esegui(getProData(), getCalc(), moveDel, before, false);
+        before.removeAll(tuning.heldUnits(getProData()));
+        held.addAll(before);
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "spola failed: " + e);
+      }
+    }
     // step P13: the raid's planes land at the air base (taranto); the outcome of the bombing and
     // the garrisons of the captured factories (Germany)
     if (Taranto.attivo(data, player)) {

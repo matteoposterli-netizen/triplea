@@ -853,16 +853,21 @@ public final class SbarcoConcentrato {
       held.addAll(busy);
       // step CATENA (catena 2): the loaded transports reinforce the held nodes that do not hold
       onBoard.removeAll(CatenaSbarchi.rinforzaNodi(proData, calc, del, onBoard, held));
-    } else if (PressioneOvest.spola(data, player)) {
+    } else if (PressioneOvest.spola(data, player) || Spola.attiva(data, player)) {
       // step PRESSIONE A OVEST (minaccia_ovest): the same shuttle without the chain's sector; the
       // gathering below takes the loaded force toward the zones of highest value
+      // step SPOLA: with the switch on, its own rule (nearest port that fills, safe stops) replaces
+      // the chain's shuttle
       final Set<Unit> busy = new HashSet<>(held);
       onBoard.forEach(
           tr -> {
             busy.add(tr);
             busy.addAll(tr.getTransporting());
           });
-      final List<Unit> loadedNow = CatenaSbarchi.spola(proData, calc, del, busy);
+      final List<Unit> loadedNow =
+          Spola.attiva(data, player)
+              ? Spola.esegui(proData, calc, del, busy, true)
+              : CatenaSbarchi.spola(proData, calc, del, busy);
       for (final Unit tr : loadedNow) {
         if (!onBoard.contains(tr)) {
           onBoard.add(tr);
@@ -871,7 +876,9 @@ public final class SbarcoConcentrato {
       busy.removeAll(onBoard);
       onBoard.forEach(tr -> busy.removeAll(tr.getTransporting()));
       held.addAll(busy);
-      PressioneOvest.registraSpola(data, player, loadedNow);
+      if (PressioneOvest.spola(data, player)) {
+        PressioneOvest.registraSpola(data, player, loadedNow);
+      }
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
     final boolean rete = ReteSbarchi.attiva(data, player);

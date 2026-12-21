@@ -142,7 +142,9 @@ public final class RegistroDecisioni {
           // step PRESSIONE A OVEST
           "minaccia_ovest",
           // step ORCHESTRATORE OVEST
-          "fronte_ovest");
+          "fronte_ovest",
+          // step SPOLA
+          "spola_trasporti");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
@@ -274,6 +276,8 @@ public final class RegistroDecisioni {
           "FASE_PREPARAZIONE",
           "FASE_PRESSIONE",
           "FASE_SBARCO",
+          // step SPOLA
+          "SPOLA_TURNO",
           // step P5
           "PIANO_NEUTRALE",
           "PIANO_PRIMO_TURNO",
