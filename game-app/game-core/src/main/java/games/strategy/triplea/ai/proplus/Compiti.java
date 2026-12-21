@@ -758,7 +758,7 @@ public final class Compiti {
       int move = Integer.MAX_VALUE;
       for (final Unit u : units) {
         if (nave(u)) {
-          move = Math.min(move, u.getUnitAttachment().getMovement(player));
+          move = Math.min(move, Portata.movimento(data, u, r.get().getStart()));
         }
       }
       if (move == Integer.MAX_VALUE || move <= 0) {

@@ -313,7 +313,7 @@ public final class TestaDiPonte {
       }
       for (final Unit transport :
           zone.getMatches(Matches.unitIsOwnedBy(partner).and(OperazioniAnfibie::isTransport))) {
-        final int moves = transport.getUnitAttachment().getMovement(partner);
+        final int moves = Portata.movimento(proData.getData(), transport, zone);
         final List<Unit> cargo =
             transport.getTransporting().stream()
                 .filter(u -> u.isOwnedBy(partner) && Matches.unitIsLand().test(u))

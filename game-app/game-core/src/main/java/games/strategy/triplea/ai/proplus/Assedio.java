@@ -467,14 +467,14 @@ public final class Assedio {
     if (moscow == null || type.isEmpty()) {
       return Optional.empty();
     }
-    final int half = type.get().getUnitAttachment().getMovement(player) / 2;
+    // step PORTATA: the bomber's reach from each base, airbase included
     final List<Territory> bases = new ArrayList<>();
     for (final Territory t : data.getMap().getTerritories()) {
       if (t.isWater() || !t.isOwnedBy(player) || t.equals(moscow)) {
         continue;
       }
       final int d = data.getMap().getDistance(t, moscow);
-      if (d >= 1 && d <= half) {
+      if (d >= 1 && d <= Portata.movimento(data, player, type.get(), t) / 2) {
         bases.add(t);
       }
     }

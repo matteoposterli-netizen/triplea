@@ -470,18 +470,22 @@ public final class BombardamentoGermania {
       if (targets.isEmpty() || type.isEmpty()) {
         return held;
       }
-      final int range = type.get().getUnitAttachment().getMovement(player);
       final java.util.function.Predicate<Territory> landing =
           Matches.airCanLandOnThisAlliedNonConqueredLandTerritory(player);
       // candidate bases: allied land from which a target is reachable with a way back
       final List<Territory> bases = new ArrayList<>();
       for (final Territory x : data.getMap().getTerritories()) {
-        if (!x.isWater() && landing.test(x) && inPortata(data, x, targets, range)) {
+        if (!x.isWater()
+            && landing.test(x)
+            && inPortata(data, x, targets, Portata.movimento(data, player, type.get(), x))) {
           bases.add(x);
         }
       }
       bases.sort(
-          Comparator.comparingInt((Territory x) -> -contaInPortata(data, x, targets, range))
+          Comparator.comparingInt(
+                  (Territory x) ->
+                      -contaInPortata(
+                          data, x, targets, Portata.movimento(data, player, type.get(), x)))
               .thenComparingInt(x -> distanzaMinima(data, x, targets))
               .thenComparing(Territory::getName));
       Territory base = null;
@@ -514,7 +518,7 @@ public final class BombardamentoGermania {
         if (at.isWater() || !landing.test(at)) {
           continue; // after a raid: Hard lands it
         }
-        if (inPortata(data, at, targets, range)) {
+        if (inPortata(data, at, targets, Portata.movimento(data, player, type.get(), at))) {
           held.add(u);
           inRange++;
           continue;

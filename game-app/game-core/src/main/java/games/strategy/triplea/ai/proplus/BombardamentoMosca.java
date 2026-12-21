@@ -361,7 +361,6 @@ public final class BombardamentoMosca {
         return held;
       }
       final Territory t = target.get();
-      final int range = type.get().getUnitAttachment().getMovement(player);
       // candidate bases: own land from which the target is reachable with a way back
       final List<Territory> bases = new ArrayList<>();
       for (final Territory x : data.getMap().getTerritories()) {
@@ -369,7 +368,7 @@ public final class BombardamentoMosca {
           continue;
         }
         final int d = data.getMap().getDistance(x, t);
-        if (d >= 1 && 2 * d <= range) {
+        if (d >= 1 && 2 * d <= Portata.movimento(data, player, type.get(), x)) {
           bases.add(x);
         }
       }
@@ -409,7 +408,7 @@ public final class BombardamentoMosca {
           continue;
         }
         final int d = data.getMap().getDistance(at, t);
-        if (d >= 1 && 2 * d <= range && at.isOwnedBy(player)) {
+        if (d >= 1 && 2 * d <= Portata.movimento(data, u, at) && at.isOwnedBy(player)) {
           held.add(u);
           inRange++;
           continue;

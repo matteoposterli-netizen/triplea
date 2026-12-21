@@ -1592,7 +1592,7 @@ public final class SbarcoCoordinato {
             z.getMatches(
                 Matches.unitIsSeaTransportButNotCombatSeaTransport()
                     .and(Matches.unitIsOwnedBy(uk)))) {
-          if (p.distanzaMare(z, unload) > tr.getUnitAttachment().getMovement(uk)) {
+          if (p.distanzaMare(z, unload) > Portata.movimento(data, tr, z)) {
             continue;
           }
           int room = TransportTracker.getAvailableCapacity(tr);

@@ -1215,8 +1215,7 @@ public final class SbarcoConcentrato {
     final Predicate<Territory> free = libera(player);
     final int move =
         onBoard.stream().mapToInt(u -> u.getUnitAttachment().getMovement(player)).min().orElse(0);
-    // step ORCHESTRATORE OVEST: the harbour's +1 counted for the strike of the next turn
-    final boolean porti = FronteOvest.attivo(data, player);
+    // step PORTATA: the harbour's +1 counted for the strike of the next turn
     final Unit sample = onBoard.get(0);
     // the attack positions and their best target (Hard's value)
     final Map<Territory, Double> value = new HashMap<>();
@@ -1241,8 +1240,8 @@ public final class SbarcoConcentrato {
       if (unload.isEmpty()) {
         continue;
       }
-      for (final var e : distanze(data, unload, porti ? move + 1 : move, free).entrySet()) {
-        // step ORCHESTRATORE OVEST: one zone more from a zone next to a friendly harbour
+      for (final var e : distanze(data, unload, move + 1, free).entrySet()) {
+        // step PORTATA: one zone more from a zone next to a friendly harbour
         if (e.getValue() > move && bonusPorto(data, player, e.getKey(), sample) <= 0) {
           continue;
         }
@@ -1333,16 +1332,7 @@ public final class SbarcoConcentrato {
    */
   static int bonusPorto(
       final GameState data, final GamePlayer player, final Territory zone, final Unit sample) {
-    int best = 0;
-    for (final Territory land : data.getMap().getNeighbors(zone, Matches.territoryIsLand())) {
-      for (final Unit x : land.getUnitCollection()) {
-        if (!Matches.alliedUnit(player).test(x) || Matches.unitIsDisabled().test(x)) {
-          continue;
-        }
-        best = Math.max(best, x.getUnitAttachment().getGivesMovement().getInt(sample.getType()));
-      }
-    }
-    return best;
+    return Portata.bonus(data, sample, zone);
   }
 
   /** The first candidate the force holds in (threat with every escort at most the threshold). */

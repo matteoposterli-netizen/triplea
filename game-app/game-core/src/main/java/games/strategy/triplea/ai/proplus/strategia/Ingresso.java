@@ -591,7 +591,7 @@ public final class Ingresso {
         final boolean air = Matches.unitIsAir().test(u);
         final boolean land = Matches.unitIsLand().test(u);
         final boolean sea = Matches.unitIsSea().test(u);
-        final int moves = u.getUnitAttachment().getMovement(u.getOwner());
+        final int moves = games.strategy.triplea.ai.proplus.Portata.movimento(data, u, n);
         if ((air && d <= 3)
             || (land && !t.isWater() && !n.isWater() && d <= Math.min(2, moves))
             || (sea && t.isWater() && n.isWater() && d <= Math.min(2, moves))) {

@@ -343,7 +343,7 @@ public final class ReteSbarchi {
       for (final Unit u : x.getUnits()) {
         if (nations.contains(u.getOwner())
             && combattente(u)
-            && u.getUnitAttachment().getMovement(u.getOwner()) >= d) {
+            && Portata.movimento(proData.getData(), u, x) >= d) {
           out +=
               proData.getUnitValueMap().getInt(u.getType()) * (d == 1 ? 1.0 : cfg.pesoDistanza2());
         }

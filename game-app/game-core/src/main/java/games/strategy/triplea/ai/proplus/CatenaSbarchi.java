@@ -954,7 +954,7 @@ public final class CatenaSbarchi {
           continue;
         }
         final int d = data.getMap().getDistance(x, t, air);
-        if (d >= 0 && d <= u.getUnitAttachment().getMovement(ally)) {
+        if (d >= 0 && d <= Portata.movimento(data, u, x)) {
           out.add(u);
         }
       }

@@ -361,7 +361,7 @@ public final class DifesaAerea {
       }
       int n = 0;
       for (final var e : bombers.entrySet()) {
-        final int range = e.getKey().getUnitAttachment().getMovement(e.getKey().getOwner());
+        final int range = Portata.movimento(data, e.getKey(), e.getValue());
         final int d = data.getMap().getDistance(e.getValue(), t);
         if (d >= 0 && d <= range) {
           n++;

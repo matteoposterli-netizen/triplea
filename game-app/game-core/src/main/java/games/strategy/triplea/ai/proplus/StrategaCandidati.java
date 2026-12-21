@@ -837,7 +837,7 @@ public final class StrategaCandidati {
       final int any = map.getDistance(x, t);
       for (final Unit u :
           x.getMatches(Matches.unitIsOwnedBy(p).and(Matches.unitIsNotInfrastructure()))) {
-        final int move = u.getUnitAttachment().getMovement(p);
+        final int move = Portata.movimento(data, u, x);
         if (Matches.unitIsLand().test(u) && land >= 1 && land <= Math.min(2, move)) {
           list.add(u);
         } else if (Matches.unitIsAir().test(u) && any >= 1 && any <= move) {
@@ -855,7 +855,7 @@ public final class StrategaCandidati {
       final int land = x.isWater() ? -1 : map.getDistance(x, t, Matches.territoryIsLand());
       final int any = map.getDistance(x, t);
       for (final Unit u : x.getMatches(Matches.unitIsNotInfrastructure().and(this::unitaNemica))) {
-        final int move = u.getUnitAttachment().getMovement(u.getOwner());
+        final int move = Portata.movimento(data, u, x);
         if (Matches.unitIsLand().test(u) && land >= 1 && land <= move) {
           list.add(u);
         } else if (Matches.unitIsAir().test(u)
@@ -1344,7 +1344,7 @@ public final class StrategaCandidati {
       final int land = map.getDistance(x, t, Matches.territoryIsLand());
       final int any = map.getDistance(x, t);
       for (final Unit u : x.getMatches(Matches.unitIsOwnedBy(p).and(attacca(p)))) {
-        final int move = Math.max(1, u.getUnitAttachment().getMovement(p));
+        final int move = Math.max(1, Portata.movimento(data, u, x));
         if (Matches.unitIsLand().test(u) && land >= 1) {
           best = Math.min(best, (land + move - 1) / move);
         } else if (!needLand && Matches.unitIsAir().test(u) && any >= 1) {
@@ -1369,7 +1369,7 @@ public final class StrategaCandidati {
       final int land = map.getDistance(x, t, Matches.territoryIsLand());
       final int any = map.getDistance(x, t);
       for (final Unit u : x.getMatches(Matches.unitIsOwnedBy(p).and(attacca(p)))) {
-        final int move = Math.max(1, u.getUnitAttachment().getMovement(p));
+        final int move = Math.max(1, Portata.movimento(data, u, x));
         if (Matches.unitIsLand().test(u) && land >= 1 && land <= move * k) {
           list.add(u);
         } else if (Matches.unitIsAir().test(u) && any >= 1 && any <= move / 2 + move * (k - 1)) {

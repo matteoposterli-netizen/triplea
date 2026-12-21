@@ -536,7 +536,7 @@ public final class OperazioniCongiunte {
           map.getDistance(t, target, x -> x.equals(target) || friendly.test(x));
       final int airDistance = map.getDistance(t, target);
       for (final Unit u : t.getMatches(Matches.unitIsOwnedBy(ally).and(attacks(ally)))) {
-        final int move = Math.max(1, u.getUnitAttachment().getMovement(ally));
+        final int move = Math.max(1, Portata.movimento(u.getData(), u, t));
         if (Matches.unitIsAir().test(u)) {
           // step C1-bis: a plane counts for a later round only if it can strike the target from
           // where it is now (the engine holds it there until the step); a plane that should fly
@@ -576,7 +576,7 @@ public final class OperazioniCongiunte {
       }
       for (final Unit t :
           z.getMatches(Matches.unitIsOwnedBy(ally).and(OperazioniAnfibie::isTransport))) {
-        final int move = t.getUnitAttachment().getMovement(ally);
+        final int move = Portata.movimento(t.getData(), t, z);
         int room = t.getUnitAttachment().getTransportCapacity();
         for (final Unit c : t.getTransporting()) {
           if (Matches.unitIsOwnedBy(ally).test(c) && attacks(ally).test(c) && !units.contains(c)) {
@@ -635,7 +635,10 @@ public final class OperazioniCongiunte {
       return false;
     }
     final int d = from.equals(place) ? 0 : map.getDistance(from, place);
-    return d >= 0 && d <= Math.max(1, u.getUnitAttachment().getMovement(u.getOwner())) * rounds;
+    final int base = Math.max(1, u.getUnitAttachment().getMovement(u.getOwner()));
+    // step PORTATA: the first round with the bonus where it starts
+    return d >= 0
+        && d <= Math.max(1, Portata.movimento(u.getData(), u, from)) + base * (rounds - 1);
   }
 
   /** {@code units} of {@code owner} without the guard its own capitals need (as the operations). */
@@ -695,7 +698,7 @@ public final class OperazioniCongiunte {
                   .and(Matches.unitIsNotInfrastructure())
                   .and(Matches.unitIsAaForAnything().negate())
                   .and(u -> u.getUnitAttachment().getDefense(p) > 0)
-                  .and(u -> d > 0 && d <= Math.min(2, u.getUnitAttachment().getMovement(p))));
+                  .and(u -> d > 0 && d <= Math.min(2, Portata.movimento(u.getData(), u, from))));
       final List<Unit> free = new ArrayList<>(units);
       free.removeAll(reserved);
       land.addAll(isCapital(from, p) && from.isOwnedBy(p) ? guardCapital(from, free, p) : free);
@@ -711,7 +714,7 @@ public final class OperazioniCongiunte {
               Matches.unitIsOwnedBy(p)
                   .and(Matches.unitIsAir())
                   .and(u -> u.getUnitAttachment().getDefense(p) > 0)
-                  .and(u -> d > 0 && d <= u.getUnitAttachment().getMovement(p)))
+                  .and(u -> d > 0 && d <= Portata.movimento(u.getData(), u, x)))
           .stream()
           .filter(u -> !reserved.contains(u))
           .forEach(air::add);
@@ -867,7 +870,7 @@ public final class OperazioniCongiunte {
           if (u.getUnitAttachment().getAttack(opener) <= 0) {
             continue;
           }
-          final int move = Math.max(1, u.getUnitAttachment().getMovement(opener));
+          final int move = Math.max(1, Portata.movimento(u.getData(), u, t));
           final int dist =
               def.raccoltaApre().stream()
                   .map(map::getTerritoryOrNull)
@@ -2643,7 +2646,7 @@ public final class OperazioniCongiunte {
           map.getDistance(t, target, x -> x.equals(target) || friendly.test(x));
       final int airDistance = map.getDistance(t, target);
       for (final Unit u : t.getMatches(Matches.unitIsOwnedBy(ally).and(attacks(ally)))) {
-        final int move = u.getUnitAttachment().getMovement(ally);
+        final int move = Portata.movimento(u.getData(), u, t);
         if (Matches.unitIsAir().test(u)) {
           if (airDistance + landingDistance <= move) {
             units.add(u);
@@ -2675,7 +2678,7 @@ public final class OperazioniCongiunte {
       }
       for (final Unit t :
           z.getMatches(Matches.unitIsOwnedBy(ally).and(OperazioniAnfibie::isTransport))) {
-        final int move = t.getUnitAttachment().getMovement(ally);
+        final int move = Portata.movimento(t.getData(), t, z);
         final int dist =
             unloadZones.stream()
                 .mapToInt(u -> u.equals(z) ? 0 : map.getDistance(z, u, Matches.territoryIsWater()))
@@ -3286,7 +3289,7 @@ public final class OperazioniCongiunte {
         landing = Math.min(landing, map.getDistance(target, t));
       }
     }
-    return d + landing <= Math.max(1, u.getUnitAttachment().getMovement(u.getOwner()));
+    return d + landing <= Math.max(1, Portata.movimento(u.getData(), u, from));
   }
 
   /**
@@ -3437,7 +3440,7 @@ public final class OperazioniCongiunte {
       return known;
     }
     final BigDecimal full =
-        BigDecimal.valueOf(Math.max(1, u.getUnitAttachment().getMovement(u.getOwner())));
+        BigDecimal.valueOf(Math.max(1, Portata.movimento(u.getData(), u, from)));
     final boolean ok =
         (Matches.unitIsAir().test(u) && arriviSicuri(u, from, places, full).findFirst().isPresent())
             || passiSicuri(u, from, places, full).findFirst().isPresent();

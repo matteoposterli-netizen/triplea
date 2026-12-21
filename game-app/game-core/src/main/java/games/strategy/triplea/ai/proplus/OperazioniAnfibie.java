@@ -1429,7 +1429,7 @@ public final class OperazioniAnfibie {
                 Matches.unitIsOwnedBy(partner)
                     .and(OperazioniAnfibie::isWarship)
                     .and(Matches.unitIsCarrier().negate()))) {
-          if (d >= 0 && u.getUnitAttachment().getMovement(partner) >= d && !list.contains(u)) {
+          if (d >= 0 && Portata.movimento(u.getData(), u, t) >= d && !list.contains(u)) {
             list.add(u);
           }
         }
