@@ -65,7 +65,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 19/12: step SBARCHI ESPOSTI (Moscow by R8 29% vs 42%, wins unchanged)
           "sbarchi_esposti",
           // 20/12: step PRESIDIO ALLEATO (Egypt held more, wins unchanged)
-          "presidio_alleato");
+          "presidio_alleato",
+          // 22/12: step SPOLA (idle US transports -40%, Rome falls 31% -> 60%, wins unchanged)
+          "spola");
 
   private @TempDir Path profile;
 

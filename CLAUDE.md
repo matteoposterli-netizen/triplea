@@ -8222,3 +8222,15 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Olanda, Germania occidentale 3-4 unita' a partita. Esiti: 387 scarichi, 765 zone non sicure, 31 non regge; nel 72%
   dei turni nessuna testa di ponte a portata. Non entra nelle caselle. Correzione possibile (non approvata): solo
   teste di ponte verso Parigi/Germania/Italia e scorta alla zona di scarico invece di rinunciare.
+
+#### Spola nella base (22/12, Matteo: "Punto 1 ok mettilo in prod tra le leve di base")
+- `spola` entra in `Stratega.ALLEATI_CONSIGLIATI` (quindi anche ALLEATI_FORTI); non nell'Asse (per l'Italia 0 carichi).
+  Profilo: `ProfiloStratega.KEY_SPOLA`, `setAlleatiConsigliati` la accende, migrazione dei profili PF1 salvati con la
+  casella Alleati accesa (come presidio_alleato); `Stratega` la legge dal profilo. Test aggiornati: `SpolaTest`,
+  `PannelloConsigliatiTest` (EIGHT + "spola"). Suite Pro+ 506 test, solo HardNeutralityGoldenTest (noto).
+- Da ora le misure con caselle "Allies=si" includono la spola: il K0 futuro = vecchio SP.
+- Orchestratore ovest: con la spola di base gli resta solo trattenere i convogli (base + niente sbarco dopo
+  l'attesa); resta spento. Analisi forze (6120 sbarchi USA in Europa, 900 partite): tenuta al turno dopo 21% (1-5
+  truppe), 38% (6-10), 54% (11-15), 59% (21-30), 73% (>30); Normandia 79% con >=16, Olanda/Germania occ./Italia
+  nord <= 41% anche con >=16. Minaccia sulla zona di scarico >100 TUV in ~40% dei casi (scorta media 84, 2.3
+  trasporti persi). Acquisti USA R1-12: terra 28%, trasporti 28%, aerei 25%, navi 18% (~4-5 truppe/turno).

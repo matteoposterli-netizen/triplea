@@ -97,9 +97,9 @@ import java.util.Optional;
  *       PressioneOvest}).
  *   <li>{@link #ORCHESTRATORE_OVEST} (step ORCHESTRATORE OVEST, 21/12: OFF, in no box): the phase
  *       of the USA on the western front every round, pressure or landing ({@link FronteOvest}).
- *   <li>{@link #SPOLA} (step SPOLA, 21/12: OFF, in no box): the empty transports of the USA, the UK
- *       and Italy go back toward the nearest port whose free troops fill them, stopping only in
- *       safe zones ({@link Spola}).
+ *   <li>{@link #SPOLA} (step SPOLA, 21/12: OFF; 22/12 in the Allies box): the empty transports of
+ *       the USA, the UK and Italy go back toward the nearest port whose free troops fill them,
+ *       stopping only in safe zones ({@link Spola}).
  *   <li>{@link #RINFORZO_A_TERRA} (step RINFORZO A TERRA, 22/12: OFF, in no box): the loaded US
  *       transports left on board unload on an allied bridgehead next to the targets if it holds and
  *       the unload zone is safe; the advance by land is Hard's ({@link RinforzoATerra}).

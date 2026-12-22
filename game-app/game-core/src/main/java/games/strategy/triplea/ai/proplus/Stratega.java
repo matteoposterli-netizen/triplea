@@ -173,7 +173,8 @@ public final class Stratega {
    * no measurable effect for the Allies, Axis wins 45 vs 43 on 100 games each, p 0.89) + {@code
    * sbarchi_esposti} (19/12, Matteo: Axis wins unchanged 240 vs 239 on 300, Moscow by R8 29% vs
    * 42%, p 0.002) + {@code presidio_alleato} (20/12, Matteo: Egypt allied at R6 79% vs 71%, p 0.02;
-   * Allied wins 72 vs 78 on 300, not significant).
+   * Allied wins 72 vs 78 on 300, not significant) + {@code spola} (22/12, Matteo: idle US
+   * transports R8 12.0 -> 7.0, Rome falls 31% -> 60%, Allied wins 21% vs 21% on 300).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -190,7 +191,8 @@ public final class Stratega {
           StrategaInterruttori.RIPARAZIONI_MISURATE,
           StrategaInterruttori.CACCIA_INTERCETTORI,
           StrategaInterruttori.SBARCHI_ESPOSTI,
-          StrategaInterruttori.PRESIDIO_ALLEATO);
+          StrategaInterruttori.PRESIDIO_ALLEATO,
+          StrategaInterruttori.SPOLA);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
@@ -393,6 +395,10 @@ public final class Stratega {
     // 20/12: "Alleati consigliati" also has presidio_alleato (step PRESIDIO ALLEATO)
     if ("Allies".equals(alliance.get()) && profile.presidioAlleato()) {
       wanted.add(StrategaInterruttori.PRESIDIO_ALLEATO);
+    }
+    // 22/12: "Alleati consigliati" also has spola (step SPOLA)
+    if ("Allies".equals(alliance.get()) && profile.spola()) {
+      wanted.add(StrategaInterruttori.SPOLA);
     }
     // 16/12: both boxes also have the air defence (step DIFESA AEREA); the Axis with
     // niente_neutrali

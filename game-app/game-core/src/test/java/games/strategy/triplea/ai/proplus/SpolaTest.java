@@ -8,8 +8,8 @@ import games.strategy.triplea.xml.TestMapGameData;
 import org.junit.jupiter.api.Test;
 
 /**
- * Step SPOLA: the data, the switch off by default and in no box, the pure rules (free load of a
- * port, a port worth the trip, the stop along the route).
+ * Step SPOLA: the data, the switch off by default and in the Allies' box, the pure rules (free load
+ * of a port, a port worth the trip, the stop along the route).
  */
 class SpolaTest {
   private final GameData data = TestMapGameData.GLOBAL1940.getGameData();
@@ -24,8 +24,10 @@ class SpolaTest {
     assertThat(c.soloPatriaConOrchestratore()).isTrue();
     assertThat(StrategaInterruttori.SPOLA.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of("spola")).contains(StrategaInterruttori.SPOLA);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.SPOLA);
-    assertThat(Stratega.ALLEATI_FORTI).doesNotContain(StrategaInterruttori.SPOLA);
+    // 22/12, Matteo: in the "Alleati consigliati" box (not in the Axis one)
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.SPOLA);
+    assertThat(Stratega.ALLEATI_FORTI).contains(StrategaInterruttori.SPOLA);
+    assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(StrategaInterruttori.SPOLA);
     for (final String n : new String[] {"Americans", "British", "Italians", "Germans"}) {
       final GamePlayer p = data.getPlayerList().getPlayerId(n);
       assertThat(Spola.attiva(data, p)).isFalse();
