@@ -1,0 +1,27 @@
+{
+  "descrizione": "Step FRONTE COMUNE (22/12, Matteo). Interruttore fronte_comune, spento, in nessuna casella finche' non vince la misura. USA: 4-5 trasporti pieni pronti a partire al R4, poi 3 in piu' a turno fino a 10 sempre in mare (ricomprati se affondati); aviazione ferma a 7 aerei (3 bombardieri, 2 caccia per la portaerei, 2 tattici); scorta propria fino a scorta_usa TUV; tutto il resto in truppe di terra per riempire la spola. Regno Unito: quota_ovest del reddito al fronte ovest (navi di scorta finche' la scorta comune vicino a Londra e' sotto scorta_comune, piazzate a Londra se la zona regge, altrimenti in Canada; il resto della quota in truppe a Londra); il resto del reddito resta a Hard. Nel non combattimento il Regno Unito porta le sue navi a coprire i convogli carichi USA esposti, se cosi' reggono. La base (Londra o Gibilterra) e la direzione non sono fisse: le sceglie lo sbarco concentrato con valore e sicurezza (scramble compreso con scramble_difesa).",
+  "usa": {"valore": "Americans", "perche": "la nazione della spola atlantica"},
+  "regno_unito": {"valore": "British", "perche": "la nazione che scorta e rinforza lo sbarco USA"},
+  "parametri": {
+    "trasporti_per_round": {"valore": {"1": 3, "2": 5, "3": 5, "4": 8, "5": 10}, "perche": "Matteo (22/12): 4-5 trasporti pieni partono al R4 (comprati R1-R3, piazzati in tempo), poi 3 a turno fino a 10. Obiettivo di trasporti posseduti alla fine dell'acquisto di quel round"},
+    "trasporti_massimi": {"valore": 10, "perche": "Matteo: circa 10 trasporti che fanno la spola"},
+    "max_trasporti_turno": {"valore": 3, "perche": "Matteo: 3 a turno"},
+    "aerei_usa": {"valore": {"bomber": 3, "fighter": 2, "tactical_bomber": 2}, "perche": "Matteo (22/12): 3 bombardieri, 2 caccia e 2 strategici/tattici sempre sul tabellone, poi basta aviazione"},
+    "max_aerei_turno": {"valore": 1, "perche": "scelto: un aereo a turno, i soldi vanno prima a trasporti e truppe"},
+    "scorta_usa": {"valore": 80, "perche": "parte USA della scorta comune: portaerei, corazzata, 3-4 cacciatorpediniere con l'incrociatore iniziale (piano del 22/12)"},
+    "scorta_comune": {"valore": 120, "perche": "analisi dei 6120 sbarchi USA (22/12): oltre 100 TUV di minaccia sulla zona di scarico la scorta media di 84 perdeva 2.3 trasporti; obiettivo 120-150"},
+    "max_scorta_turno": {"valore": 1, "perche": "scelto: una nave di scorta a turno per nazione"},
+    "terra_senza_scorta": {"valore": ["infantry", "artillery"], "perche": "Matteo (22/12): finche' la scorta comune non c'e', sui trasporti fante + artiglieria (supporto offensivo, 7 PU a carico)"},
+    "terra_con_scorta": {"valore": ["infantry", "armour"], "perche": "Matteo (22/12): quando la scorta comune c'e', fante + carro (la combinazione migliore, 9 PU a carico)"},
+    "fabbrica_usa": {"valore": "Eastern United States", "perche": "l'unica fabbrica USA sulla costa atlantica (zona 101)"},
+    "piazzamento_usa": {"valore": ["Eastern United States", "Central United States"], "perche": "truppe vicino al porto; quando la costa e' piena, il centro (un turno a piedi)"},
+    "quota_ovest": {"valore": 50, "perche": "Matteo (22/12): meta' del reddito inglese al fronte di Londra/Francia, l'altra meta' a Egitto, Mediterraneo e India. E' anche la quota riservata al piano negli acquisti inglesi (la difesa di Londra in pericolo vero resta piena)"},
+    "piazzamento_navi_uk": {"valore": ["United Kingdom", "Quebec"], "perche": "Matteo (22/12): le navi a Londra, ma se li' verrebbero distrutte dai tedeschi in Canada (Quebec, fabbrica minore, zona 106) e poi a Londra quando fanno massa. Il piazzamento sceglie la zona non esposta"},
+    "fabbrica_truppe_uk": {"valore": "United Kingdom", "perche": "le truppe inglesi per lo sbarco comune partono da Londra"},
+    "zona_base": {"valore": "110 Sea Zone", "perche": "la zona di Londra: si conta la scorta inglese vicina"},
+    "raggio_base": {"valore": 3, "perche": "navi inglesi entro 3 zone da Londra (Atlantico del nord, Manica, Mare del Nord)"},
+    "soglia_rischio": {"valore": 40, "perche": "come la spola e la rete: il convoglio e' coperto se l'attacco realistico del nemico vince al massimo il 40%"},
+    "quota_piano_usa": {"valore": 90, "perche": "partita di prova del 22/12: senza riserva la difesa di Hard spendeva 15 dei 35 PU del R1 in patria e la portaerei non entrava; la difesa resta piena solo se una fabbrica o la capitale rischiano davvero (minimumShare)"},
+    "max_gruppi_scorta": {"valore": 4, "perche": "scelto: al massimo 4 navi (con i loro aerei) mandate a coprire un convoglio in un turno"}
+  }
+}

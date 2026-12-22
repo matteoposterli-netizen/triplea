@@ -146,7 +146,9 @@ public final class RegistroDecisioni {
           // step SPOLA
           "spola_trasporti",
           // step RINFORZO A TERRA
-          "rinforzo_a_terra");
+          "rinforzo_a_terra",
+          // step FRONTE COMUNE
+          "fronte_comune");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
@@ -283,6 +285,11 @@ public final class RegistroDecisioni {
           // step RINFORZO A TERRA
           "RINFORZO_A_TERRA",
           "RINFORZO_A_TERRA_NESSUNO",
+          // step FRONTE COMUNE
+          "FRONTE_COMUNE_ACQUISTI_USA",
+          "FRONTE_COMUNE_ACQUISTI_UK",
+          "FRONTE_COMUNE_SCORTA",
+          "FRONTE_COMUNE_SCORTA_NESSUNA",
           // step P5
           "PIANO_NEUTRALE",
           "PIANO_PRIMO_TURNO",

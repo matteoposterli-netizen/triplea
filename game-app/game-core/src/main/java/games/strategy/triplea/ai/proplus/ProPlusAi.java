@@ -886,6 +886,21 @@ public class ProPlusAi extends ProAi {
         ProLogger.warn(LOG_PREFIX + "P9 bridgehead failed: " + e);
       }
     }
+    // step FRONTE COMUNE: the British ships cover the loaded US convoys (switch off: nothing)
+    if (FronteComune.attivo(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        final java.util.Set<games.strategy.engine.data.Unit> before =
+            new java.util.LinkedHashSet<>(held);
+        before.addAll(tuning.heldUnits(getProData()));
+        held.addAll(FronteComune.scortaConvogli(getProData(), getCalc(), moveDel, before));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "fronte comune failed: " + e);
+      }
+    }
     // step P12: Italy's capital, sea task and east; the German units in Italy for its capital
     if (LeveItalia.alcuna(data, player)) {
       try {

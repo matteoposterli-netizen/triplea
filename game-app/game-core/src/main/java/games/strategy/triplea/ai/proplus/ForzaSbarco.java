@@ -932,10 +932,41 @@ public final class ForzaSbarco {
     if (att.isEmpty()) {
       return 0;
     }
-    if (def.isEmpty()) {
+    final List<Unit> all = conScramble(proData, z, def);
+    if (all.isEmpty()) {
       return 100;
     }
-    return calc.calculateBattleResults(proData, z, att, def, List.of()).getWinPercentage();
+    return calc.calculateBattleResults(proData, z, att, all, List.of()).getWinPercentage();
+  }
+
+  /**
+   * Step SCRAMBLE (switch {@code scramble_difesa}): {@code def} of a sea zone plus the allied
+   * planes that can scramble to it by the map's rules ({@link AlleatiR5#scramble}); unchanged off,
+   * on land or when {@code def} is not on the player's side.
+   */
+  static List<Unit> conScramble(final ProData proData, final Territory z, final List<Unit> def) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    if (z == null || !z.isWater() || !scrambleDifesa(data, player)) {
+      return def;
+    }
+    if (def.stream().anyMatch(u -> !u.isOwnedBy(player) && !player.isAllied(u.getOwner()))) {
+      return def;
+    }
+    final List<Unit> out = new ArrayList<>(def);
+    AlleatiR5.scramble(data, player, z).stream().filter(u -> !out.contains(u)).forEach(out::add);
+    return out;
+  }
+
+  /** Whether the switch {@code scramble_difesa} is on for {@code player}'s alliance. */
+  static boolean scrambleDifesa(final GameState data, @Nullable final GamePlayer player) {
+    if (player == null || data == null) {
+      return false;
+    }
+    return Stratega.gioca(data, player)
+        && ProPlusSettings.allianceOf(data, player)
+            .map(a -> StrategaInterruttori.SCRAMBLE_DIFESA.acceso(data.getProperties(), a))
+            .orElse(false);
   }
 
   /** Whether the planes among {@code fleet} + {@code extra} fit the carriers there. */

@@ -493,10 +493,14 @@ public final class ProPlusTuning implements ProTuning {
     // step ALLEATI FORTI: the mandatory bombers on top of every other order (switch off: nothing)
     // step DIFESA AEREA: the mandatory fighters at the threatened factory (switch off: nothing)
     // step CATENA DI SBARCHI: transports / troops sized on the shuttle (switch off: nothing)
-    return CatenaSbarchi.ordini(
+    // step FRONTE COMUNE: the US orders replace the others, the UK's come first (switch off:
+    // nothing)
+    return FronteComune.ordini(
         proData,
-        DifesaAerea.ordini(
-            proData, BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData))));
+        CatenaSbarchi.ordini(
+            proData,
+            DifesaAerea.ordini(
+                proData, BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData)))));
   }
 
   private Optional<ProPurchaseOrders> purchaseOrdersBase(final ProData proData) {

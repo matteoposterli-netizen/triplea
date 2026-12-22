@@ -8234,3 +8234,22 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   truppe), 38% (6-10), 54% (11-15), 59% (21-30), 73% (>30); Normandia 79% con >=16, Olanda/Germania occ./Italia
   nord <= 41% anche con >=16. Minaccia sulla zona di scarico >100 TUV in ~40% dei casi (scorta media 84, 2.3
   trasporti persi). Acquisti USA R1-12: terra 28%, trasporti 28%, aerei 25%, navi 18% (~4-5 truppe/turno).
+
+#### Step SCRAMBLE + FRONTE COMUNE (22/12 sera, Matteo: "vai con opzione 1 e 2 e poi parti con le simulazioni")
+- `scramble_difesa` (spento, nessuna casella): `ForzaSbarco.vittoria` (tutti i controlli di sicurezza di zone di mare
+  di Pro+: spola, sbarchi, raduno, teste di ponte) aggiunge ai difensori gli aerei alleati che possono fare scramble
+  (`AlleatiR5.scramble`, regola della mappa): prima i caccia di Londra/Scozia non contavano e Londra sembrava
+  insicura. Test `ScrambleDifesaTest` (110 Sea Zone: 2 caccia britannici + 1 francese).
+- `fronte_comune` (spento, nessuna casella), `FronteComune` + `fronte-comune.json`:
+  - acquisti USA (sostituiscono gli altri ordini): trasporti all'obiettivo del round (3,5,5,8,10; max 3/turno,
+    ricomprati se affondati), 1 nave di scorta/turno finche' la scorta USA < 80 TUV (portaerei, poi corazzata,
+    poi cacciatorpediniere), 1 aereo/turno fino a 3 bombardieri + 2 caccia + 2 tattici, il resto in coppie di
+    terra: fante+artiglieria finche' la scorta comune (USA + navi UK entro 3 zone da 110) < 120 TUV, poi fante+carro
+    (Matteo). Riserva del piano 90% (minimumShare): senza, la difesa di Hard spendeva 15 dei 35 PU del R1.
+  - acquisti UK (prima degli altri ordini, riserva = quota_ovest 50%): 1 nave di scorta se la scorta comune e'
+    sotto 120 (piazzamento Londra se non esposta, altrimenti Quebec), il resto della meta' in coppie a Londra.
+  - non combattimento UK: le navi inglesi coprono i convogli USA carichi dove il nemico vince > 40% (scramble
+    compreso), solo se cosi' reggono; non lasciano soli i trasporti inglesi.
+  - base e direzione: nessuna regola fissa, restano allo sbarco concentrato (valore e sicurezza).
+- Misura notturna 22-23/12: K0 (consigliati con spola), SC (+scramble_difesa), FC (+scramble_difesa+fronte_comune),
+  semi 5529-5828 = 900 partite. Prossimo seme libero 5829.
