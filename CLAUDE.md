@@ -8174,3 +8174,26 @@ scattare le leve opportune a seconda del contesto"; poi: base Londra o Gibilterr
   2 tattici): problema diverso, della decisione di sbarco, non del viaggio.
 - La run spola (50884370351) e' stata annullata dal nuovo invio. Nuova misura notturna `[completa]`: K0/SP/OS, semi
   5229-5528 = 900 partite in tre blocchi. Prossimo seme libero 5529.
+
+#### Risultati misura notturna spola (run 50894523037, 22/12/2026, 900 partite, 0 errori)
+300 partite per configurazione, semi 5229-5528. K0 = consigliati; SP = + spola (Asse/Italia e Alleati);
+OS = SP + orchestratore_ovest. Valori medi; z tra K0 e SP/OS.
+| | K0 | SP | OS |
+|---|---|---|---|
+| Vittoria Alleati | 21% | 21% | 24% (z~0.9, non significativo) |
+| Roma cade | 31% (R16.0) | 60% (R11.7) | 65% (R11.0) (z~7) |
+| Berlino cade | 22% | 21% | 24% |
+| Mosca cade | 81% (R10.7) | 81% | 78% |
+| Parigi liberata | 53% (R10.8) | 64% (R9.4) | 62% (R9.9) (z~2.7) |
+| Trasporti USA inattivi R8 | 12.0 | 7.0 | 7.5 |
+| Unita' USA in mare R8 | 1.6 | 9.1 | 8.0 |
+| Unita' USA sbarcate R1-12 | 44.6 | 45.0 | 42.1 |
+| Unita' UK sbarcate R1-12 | 23.5 | 28.3 | 28.9 |
+| Trasporti USA persi (cum. R12) | 0.68 | 0.82 | 0.69 |
+| Tedeschi a ovest R8 | 24.6 | 22.6 | 21.9 |
+Lettura: la spola funziona come meccanica (inattivi -40%, perdite invariate, tappe rischiose rare: USA 0.13/turno,
+UK 0.49) e sposta molto il Mediterraneo (Roma), ma non cambia l'esito: l'Asse vince ancora ~78% via Mosca.
+L'orchestratore non aggiunge nulla oltre la spola. Nuovo collo di bottiglia: da R8 gli USA tengono 8-9 unita'
+a bordo senza sbarcarle (sbarchi totali uguali a K0). Italia: spola senza effetto (0 carichi, nessuna truppa ai porti).
+Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) e l'esposizione nella zona di scarico
+(caso Tobruk, 7 trasporti persi in zona 96 nella partita di prova). Prossimo seme libero 5529.
