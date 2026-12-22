@@ -8215,3 +8215,10 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Equatorial Africa verso Egitto in mano all'Asse), due teste di ponte in Francia scartate per zona non sicura.
 - Misura `[completa]`: SR = SP + rinforzo_a_terra sugli stessi semi 5229-5528 (300 partite), confronto con SP della
   run 50894523037. Prossimo seme libero 5529.
+- Esito misura SR (run 51059804584, 300 partite semi 5229-5528, 0 errori) contro SP della run 50894523037, stessi
+  semi: vittorie Alleati 21% / 21%; Roma cade 60% / 58%; Berlino 21% / 21%; Mosca 81% / 82%; Parigi liberata 64% /
+  58%; unita' USA in mare R8 9.1 / 7.4; unita' USA sbarcate R1-12 45.0 / 46.7. La leva scarica 11.3 unita' a
+  partita ma per due terzi in Marocco e Africa (Morocco, French West/Equatorial Africa, Belgian Congo); in Francia,
+  Olanda, Germania occidentale 3-4 unita' a partita. Esiti: 387 scarichi, 765 zone non sicure, 31 non regge; nel 72%
+  dei turni nessuna testa di ponte a portata. Non entra nelle caselle. Correzione possibile (non approvata): solo
+  teste di ponte verso Parigi/Germania/Italia e scorta alla zona di scarico invece di rinunciare.
