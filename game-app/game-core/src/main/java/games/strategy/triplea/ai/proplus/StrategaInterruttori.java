@@ -100,6 +100,9 @@ import java.util.Optional;
  *   <li>{@link #SPOLA} (step SPOLA, 21/12: OFF, in no box): the empty transports of the USA, the UK
  *       and Italy go back toward the nearest port whose free troops fill them, stopping only in
  *       safe zones ({@link Spola}).
+ *   <li>{@link #RINFORZO_A_TERRA} (step RINFORZO A TERRA, 22/12: OFF, in no box): the loaded US
+ *       transports left on board unload on an allied bridgehead next to the targets if it holds and
+ *       the unload zone is safe; the advance by land is Hard's ({@link RinforzoATerra}).
  *   <li>{@link #RIPARAZIONI_MISURATE}, {@link #CACCIA_INTERCETTORI} (step DIFESA AEREA, defaults
  *       from {@code difesa-aerea.json}: OFF, per alliance, Axis and Allies): only the repair the
  *       placement needs; fighters that intercept the raids and stay at the bombed factories ({@link
@@ -158,7 +161,8 @@ public enum StrategaInterruttori {
   RETE_PESATA("rete_pesata", false),
   MINACCIA_OVEST("minaccia_ovest", false),
   ORCHESTRATORE_OVEST("orchestratore_ovest", false),
-  SPOLA("spola", false);
+  SPOLA("spola", false),
+  RINFORZO_A_TERRA("rinforzo_a_terra", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

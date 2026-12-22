@@ -8197,3 +8197,21 @@ L'orchestratore non aggiunge nulla oltre la spola. Nuovo collo di bottiglia: da 
 a bordo senza sbarcarle (sbarchi totali uguali a K0). Italia: spola senza effetto (0 carichi, nessuna truppa ai porti).
 Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) e l'esposizione nella zona di scarico
 (caso Tobruk, 7 trasporti persi in zona 96 nella partita di prova). Prossimo seme libero 5529.
+
+#### Step RINFORZO A TERRA (22/12, Matteo: "sbarcare o su un terreno nuovo oppure rinforzando uno gia' tenuto e poi da terra raggiungere gli obiettivi")
+- Analisi (SP, 300 partite, R6-12): 1506 RADUNO USA (9.6 unita' a bordo in media), 84% in zona 104 (davanti a
+  Spagna/Portogallo) e 91 (Marocco). Cause: si sbarca solo su terra nemica con vittoria >= 70%; mai su terra amica;
+  lo sbarco dopo l'attesa e' raro (46 volte) perche' la rete lo filtra (RETE_RINVIO 267, RETE_ESPOSTA 201 nei turni
+  di raduno). Nel 45% delle unita'-turno in attesa una costa occidentale alleata era a un passo.
+- Nuova classe `RinforzoATerra` (interruttore `rinforzo_a_terra`, spento, in nessuna casella; dati
+  `proplus/strategia/rinforzo-a-terra.json`): nel non combattimento di `SbarcoConcentrato`, prima del raduno, i
+  trasporti carichi rimasti a bordo scaricano su una testa di ponte alleata costiera entro `distanza_massima` 2
+  territori di terra da bersagli validi (Matteo: "non e' necessario che confini ma che sia abbastanza vicino");
+  valore = somma di `SbarcoConcentrato.valore` / distanza; ammessa se dopo lo scarico `CatenaSbarchi.tenuta` da'
+  ripresa Asse <= 50 e la zona di scarico ha rischio `Spola.rischi` <= 40 (lezione di Tobruk). Non nella fase di
+  pressione dell'orchestratore. `CatenaSbarchi.zonaVerso` ora package. Registro: tipo `rinforzo_a_terra`, motivi
+  `RINFORZO_A_TERRA`, `RINFORZO_A_TERRA_NESSUNO`. Test `RinforzoATerraTest` (3).
+- Partite di prova locali (semi 5229 10 round, 5230 12 round): 0 errori; nel 5230 uno scarico (5 unita' in French
+  Equatorial Africa verso Egitto in mano all'Asse), due teste di ponte in Francia scartate per zona non sicura.
+- Misura `[completa]`: SR = SP + rinforzo_a_terra sugli stessi semi 5229-5528 (300 partite), confronto con SP della
+  run 50894523037. Prossimo seme libero 5529.

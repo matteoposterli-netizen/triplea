@@ -144,7 +144,9 @@ public final class RegistroDecisioni {
           // step ORCHESTRATORE OVEST
           "fronte_ovest",
           // step SPOLA
-          "spola_trasporti");
+          "spola_trasporti",
+          // step RINFORZO A TERRA
+          "rinforzo_a_terra");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
@@ -278,6 +280,9 @@ public final class RegistroDecisioni {
           "FASE_SBARCO",
           // step SPOLA
           "SPOLA_TURNO",
+          // step RINFORZO A TERRA
+          "RINFORZO_A_TERRA",
+          "RINFORZO_A_TERRA_NESSUNO",
           // step P5
           "PIANO_NEUTRALE",
           "PIANO_PRIMO_TURNO",

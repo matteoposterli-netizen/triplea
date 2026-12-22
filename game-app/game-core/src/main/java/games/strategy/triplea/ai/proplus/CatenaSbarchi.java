@@ -1235,7 +1235,7 @@ public final class CatenaSbarchi {
   }
 
   /** A free zone next to {@code t} the transport reaches this turn (its own zone first). */
-  private static Optional<Territory> zonaVerso(
+  static Optional<Territory> zonaVerso(
       final GameData data,
       final GamePlayer player,
       final Territory from,

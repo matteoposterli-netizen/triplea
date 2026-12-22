@@ -294,12 +294,11 @@ jobs:
                   # step SPOLA (21/12 sera, Matteo): K0 = consigliati, SP = + spola per Asse (Italia) e Alleati,
                   # OS = + spola + orchestratore_ovest; con la spola anche i convogli carichi si fermano solo in zone sicure.
                   # Semi 5229-5528 = 900 partite in tre blocchi (notte 21-22/12)
-                  catena = [("K0", "",
-                             "Consigliati"),
-                            ("SP", "+spola,Allies=spola",
-                             "Consigliati + spola"),
-                            ("OS", "+spola,Allies=spola+orchestratore_ovest",
-                             "Consigliati + spola + orchestratore ovest")]
+                  # step RINFORZO A TERRA (22/12, Matteo): SR = SP + rinforzo_a_terra (i convogli carichi senza
+                  # bersaglio che vinca scaricano su una testa di ponte alleata). Stessi semi 5229-5528 della
+                  # misura notturna: si confronta con SP di quella run (stesso codice a interruttore spento).
+                  catena = [("SR", "+spola,Allies=spola+rinforzo_a_terra",
+                             "Consigliati + spola + rinforzo a terra")]
                   include = [{"id": f"{c}-europa1940-spola-{c}-seme{seed}",
                               "nome": f"Spola {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,

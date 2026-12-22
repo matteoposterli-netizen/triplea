@@ -880,6 +880,12 @@ public final class SbarcoConcentrato {
         PressioneOvest.registraSpola(data, player, loadedNow);
       }
     }
+    // step RINFORZO A TERRA (22/12, Matteo): the force left on board unloads on an allied
+    // bridgehead next to the targets instead of waiting at sea (not in the orchestrator's pressure)
+    if (RinforzoATerra.attiva(data, player)
+        && !(FronteOvest.attivo(data, player) && FronteOvest.inPressione(data, st.ovest))) {
+      onBoard.removeAll(RinforzoATerra.esegui(proData, calc, del, onBoard, held));
+    }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
     final boolean rete = ReteSbarchi.attiva(data, player);
     Optional<Raduno> gather = raduno(proData, player, onBoard, where, cfg, rete);
