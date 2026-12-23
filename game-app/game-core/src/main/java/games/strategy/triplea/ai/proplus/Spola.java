@@ -409,6 +409,10 @@ public final class Spola {
           row);
     } catch (final RuntimeException e) {
       ProLogger.warn("Pro+ spola failed: " + e);
+      final JsonObject row = new JsonObject();
+      row.addProperty("errore", String.valueOf(e));
+      IndicazioniP6.registra(
+          data, player, TIPO, "SPOLA_ERRORE", "la spola del turno e' saltata per un errore", row);
     }
     return loadedNow;
   }
@@ -500,20 +504,30 @@ public final class Spola {
         out.put(z, 0.0);
         continue;
       }
-      final List<Unit> def = new ArrayList<>();
-      if (sample != null) {
-        def.add(sample);
-      }
-      for (final Unit u : z.getUnits()) {
-        if (player.isAllied(u.getOwner())
-            && Matches.unitIsSea().test(u)
-            && ForzaSbarco.copre(u.getUnitAttachment())) {
-          def.add(u);
-        }
-      }
-      out.put(z, ForzaSbarco.vittoria(proData, calc, z, att, def));
+      out.put(z, ForzaSbarco.vittoria(proData, calc, z, att, difensori(player, sample, z)));
     }
     return out;
+  }
+
+  /**
+   * The transport that stops in {@code zone} and the own and allied ships there, each once (fix of
+   * 23/12: when {@code sample} was already in the zone it counted twice, the battle calculator
+   * refused the list and the whole shuttle of the turn was lost).
+   */
+  static List<Unit> difensori(
+      final GamePlayer player, @Nullable final Unit sample, final Territory zone) {
+    final Set<Unit> def = new LinkedHashSet<>();
+    if (sample != null) {
+      def.add(sample);
+    }
+    for (final Unit u : zone.getUnits()) {
+      if (player.isAllied(u.getOwner())
+          && Matches.unitIsSea().test(u)
+          && ForzaSbarco.copre(u.getUnitAttachment())) {
+        def.add(u);
+      }
+    }
+    return new ArrayList<>(def);
   }
 
   private static Map<Unit, Territory> posizioni(final GameState data, final List<Unit> us) {

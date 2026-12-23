@@ -429,6 +429,7 @@ public final class AutoplayRunner {
     Files.createDirectories(root.resolve("assets"));
     ClientFileSystemHelper.setCodeSourceFolder(root);
     System.setProperty(GameRunner.TRIPLEA_HEADLESS, "true");
+    System.setProperty(games.strategy.triplea.ai.pro.logging.ProLogger.WARNINGS_TO_STDERR, "true");
     Files.createDirectories(diary);
     System.setProperty(DiarySettings.FOLDER_PROPERTY, diary.toString());
   }

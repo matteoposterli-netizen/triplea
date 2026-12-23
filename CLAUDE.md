@@ -8311,3 +8311,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   (-17,5 +-8,6); USA in Europa occidentale R8 1,4 contro 6,1 (-4,7 +-2,5); vittorie 5 e 6 su 30 (non significative).
   Il tetto fisso a 10 e' SCARTATO: con 10 trasporti ne tornano circa 3 per turno. La leva resta spenta. Idea non ancora fatta: tetto
   legato alle truppe (un trasporto nuovo solo se sulla costa resta carico che quelli in arrivo non portano, altrimenti truppe).
+- SPOLA SALTATA (23/12): `Spola.rischi` metteva due volte tra i difensori il trasporto campione quando era gia' nella zona; il
+  calcolatore di battaglia lanciava un'eccezione e la spola di TUTTO il turno saltava, in silenzio (ProLogger.warn non arriva alla
+  console headless). In K1: 28 turni su 66 dopo uno sbarco USA senza spola. Corretto (`Spola.difensori`, test), nuova riga
+  `SPOLA_ERRORE`, e nelle partite automatiche gli avvisi dell'AI vanno nel log con `[AI WARN]`. Gli esiti "0 errori" di K1/TT/PU/T2 non
+  vedevano queste eccezioni: quelle misure, tetto a 10 compreso, sono da rivedere. K2 = 30 partite, semi 5529-5558, contro K1.
+- Aperto: stessa eccezione in `Impegno` (revisione degli attacchi forzati), 2 volte in 2 partite locali.

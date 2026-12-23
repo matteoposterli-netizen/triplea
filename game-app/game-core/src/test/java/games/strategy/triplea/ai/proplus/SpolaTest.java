@@ -73,6 +73,20 @@ class SpolaTest {
     assertThat(booked.values().stream().filter(c -> c.port() == central)).hasSize(1);
   }
 
+  /** 23/12: a transport already in the zone counted twice and the shuttle of the turn was lost. */
+  @Test
+  void theTransportAlreadyInTheZoneDefendsOnce() {
+    final Unit sample = ForzaSbarco.trasporti(data, player("Americans")).get(0);
+    final Territory zone =
+        data.getMap().getTerritories().stream()
+            .filter(t -> t.getUnits().contains(sample))
+            .findFirst()
+            .orElseThrow();
+    assertThat(Spola.difensori(player("Americans"), sample, zone))
+        .contains(sample)
+        .doesNotHaveDuplicates();
+  }
+
   private Spola.Porto porto(
       final String name, final Territory zone, final int production, final int troops) {
     return new Spola.Porto(

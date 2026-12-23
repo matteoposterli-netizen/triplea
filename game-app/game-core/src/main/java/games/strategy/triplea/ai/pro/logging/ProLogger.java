@@ -8,7 +8,13 @@ import javax.annotation.Nullable;
 public final class ProLogger {
   private ProLogger() {}
 
+  /** Automatic games set it: the warnings also go to the game's log (off: only to the window). */
+  public static final String WARNINGS_TO_STDERR = "triplea.ai.warn.stderr";
+
   public static void warn(final String message) {
+    if (Boolean.getBoolean(WARNINGS_TO_STDERR)) {
+      System.err.println("[AI WARN] " + message);
+    }
     log(Level.WARNING, message);
   }
 
