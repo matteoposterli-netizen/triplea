@@ -8317,3 +8317,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   `SPOLA_ERRORE`, e nelle partite automatiche gli avvisi dell'AI vanno nel log con `[AI WARN]`. Gli esiti "0 errori" di K1/TT/PU/T2 non
   vedevano queste eccezioni: quelle misure, tetto a 10 compreso, sono da rivedere. K2 = 30 partite, semi 5529-5558, contro K1.
 - Aperto: stessa eccezione in `Impegno` (revisione degli attacchi forzati), 2 volte in 2 partite locali.
+- ESITO K2 (run 51369448908, 30 partite, semi 5529-5558), spola senza turni saltati contro K1: turni dopo uno sbarco USA senza spola
+  0 su 76 (K1 33 su 81); trasporti superstiti che ripartono con la spola il round dopo 90% (K1 49%); 0 SPOLA_ERRORE. Il gioco pero'
+  NON migliora: carichi della spola per partita uguali, unita' USA sbarcate R1-12 39,9 (K1 49,5, SC 43,9), USA in Europa occidentale
+  R8 3,4 (K1 6,1, SC 3,1), vittorie 2 su 30 (K1 6, SC 5). K2 e' peggio di K1 appena oltre il rumore e pari a SC. Al porto restano 1,1
+  truppe per turno e 1,2 trasporti vuoti: il limite sono le truppe, non le navi ne' il ritorno.
+- `Impegno`, revisione degli attacchi forzati: stessa eccezione dei doppi, 40 volte in 30 partite. Da correggere.
