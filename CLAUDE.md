@@ -8280,3 +8280,6 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   nessun limite per Hard.
 - Misura `[completa]`: K1 / TT / PU, semi 5529-5828 = 900 partite, un blocco per configurazione. K1 si confronta con SC
   della run 51157377078 (stesse leve, spola vecchia). `fronte_comune` resta fermo. Prossimo seme libero 5829.
+- Controllo (run 51298634259, 40 partite: K1 x 20, TT e PU x 10, 0 errori): trasporti USA vuoti in zona 101 con truppe USA
+  libere sulla costa R4-12 = 0 (SC, stessi 20 semi: 107). Le due leve agiscono (TT: circa 10 trasporti dal R6; PU: 4,3
+  trasporti USA per il ponte invece di 12,7). Campione troppo piccolo per le vittorie: decide la misura piena.
