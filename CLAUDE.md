@@ -8253,3 +8253,8 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   - base e direzione: nessuna regola fissa, restano allo sbarco concentrato (valore e sicurezza).
 - Misura notturna 22-23/12: K0 (consigliati con spola), SC (+scramble_difesa), FC (+scramble_difesa+fronte_comune),
   semi 5529-5828 = 900 partite. Prossimo seme libero 5829.
+- ESITO misura 51157377078 (900 partite, 0 errori): vittorie alleate K0 20%, SC 21%, FC 11% (60/62/32 su 300,
+  ~3 sigma). FC: Mosca cade 91% (R9.8) vs 84% (R10.6), tedeschi a est R8 50 vs 45, reddito tedesco R10 58.7 vs
+  55.5; USA truppe in patria R8 16.9 vs 12.3, sbarcate R1-12 40 vs 44 (collo di bottiglia della spola diretta,
+  ~5 truppe/turno), aerei R8-12 45 PU vs 77 (bombardieri persi non rimpiazzati: meno danni alla Germania).
+  UK piu' truppe a Londra (4.6 vs 2.7) e in Europa occ. R8 (4.5 vs 3.0). SC = K0. Entrambe restano spente.
