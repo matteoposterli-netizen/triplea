@@ -8328,3 +8328,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   solo per le truppe che restano sulla costa dopo aver riservato il carico dei trasporti vuoti entro `passi_ritorno` (5) mosse dal
   porto; se non ne restano compra truppe (ProTuning.transportsFollowTroops / returningCargo). Gli ordini dei piani non sono toccati.
   Misura: K3 (sola correzione) e TR (correzione + leva), 30 partite l'una, semi 5529-5558. K3 contro K2 = correzione, TR contro K3 = leva.
+- ESITO K3 / TR (run 51386364605, 60 partite, semi 5529-5558). Correzione (K3 contro K2): 0 eccezioni di `Impegno` (erano 40); unita' USA
+  sbarcate R1-12 47,8 contro 39,9 (dentro il rumore), presenza in Europa occidentale R4-10 5,0 contro 3,7 (appena oltre), vittorie 7
+  contro 2. Leva `tetto_truppe_usa` (TR contro K3): PEGGIO, resta spenta. Sbarcate 34,6 contro 47,8 (-13 +-9), Europa occidentale R10
+  2,8 contro 9,2. Spesa USA R4-12 per turno: trasporti 7,9 (15,4), truppe 22,3 (21,0), aerei+navi 32,9 (27,0): i soldi tolti ai
+  trasporti vanno ad aerei e navi, non alle truppe, e sulla costa restano 6,7 truppe per turno (1,1). Il collo di bottiglia e' la
+  quota totale trasporti+truppe; una quota minima va data alle coppie truppe+trasporto, non alle sole truppe.
