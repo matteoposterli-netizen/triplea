@@ -1,5 +1,6 @@
 package games.strategy.triplea.ai.proplus;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.GameState;
@@ -10,19 +11,24 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
- * 23/12, two separate levers on the US transports, both off and in no box:
+ * 23/12, separate levers on the US transports, all off and in no box:
  *
  * <ul>
  *   <li>{@code tetto_trasporti_usa}: Hard's sea step buys no US transport above {@code massimo}
  *       (owned and being bought); at the cap it buys troops for the coast, up to a full load of the
  *       fleet (Hard buys them only paired with a new transport);
  *   <li>{@code precedenza_usa_ponte}: the British bridge ({@link PonteAlleato}) leaves the empty US
- *       transports that the US troops on the coasts of the same sea zone fill.
+ *       transports that the US troops on the coasts of the same sea zone fill;
+ *   <li>{@code tetto_truppe_usa}: Hard's sea step buys a transport only for the troops left on the
+ *       coast once the empty transports coming back (within {@code passi_ritorno} sea moves) are
+ *       filled; with none left it buys troops.
  * </ul>
  */
 public final class TrasportiUsa {
@@ -31,26 +37,31 @@ public final class TrasportiUsa {
   public static final String RESOURCE = "proplus/strategia/trasporti-usa.json";
   private static final String USA = "Americans";
 
-  private static @Nullable Integer massimo;
+  private static @Nullable JsonObject parametri;
 
-  static synchronized int massimo() {
-    if (massimo == null) {
+  static int massimo() {
+    return parametro("massimo");
+  }
+
+  static int passiRitorno() {
+    return parametro("passi_ritorno");
+  }
+
+  private static synchronized int parametro(final String name) {
+    if (parametri == null) {
       try (InputStream in = TrasportiUsa.class.getClassLoader().getResourceAsStream(RESOURCE)) {
         if (in == null) {
           throw new IllegalStateException("manca " + RESOURCE);
         }
-        massimo =
+        parametri =
             JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
                 .getAsJsonObject()
-                .getAsJsonObject("parametri")
-                .getAsJsonObject("massimo")
-                .get("valore")
-                .getAsInt();
+                .getAsJsonObject("parametri");
       } catch (final IOException e) {
         throw new IllegalStateException("File trasporti USA non valido: " + e, e);
       }
     }
-    return massimo;
+    return parametri.getAsJsonObject(name).get("valore").getAsInt();
   }
 
   static boolean acceso(
@@ -94,6 +105,34 @@ public final class TrasportiUsa {
       return Integer.MAX_VALUE;
     }
     return ammessi(ForzaSbarco.trasporti(data, player).size(), massimo());
+  }
+
+  /** Whether new US transports are bought only for the troops left on the coast. */
+  static boolean seguonoLeTruppe(final GameState data, @Nullable final GamePlayer player) {
+    return player != null
+        && data != null
+        && USA.equals(player.getName())
+        && acceso(data, player, StrategaInterruttori.TETTO_TRUPPE_USA);
+  }
+
+  /** The load of the empty transports within {@code passi_ritorno} of {@code ports}, not there. */
+  static int caricoDiRitorno(
+      final GameState data, final GamePlayer player, final Collection<Territory> ports) {
+    final Set<Territory> near =
+        SbarcoConcentrato.distanze(data, ports, passiRitorno(), SbarcoConcentrato.libera(player))
+            .keySet();
+    final List<Unit> back = new ArrayList<>();
+    for (final Territory z : near) {
+      if (!ports.contains(z)) {
+        z.getUnits().stream()
+            .filter(
+                Matches.unitIsOwnedBy(player)
+                    .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
+                    .and(u -> !u.isTransporting()))
+            .forEach(back::add);
+      }
+    }
+    return portata(back);
   }
 
   /**

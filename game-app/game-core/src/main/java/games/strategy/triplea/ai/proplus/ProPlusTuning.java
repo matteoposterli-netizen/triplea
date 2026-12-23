@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
@@ -157,11 +158,10 @@ public final class ProPlusTuning implements ProTuning {
   private @Nullable GameState p14HeldData;
   private @Nullable GamePlayer p14HeldPlayer;
   private int p14HeldRound = -1;
-  private java.util.Set<Unit> p14Held = java.util.Set.of();
+  private Set<Unit> p14Held = java.util.Set.of();
 
   /** Step P14: the air units landed on their carriers and those carriers stay this turn. */
-  public void holdLandings(
-      final GameState data, final GamePlayer player, final java.util.Set<Unit> units) {
+  public void holdLandings(final GameState data, final GamePlayer player, final Set<Unit> units) {
     p14HeldData = data;
     p14HeldPlayer = player;
     p14HeldRound = data.getSequence().getRound();
@@ -181,8 +181,7 @@ public final class ProPlusTuning implements ProTuning {
   }
 
   @Override
-  public java.util.Set<Territory> ownAttackCarrierLandings(
-      final ProData proData, final GamePlayer player) {
+  public Set<Territory> ownAttackCarrierLandings(final ProData proData, final GamePlayer player) {
     return AereiCorretti.attivo(proData.getData(), player)
         ? AereiCorretti.zoneConPortaerei(proData.getData(), player)
         : java.util.Set.of();
@@ -578,7 +577,7 @@ public final class ProPlusTuning implements ProTuning {
 
   /** Step R3a: the units held out of Hard's combat are never loaded for an assault either. */
   @Override
-  public java.util.Set<Unit> amphibiousHeldUnits(final ProData proData) {
+  public Set<Unit> amphibiousHeldUnits(final ProData proData) {
     final GamePlayer player = proData.getPlayer();
     return player != null
             && (SbarcoCoordinato.attivo(proData.getData(), player)
@@ -743,10 +742,10 @@ public final class ProPlusTuning implements ProTuning {
   private @Nullable GameState heldData;
   private @Nullable GamePlayer heldPlayer;
   private int heldRound = -1;
-  private java.util.Set<Unit> held = java.util.Set.of();
+  private Set<Unit> held = java.util.Set.of();
 
   /** The operations moved or keep {@code units} this turn (real game only). */
-  public void hold(final GameState data, final GamePlayer player, final java.util.Set<Unit> units) {
+  public void hold(final GameState data, final GamePlayer player, final Set<Unit> units) {
     heldData = data;
     heldPlayer = player;
     heldRound = data.getSequence().getRound();
@@ -762,8 +761,8 @@ public final class ProPlusTuning implements ProTuning {
    * units held by the plan's operations, same turn).
    */
   public void holdForOperation(
-      final GameState data, final GamePlayer player, final java.util.Set<Unit> units) {
-    final java.util.Set<Unit> all = new java.util.LinkedHashSet<>(units);
+      final GameState data, final GamePlayer player, final Set<Unit> units) {
+    final Set<Unit> all = new java.util.LinkedHashSet<>(units);
     if (heldData == data && heldPlayer == player && heldRound == data.getSequence().getRound()) {
       all.addAll(held);
     }
@@ -772,7 +771,7 @@ public final class ProPlusTuning implements ProTuning {
   }
 
   @Override
-  public java.util.Set<Unit> heldUnits(final ProData proData) {
+  public Set<Unit> heldUnits(final ProData proData) {
     return withPonteAlleato(proData, heldUnitsBase(proData));
   }
 
@@ -780,23 +779,22 @@ public final class ProPlusTuning implements ProTuning {
    * Step PV1 (C1): the US transports with British cargo (US turn) and the British units on them (UK
    * turn) stay out of Hard's moves; nothing with the switch off.
    */
-  private static java.util.Set<Unit> withPonteAlleato(
-      final ProData proData, final java.util.Set<Unit> units) {
+  private static Set<Unit> withPonteAlleato(final ProData proData, final Set<Unit> units) {
     if (proData.getPlayer() == null
         || !PonteAlleato.attivo(proData.getData(), proData.getPlayer())) {
       return units;
     }
-    final java.util.Set<Unit> extra = PonteAlleato.trattenute(proData);
+    final Set<Unit> extra = PonteAlleato.trattenute(proData);
     if (extra.isEmpty()) {
       return units;
     }
-    final java.util.Set<Unit> all = new java.util.LinkedHashSet<>(units);
+    final Set<Unit> all = new java.util.LinkedHashSet<>(units);
     all.addAll(extra);
     return java.util.Set.copyOf(all);
   }
 
-  private java.util.Set<Unit> heldUnitsBase(final ProData proData) {
-    final java.util.Set<Unit> units =
+  private Set<Unit> heldUnitsBase(final ProData proData) {
+    final Set<Unit> units =
         proData.getData() == heldData
                 && proData.getPlayer() == heldPlayer
                 && proData.getData().getSequence().getRound() == heldRound
@@ -807,7 +805,7 @@ public final class ProPlusTuning implements ProTuning {
         && proData.getPlayer() == p14HeldPlayer
         && proData.getData().getSequence().getRound() == p14HeldRound
         && !p14Held.isEmpty()) {
-      final java.util.Set<Unit> all = new java.util.LinkedHashSet<>(units);
+      final Set<Unit> all = new java.util.LinkedHashSet<>(units);
       all.addAll(p14Held);
       return operationAnswer(java.util.Set.copyOf(all));
     }
@@ -817,11 +815,10 @@ public final class ProPlusTuning implements ProTuning {
   private @Nullable GameState combatHeldData;
   private @Nullable GamePlayer combatHeldPlayer;
   private int combatHeldRound = -1;
-  private java.util.Set<Unit> combatHeld = java.util.Set.of();
+  private Set<Unit> combatHeld = java.util.Set.of();
 
   /** Step PROVA DI VALORE: units a joint operation sent into battle, or keeps, this combat move. */
-  public void holdCombat(
-      final GameState data, final GamePlayer player, final java.util.Set<Unit> units) {
+  public void holdCombat(final GameState data, final GamePlayer player, final Set<Unit> units) {
     combatHeldData = data;
     combatHeldPlayer = player;
     combatHeldRound = data.getSequence().getRound();
@@ -834,10 +831,10 @@ public final class ProPlusTuning implements ProTuning {
    * at the purchase (before the Pro AI plans its attacks on a copy of the game): the copy's units
    * with the same ids are held in that plan too.
    */
-  private java.util.Set<java.util.UUID> combatHeldIds = java.util.Set.of();
+  private Set<java.util.UUID> combatHeldIds = java.util.Set.of();
 
   public void holdCombatForPurchase(
-      final GameState data, final GamePlayer player, final java.util.Set<Unit> units) {
+      final GameState data, final GamePlayer player, final Set<Unit> units) {
     holdCombat(data, player, units);
     combatHeldIds =
         units.stream().map(Unit::getId).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -908,7 +905,7 @@ public final class ProPlusTuning implements ProTuning {
             proData.getData().getProperties(),
             alliance.get(),
             proData.getData().getSequence().getRound());
-    final java.util.Set<String> must = new java.util.LinkedHashSet<>(l.irrinunciabili().keySet());
+    final Set<String> must = new java.util.LinkedHashSet<>(l.irrinunciabili().keySet());
     if (proData.getMyCapital() != null) {
       must.add(proData.getMyCapital().getName());
     }
@@ -918,16 +915,15 @@ public final class ProPlusTuning implements ProTuning {
   }
 
   @Override
-  public java.util.Set<Unit> combatHeldUnits(final ProData proData) {
-    final java.util.Set<Unit> out =
+  public Set<Unit> combatHeldUnits(final ProData proData) {
+    final Set<Unit> out =
         withAlleatiForti(proData, withPonteAlleato(proData, combatHeldUnitsBase(proData)));
     // step CATENA (catena 2): the units booked to reinforce a node stay out of Hard's attacks
-    final java.util.Set<Unit> booked =
-        CatenaSbarchi.unitaPrenotate(proData.getData(), proData.getPlayer());
+    final Set<Unit> booked = CatenaSbarchi.unitaPrenotate(proData.getData(), proData.getPlayer());
     if (booked.isEmpty()) {
       return out;
     }
-    final java.util.Set<Unit> all = new java.util.LinkedHashSet<>(out);
+    final Set<Unit> all = new java.util.LinkedHashSet<>(out);
     all.addAll(booked);
     return all;
   }
@@ -936,13 +932,12 @@ public final class ProPlusTuning implements ProTuning {
    * Step ALLEATI FORTI: the bombers of the raids and the fortress' stack stay out of Hard's
    * attacks; nothing with the switches off.
    */
-  private static java.util.Set<Unit> withAlleatiForti(
-      final ProData proData, final java.util.Set<Unit> units) {
+  private static Set<Unit> withAlleatiForti(final ProData proData, final Set<Unit> units) {
     final GamePlayer player = proData.getPlayer();
     if (player == null) {
       return units;
     }
-    final java.util.Set<Unit> extra = new java.util.LinkedHashSet<>();
+    final Set<Unit> extra = new java.util.LinkedHashSet<>();
     try {
       if (BombardamentoGermania.attivo(proData.getData(), player)) {
         extra.addAll(BombardamentoGermania.trattenute(proData));
@@ -958,12 +953,12 @@ public final class ProPlusTuning implements ProTuning {
     if (extra.isEmpty()) {
       return units;
     }
-    final java.util.Set<Unit> all = new java.util.LinkedHashSet<>(units);
+    final Set<Unit> all = new java.util.LinkedHashSet<>(units);
     all.addAll(extra);
     return java.util.Set.copyOf(all);
   }
 
-  private java.util.Set<Unit> combatHeldUnitsBase(final ProData proData) {
+  private Set<Unit> combatHeldUnitsBase(final ProData proData) {
     if (proData.getData() == combatHeldData
         && proData.getPlayer() == combatHeldPlayer
         && proData.getData().getSequence().getRound() == combatHeldRound
@@ -976,7 +971,7 @@ public final class ProPlusTuning implements ProTuning {
         && proData.getPlayer() != null
         && proData.getPlayer().getName().equals(combatHeldPlayer.getName())
         && proData.getData().getSequence().getRound() == combatHeldRound) {
-      final java.util.Set<Unit> copy = new java.util.LinkedHashSet<>();
+      final Set<Unit> copy = new java.util.LinkedHashSet<>();
       for (final Territory t : proData.getData().getMap().getTerritories()) {
         t.getUnits().stream().filter(u -> combatHeldIds.contains(u.getId())).forEach(copy::add);
       }
@@ -1019,7 +1014,7 @@ public final class ProPlusTuning implements ProTuning {
   }
 
   /** Categories of the strategy file that escort a fleet. */
-  static final java.util.Set<String> ESCORTS =
+  static final Set<String> ESCORTS =
       java.util.Set.of("scorta", "cacciatorpediniere", "navi_da_guerra");
 
   /** Category of the transports in the strategy file. */
@@ -1236,6 +1231,17 @@ public final class ProPlusTuning implements ProTuning {
   @Override
   public int maxNewTransports(final ProData proData) {
     return TrasportiUsa.acquistabili(proData.getData(), proData.getPlayer());
+  }
+
+  /** Step TETTO TRUPPE: a new US transport only for troops no returning one takes. */
+  @Override
+  public boolean transportsFollowTroops(final ProData proData) {
+    return TrasportiUsa.seguonoLeTruppe(proData.getData(), proData.getPlayer());
+  }
+
+  @Override
+  public int returningCargo(final ProData proData, final Set<Territory> ports) {
+    return TrasportiUsa.caricoDiRitorno(proData.getData(), proData.getPlayer(), ports);
   }
 
   /** Step TETTO TRASPORTI: at the cap, troops up to a full load of the fleet. */

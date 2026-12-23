@@ -41,7 +41,9 @@ class TrasportiUsaTest extends AbstractClientSettingTestCase {
   void theSwitchesOffAndInNoBox() {
     for (final StrategaInterruttori s :
         List.of(
-            StrategaInterruttori.TETTO_TRASPORTI_USA, StrategaInterruttori.PRECEDENZA_USA_PONTE)) {
+            StrategaInterruttori.TETTO_TRASPORTI_USA,
+            StrategaInterruttori.PRECEDENZA_USA_PONTE,
+            StrategaInterruttori.TETTO_TRUPPE_USA)) {
       assertThat(s.predefinito()).isFalse();
       assertThat(StrategaInterruttori.of(s.id())).contains(s);
       assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
@@ -69,6 +71,37 @@ class TrasportiUsaTest extends AbstractClientSettingTestCase {
     assertThat(TrasportiUsa.acquistabili(data, player("Americans")))
         .isEqualTo(Math.max(0, 10 - owned));
     assertThat(TrasportiUsa.acquistabili(data, player("British"))).isEqualTo(Integer.MAX_VALUE);
+  }
+
+  @Test
+  void newTransportsFollowTheTroopsOnlyForTheUsaWithTheSwitchOn() {
+    assertThat(TrasportiUsa.seguonoLeTruppe(data, player("Americans"))).isFalse();
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", "tetto_truppe_usa");
+    assertThat(TrasportiUsa.seguonoLeTruppe(data, player("Americans"))).isTrue();
+    assertThat(TrasportiUsa.seguonoLeTruppe(data, player("British"))).isFalse();
+  }
+
+  @Test
+  void theEmptyTransportsOnTheirWayBackCountTheOnesInPortDoNot() {
+    final Territory port = data.getMap().getTerritoryOrNull("101 Sea Zone");
+    final Territory next =
+        data
+            .getMap()
+            .getNeighbors(port, games.strategy.triplea.delegate.Matches.territoryIsWater())
+            .stream()
+            .filter(SbarcoConcentrato.libera(player("Americans")))
+            .findFirst()
+            .orElseThrow();
+    final int before =
+        TrasportiUsa.caricoDiRitorno(data, player("Americans"), java.util.Set.of(port));
+    final List<Unit> two =
+        data.getUnitTypeList().getUnitTypeOrThrow("transport").create(2, player("Americans"));
+    data.performChange(games.strategy.engine.data.changefactory.ChangeFactory.addUnits(next, two));
+    assertThat(TrasportiUsa.caricoDiRitorno(data, player("Americans"), java.util.Set.of(port)))
+        .isEqualTo(before + TrasportiUsa.portata(two));
+    assertThat(
+            TrasportiUsa.caricoDiRitorno(data, player("Americans"), java.util.Set.of(port, next)))
+        .isEqualTo(before);
   }
 
   @Test

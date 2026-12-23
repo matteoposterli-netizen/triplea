@@ -580,10 +580,11 @@ public final class Impegno {
     }
   }
 
-  private static List<Unit> attaccanti(final ProTerritory p) {
-    final List<Unit> out = new ArrayList<>(p.getUnits());
+  /** Every unit sent, once: a landing unit may be in both lists and the calculator refuses it. */
+  static List<Unit> attaccanti(final ProTerritory p) {
+    final Set<Unit> out = new LinkedHashSet<>(p.getUnits());
     p.getAmphibAttackMap().values().forEach(out::addAll);
-    return out;
+    return new ArrayList<>(out);
   }
 
   private static double vittoria(

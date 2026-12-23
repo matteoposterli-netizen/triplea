@@ -65,6 +65,21 @@ class ImpegnoTest extends AbstractClientSettingTestCase {
         games.strategy.triplea.ai.proplus.strategia.llm.ProfiloStratega.FOLDER_PROPERTY);
   }
 
+  /** 23/12: a unit in both lists of a landing made the calculator refuse the whole review. */
+  @Test
+  void aLandingUnitInBothListsAttacksOnce() {
+    final List<Unit> u =
+        data.getUnitTypeList().getUnitTypeOrThrow("infantry").create(2, player("Germans"));
+    final var p =
+        new games.strategy.triplea.ai.pro.data.ProTerritory(
+            data.getMap().getTerritoryOrNull("France"), new ProData());
+    p.addUnits(u);
+    final Unit ship =
+        data.getUnitTypeList().getUnitTypeOrThrow("transport").create(1, player("Germans")).get(0);
+    p.getAmphibAttackMap().put(ship, List.of(u.get(0)));
+    assertThat(Impegno.attaccanti(p)).containsExactlyElementsOf(u);
+  }
+
   @Test
   void theDataFileHasTheChosenValuesAndTheSwitchOff() {
     final Impegno.Config cfg = Impegno.Config.get();

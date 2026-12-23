@@ -1,6 +1,7 @@
 {
   "descrizione": "23/12, revisione degli Alleati. Due leve separate, spente e in nessuna casella. tetto_trasporti_usa: la fase flotta di Hard non compra trasporti USA oltre il massimo (posseduti + in acquisto); al tetto compra truppe di terra per la costa fino a un carico pieno della flotta (Hard le compra solo in coppia con un trasporto nuovo), il resto va alle fasi successive. precedenza_usa_ponte: il ponte inglese (ponte_alleato) non carica sui trasporti USA vuoti che le truppe USA sulla stessa zona di mare riempiono.",
   "parametri": {
-    "massimo": {"valore": 10, "perche": "Matteo, 22/12: fino a 10 trasporti in spola. Gli ordini dei piani (usa_proporzione, primi round) non sono toccati"}
+    "massimo": {"valore": 10, "perche": "Matteo, 22/12: fino a 10 trasporti in spola. Gli ordini dei piani (usa_proporzione, primi round) non sono toccati"},
+    "passi_ritorno": {"valore": 5, "perche": "tetto_truppe_usa: un trasporto vuoto entro 5 mosse dal porto torna e carica entro due turni (2 mosse, 3 da una base navale); prima si comprano truppe per lui, poi un trasporto nuovo solo per quelle che restano"}
   }
 }

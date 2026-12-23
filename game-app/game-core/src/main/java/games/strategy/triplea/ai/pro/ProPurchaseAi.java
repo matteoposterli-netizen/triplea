@@ -2503,6 +2503,7 @@ class ProPurchaseAi {
         // Purchase transports and amphib units
         final List<Unit> amphibUnitsToPlace = new ArrayList<>();
         final List<Unit> transportUnitsToPlace = new ArrayList<>();
+        boolean returningTransportsFilled = false;
         while (true) {
           if (!transportsThatNeedUnits.isEmpty()) {
             // Get next empty transport and find its capacity
@@ -2579,6 +2580,32 @@ class ProPurchaseAi {
                   proData.getTuning().maxWaitingCargo(proData) - waiting,
                   t);
               break;
+            }
+            // Pro+ step TETTO TRUPPE: a variant may buy a transport only for the troops left once
+            // the returning transports are filled, and troops otherwise (Hard: never)
+            if (proData.getTuning().transportsFollowTroops(proData)) {
+              if (!returningTransportsFilled) {
+                returningTransportsFilled = true;
+                int cargo = proData.getTuning().returningCargo(proData, seaTerritories);
+                for (final Unit u : new ArrayList<>(potentialUnitsToLoad)) {
+                  if (cargo <= 0) {
+                    break;
+                  }
+                  cargo -= u.getUnitAttachment().getTransportCost();
+                  potentialUnitsToLoad.remove(u);
+                }
+              }
+              if (potentialUnitsToLoad.isEmpty()) {
+                purchaseWaitingCargo(
+                    purchaseTerritories,
+                    amphibPurchaseOptionsForTerritory,
+                    ownedLocalAmphibUnits,
+                    amphibUnitsToPlace,
+                    remainingUnitProduction,
+                    Integer.MAX_VALUE,
+                    t);
+                break;
+              }
             }
             if (proData.isBeta()
                 && !transportUnitsToPlace.isEmpty()

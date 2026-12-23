@@ -8323,3 +8323,8 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   R8 3,4 (K1 6,1, SC 3,1), vittorie 2 su 30 (K1 6, SC 5). K2 e' peggio di K1 appena oltre il rumore e pari a SC. Al porto restano 1,1
   truppe per turno e 1,2 trasporti vuoti: il limite sono le truppe, non le navi ne' il ritorno.
 - `Impegno`, revisione degli attacchi forzati: stessa eccezione dei doppi, 40 volte in 30 partite. Da correggere.
+- Corretto (23/12) `Impegno.attaccanti`: un'unita' da sbarco presente in entrambe le liste contava due volte e la revisione degli
+  attacchi forzati saltava. Leva nuova `tetto_truppe_usa` (spenta, in nessuna casella): la fase flotta di Hard compra un trasporto USA
+  solo per le truppe che restano sulla costa dopo aver riservato il carico dei trasporti vuoti entro `passi_ritorno` (5) mosse dal
+  porto; se non ne restano compra truppe (ProTuning.transportsFollowTroops / returningCargo). Gli ordini dei piani non sono toccati.
+  Misura: K3 (sola correzione) e TR (correzione + leva), 30 partite l'una, semi 5529-5558. K3 contro K2 = correzione, TR contro K3 = leva.

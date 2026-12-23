@@ -302,6 +302,23 @@ public interface ProTuning {
   }
 
   /**
+   * Pro+ step TETTO TRUPPE (23/12): whether the sea step buys a new transport only for troops left
+   * on the coast once the returning transports ({@link #returningCargo}) are filled, and troops
+   * otherwise. False by default: Hard and Hard Beta as always.
+   */
+  default boolean transportsFollowTroops(final ProData proData) {
+    return false;
+  }
+
+  /**
+   * Pro+ step TETTO TRUPPE (23/12): the cargo of the empty transports on their way back to {@code
+   * ports}, not in them yet. Read only with {@link #transportsFollowTroops}.
+   */
+  default int returningCargo(final ProData proData, final Set<Territory> ports) {
+    return 0;
+  }
+
+  /**
    * Enemy win% above which the non-combat move keeps units in, or brings units back to, each own
    * capital ({@link ProCapitalGuard}), and above which a factory or capital may take more than the
    * defense share a plan leaves ({@link ProPurchaseOrders#minimumShare}). Empty by default: Hard
