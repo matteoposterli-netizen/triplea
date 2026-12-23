@@ -8304,3 +8304,10 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   - `precedenza_usa_ponte`: non aiuta. Truppe britanniche sul ponte 23 -> 12 per partita, USA in Europa R10 9,5 -> 3,8. Spenta.
   - Nella base: 55 sbarchi USA su 118 hanno al massimo 10 unita' (tenuti 47%, contro 74% da 11 in su) e solo 2 su 118
     hanno uno sbarco britannico sullo stesso territorio nello stesso round.
+- TETTO CORRETTO (23/12, `ProTuning.maxWaitingCargo`): al tetto la fase flotta compra truppe per la costa fino a un carico pieno
+  della flotta posseduta (Hard Beta invariata). ESITO T2 (run 51333525412 + 51342311261, 30 partite, semi 5529-5558, 0 errori),
+  contro K1 sugli stessi semi: truppe 34% della spesa USA (K1 30%, tetto difettoso 17%), aerei 31% (25%, 46%); trasporti R8
+  10,7 contro 18,0; truppe ferme in porto per turno di spola 8,2 contro 1,1; unita' USA sbarcate R1-12 32,0 contro 49,5
+  (-17,5 +-8,6); USA in Europa occidentale R8 1,4 contro 6,1 (-4,7 +-2,5); vittorie 5 e 6 su 30 (non significative).
+  Il tetto fisso a 10 e' SCARTATO: con 10 trasporti ne tornano circa 3 per turno. La leva resta spenta. Idea non ancora fatta: tetto
+  legato alle truppe (un trasporto nuovo solo se sulla costa resta carico che quelli in arrivo non portano, altrimenti truppe).
