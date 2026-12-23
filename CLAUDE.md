@@ -8283,3 +8283,6 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - Controllo (run 51298634259, 40 partite: K1 x 20, TT e PU x 10, 0 errori): trasporti USA vuoti in zona 101 con truppe USA
   libere sulla costa R4-12 = 0 (SC, stessi 20 semi: 107). Le due leve agiscono (TT: circa 10 trasporti dal R6; PU: 4,3
   trasporti USA per il ponte invece di 12,7). Campione troppo piccolo per le vittorie: decide la misura piena.
+- 23/12, Matteo: poche partite finche' si controlla la logica; le misure grandi solo quando la logica e' sicura. La run da 900
+  e' stata fermata e sostituita da K1 / TT / PU x semi 5529-5558 = 90 partite: si leggono i comportamenti (trasporti,
+  sbarchi, truppe in Europa), non le vittorie.

@@ -301,9 +301,9 @@ jobs:
                   # SC = + scramble_difesa, FC = + scramble_difesa + fronte_comune. Semi 5529-5828 = 900 partite
                   # in tre blocchi (notte 22-23/12)
                   # step SPOLA CORRETTA (23/12, Matteo): K1 = consigliati (spola corretta, scramble), TT = +
-                  # tetto_trasporti_usa, PU = + precedenza_usa_ponte. Stessi semi 5529-5828: K1 si confronta con
-                  # la SC della run 51157377078 (stesse leve, spola vecchia). Un blocco per configurazione,
-                  # la base per prima = 900 partite.
+                  # tetto_trasporti_usa, PU = + precedenza_usa_ponte. Semi 5529-5558: K1 si confronta con
+                  # la SC della run 51157377078 (stesse leve, spola vecchia). 90 partite in un blocco
+                  # (Matteo: poche partite finche' si controlla la logica).
                   catena = [("K1", "+spola", "Consigliati, spola corretta"),
                             ("TT", "+spola,Allies=tetto_trasporti_usa",
                              "Consigliati + tetto ai trasporti USA"),
@@ -317,9 +317,9 @@ jobs:
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": {"K1": 1, "TT": 2, "PU": 3}[c]}
+                              "blocco": 1}
                              for (c, al, label) in catena
-                             for seed in range(5529, 5829)]
+                             for seed in range(5529, 5559)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")
