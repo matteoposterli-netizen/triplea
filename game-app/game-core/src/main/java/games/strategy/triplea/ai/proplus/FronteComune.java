@@ -705,12 +705,45 @@ public final class FronteComune {
     return a;
   }
 
+  /**
+   * 23/12: the purchase rows wait here. At purchase time the AI works on a copy of the game, and a
+   * row written there opened a new diary folder (the summary then read only the last one): they are
+   * written at the start of the same nation's non-combat move, on the real game.
+   */
+  private static final Map<String, List<Object[]>> PENDENTI = new HashMap<>();
+
   private static void registra(
       final GameState data,
       final GamePlayer player,
       final String code,
       final String phrase,
       final JsonObject row) {
+    if (code.startsWith("FRONTE_COMUNE_ACQUISTI")) {
+      synchronized (PENDENTI) {
+        PENDENTI
+            .computeIfAbsent(player.getName(), k -> new ArrayList<>())
+            .add(new Object[] {code, phrase, row});
+      }
+      return;
+    }
     IndicazioniP6.registra(data, player, TIPO, code, phrase, row);
+  }
+
+  /** 23/12: writes the purchase rows kept by {@link #registra} on the real game. Never throws. */
+  static void scriviPendenti(final GameState data, final GamePlayer player) {
+    final List<Object[]> rows;
+    synchronized (PENDENTI) {
+      rows = PENDENTI.remove(player.getName());
+    }
+    if (rows == null) {
+      return;
+    }
+    for (final Object[] r : rows) {
+      try {
+        IndicazioniP6.registra(data, player, TIPO, (String) r[0], (String) r[1], (JsonObject) r[2]);
+      } catch (final RuntimeException e) {
+        // the register never stops the game
+      }
+    }
   }
 }

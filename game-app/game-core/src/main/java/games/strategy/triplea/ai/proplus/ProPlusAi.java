@@ -888,6 +888,7 @@ public class ProPlusAi extends ProAi {
     }
     // step FRONTE COMUNE: the British ships cover the loaded US convoys (switch off: nothing)
     if (FronteComune.attivo(data, player)) {
+      FronteComune.scriviPendenti(data, player);
       try {
         initializeData();
         prepareData(data);

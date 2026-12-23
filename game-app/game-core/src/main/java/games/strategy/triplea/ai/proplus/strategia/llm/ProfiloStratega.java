@@ -102,6 +102,12 @@ public final class ProfiloStratega {
         // presidio_alleato)
         setSpola(true);
       }
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
+          && !values.containsKey(KEY_SCRAMBLE_DIFESA)) {
+        // 23/12 (step SCRAMBLE): a PF1 profile with the Allies box saved on gets scramble_difesa
+        setScrambleDifesa(true);
+      }
       // 16/12 (step DIFESA AEREA): a PF1 profile with a box saved on gets the box's new switches
       if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
           && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
@@ -404,6 +410,17 @@ public final class ProfiloStratega {
     values.setProperty(KEY_SPOLA, on ? "si" : "no");
   }
 
+  static final String KEY_SCRAMBLE_DIFESA = "scramble_difesa";
+
+  /** 23/12 (step SCRAMBLE): "scramble_difesa" for the Allies (part of "Alleati consigliati"). */
+  public boolean scrambleDifesa() {
+    return si(KEY_SCRAMBLE_DIFESA);
+  }
+
+  public void setScrambleDifesa(final boolean on) {
+    values.setProperty(KEY_SCRAMBLE_DIFESA, on ? "si" : "no");
+  }
+
   static final String KEY_DIFESA_AEREA_ALLEATI = "difesa_aerea_alleati";
   static final String KEY_DIFESA_AEREA_ASSE = "difesa_aerea_asse";
 
@@ -560,6 +577,7 @@ public final class ProfiloStratega {
     setSbarchiEsposti(on);
     setPresidioAlleato(on);
     setSpola(on);
+    setScrambleDifesa(on);
     setDifesaAereaAlleati(on);
     setImpegno(false);
     setSquadraGibilterra(false);

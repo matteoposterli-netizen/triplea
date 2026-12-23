@@ -67,7 +67,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 20/12: step PRESIDIO ALLEATO (Egypt held more, wins unchanged)
           "presidio_alleato",
           // 22/12: step SPOLA (idle US transports -40%, Rome falls 31% -> 60%, wins unchanged)
-          "spola");
+          "spola",
+          // 23/12: step SCRAMBLE (a computing error corrected, no measured effect)
+          "scramble_difesa");
 
   private @TempDir Path profile;
 

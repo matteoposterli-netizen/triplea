@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Step SCRAMBLE: the switch off by default and in no box, on only for the alliance that turns it
- * on; the British fighters of the United Kingdom can scramble to 110 Sea Zone (map rule).
+ * Step SCRAMBLE: the switch off by default and in the Allies' box, on only for the alliance that
+ * turns it on; the British fighters of the United Kingdom can scramble to 110 Sea Zone (map rule).
  */
 class ScrambleDifesaTest extends AbstractClientSettingTestCase {
   private final GameData data = TestMapGameData.GLOBAL1940.getGameData();
@@ -44,7 +44,8 @@ class ScrambleDifesaTest extends AbstractClientSettingTestCase {
     assertThat(StrategaInterruttori.SCRAMBLE_DIFESA.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of("scramble_difesa"))
         .contains(StrategaInterruttori.SCRAMBLE_DIFESA);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.SCRAMBLE_DIFESA);
+    // 23/12, Matteo: in the "Alleati consigliati" box
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.SCRAMBLE_DIFESA);
     assertThat(ForzaSbarco.scrambleDifesa(data, player("British"))).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "scramble_difesa");
     assertThat(ForzaSbarco.scrambleDifesa(data, player("British"))).isTrue();

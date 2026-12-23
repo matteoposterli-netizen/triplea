@@ -98,6 +98,9 @@ final class Riepilogo {
     json.add("tuv_perso", lostTuv(data.getAsJsonArray("battaglie"), monitor));
     final JsonArray landings = data.getAsJsonArray("sbarchi");
     json.add("sbarchi", landings);
+    if (data.has("trasporti_fermi")) {
+      json.add("trasporti_fermi", data.get("trasporti_fermi"));
+    }
     // step P7: the monitor's events (landings with the owner before, neutrals, captures)
     if (data.has("p7_eventi")) {
       json.add("p7_eventi", data.get("p7_eventi"));

@@ -8258,3 +8258,8 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   55.5; USA truppe in patria R8 16.9 vs 12.3, sbarcate R1-12 40 vs 44 (collo di bottiglia della spola diretta,
   ~5 truppe/turno), aerei R8-12 45 PU vs 77 (bombardieri persi non rimpiazzati: meno danni alla Germania).
   UK piu' truppe a Londra (4.6 vs 2.7) e in Europa occ. R8 (4.5 vs 3.0). SC = K0. Entrambe restano spente.
+- 23/12, Matteo: `scramble_difesa` nelle leve di base (ALLEATI_CONSIGLIATI, casella Alleati, migrazione profilo PF1):
+  "corregge un errore di calcolo". Registro di FC: le righe di acquisto scritte sulla copia del gioco aprivano un
+  diario nuovo a ogni chiamata (il riepilogo leggeva solo l'ultimo): ora attendono e vengono scritte all'inizio del
+  non combattimento della stessa nazione. Monitor: `trasporti_fermi` (zona di ogni trasporto USA/UK fermo e vuoto,
+  truppe proprie sulle coste vicine) per la diagnosi della spola.

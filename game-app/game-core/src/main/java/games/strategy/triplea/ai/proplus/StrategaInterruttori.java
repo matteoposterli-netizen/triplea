@@ -100,10 +100,10 @@ import java.util.Optional;
  *   <li>{@link #SPOLA} (step SPOLA, 21/12: OFF; 22/12 in the Allies box): the empty transports of
  *       the USA, the UK and Italy go back toward the nearest port whose free troops fill them,
  *       stopping only in safe zones ({@link Spola}).
- *   <li>{@link #SCRAMBLE_DIFESA} (step SCRAMBLE, 22/12: OFF, in no box): every Pro+ safety check of
- *       a sea zone ({@link ForzaSbarco#vittoria}: spola, landings, gathering, bridgeheads) also
- *       counts the allied planes that can scramble to it (the British fighters of London for
- *       109/110).
+ *   <li>{@link #SCRAMBLE_DIFESA} (step SCRAMBLE, 22/12: OFF; 23/12 in the Allies box): every Pro+
+ *       safety check of a sea zone ({@link ForzaSbarco#vittoria}: spola, landings, gathering,
+ *       bridgeheads) also counts the allied planes that can scramble to it (the British fighters of
+ *       London for 109/110).
  *   <li>{@link #FRONTE_COMUNE} (step FRONTE COMUNE, 22/12: OFF, in no box): the US purchase (10
  *       transports, 7 planes, land pairs), half of the UK purchase to the western front (escort
  *       ships at London or in Canada, troops at London) and the British ships covering the loaded

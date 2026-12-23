@@ -187,6 +187,9 @@ final class Monitor {
   /** Round -> nation -> transports that did nothing in the nation's turn (empty, not moved). */
   private final Map<Integer, Map<String, Integer>> idleTransports = new TreeMap<>();
 
+  /** 23/12: where each idle US or British transport stays, and the own troops next to it. */
+  private final JsonArray idleDetail = new JsonArray();
+
   /** Step 3d-1-bis: sea transports on the map after the last step, with their owner. */
   private final Map<Unit, String> knownTransports = new HashMap<>();
 
@@ -401,6 +404,7 @@ final class Monitor {
     battles.values().forEach(list -> list.forEach(b::add));
     json.add("battaglie", b);
     json.add("sbarchi", landings.deepCopy());
+    json.add("trasporti_fermi", idleDetail.deepCopy());
     json.add("territori_chiave", keyTerritoryEvents.deepCopy());
     json.add("operazioni_congiunte", jointOperations());
     json.add("controllo_nudo", nudoCheck());
@@ -915,12 +919,54 @@ final class Monitor {
                   .and(Matches.unitIsOwnedBy(player)))) {
         if (t.getAlreadyMoved().signum() == 0 && !t.isTransporting() && t.getUnloaded().isEmpty()) {
           idle++;
+          if (runningPlayer.equals("Americans") || runningPlayer.equals("British")) {
+            idleDetail.add(idleRow(round, player, z));
+          }
         }
       }
     }
     idleTransports
         .computeIfAbsent(round, k -> new TreeMap<>())
         .merge(runningPlayer, idle, Integer::sum);
+  }
+
+  /**
+   * 23/12 (diagnosis, Matteo: why more troops gave no more landings): an idle transport's zone, the
+   * own land units on the coasts next to it (they could have boarded) and whether that coast has an
+   * own factory.
+   */
+  private JsonObject idleRow(final int round, final GamePlayer player, final Territory z) {
+    final JsonObject o = new JsonObject();
+    o.addProperty("round", round);
+    o.addProperty("nazione", player.getName());
+    o.addProperty("zona", z.getName());
+    int troops = 0;
+    final JsonArray coasts = new JsonArray();
+    for (final Territory t : data.getMap().getNeighbors(z)) {
+      if (t.isWater()) {
+        continue;
+      }
+      final int n =
+          t.getUnitCollection()
+              .countMatches(
+                  Matches.unitIsOwnedBy(player)
+                      .and(Matches.unitIsLand())
+                      .and(Matches.unitIsNotInfrastructure()));
+      troops += n;
+      if (n > 0) {
+        final JsonObject c = new JsonObject();
+        c.addProperty("territorio", t.getName());
+        c.addProperty("truppe", n);
+        c.addProperty(
+            "fabbrica",
+            t.getUnitCollection()
+                .anyMatch(Matches.unitCanProduceUnits().and(Matches.unitIsOwnedBy(player))));
+        coasts.add(c);
+      }
+    }
+    o.addProperty("truppe_vicine", troops);
+    o.add("coste", coasts);
+    return o;
   }
 
   // ------------------------------------------------------------------------------- snapshot
