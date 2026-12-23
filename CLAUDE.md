@@ -8351,3 +8351,12 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - SCELTA DI BASE E BERSAGLIO oggi (verifica 23/12, 60 partite K2+K3): Gibilterra e Londra non hanno un valore proprio. Ogni zona di mare vale
   quanto il miglior bersaglio raggiungibile da li' il turno dopo; tra le prime si prende quella con rischio al massimo 40%. Ultimo
   raduno prima del primo sbarco: 104 33, 91 (Gibilterra) 16, 109 9, 124 1; primo bersaglio Normandia 34 su 59.
+- ESITO FS (run 51451288900, 30 partite, semi 5529-5558, contro K3 della run 51386364605, media K3 -> FS, ± 95% sulle coppie):
+  trasporti USA persi R1-12 10,8 -> 4,5 (-6,3 ± 3,1); persi dopo lo sbarco 33% -> 4%; terra comprata R4-12 20,9 -> 41,3 PU/turno, aerei e navi
+  26,7 -> 6,9. Unita' sbarcate R1-12 47,8 -> 56,1 (+8,2 ± 10,1, non provato); USA in Europa occidentale R10 9,0 -> 6,9 (± 5,0, non provato);
+  sbarchi tenuti 61% -> 56%; vittorie 7 -> 3 (non provato, ma nessun segno di miglioramento). La leva resta spenta.
+  - Truppe ferme: circa 21 unita' USA in patria a R8-12 (K3: 9). L'acquisto conta 13 navi "in porto o di ritorno" (passi_ritorno 5) a R10-12, ma ne
+    caricano circa 5 per turno: compra truppe per posti che arrivano piu' tardi.
+  - Olanda: 58 sbarchi USA (K3: 12), 8 unita' di media, tenuti circa 1 su 4; ripresa prevista media 87%
+    contando i rinforzi UK. Normandia: 53, 12,7 unita', tenuti 89%.
+  - Primo bersaglio: Normandia 21, Olanda 6, Francia del Sud 2, Danimarca 1; raduno prima del primo sbarco 104 21, 91 6, 109 2, 119 1.
