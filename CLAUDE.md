@@ -8286,3 +8286,21 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - 23/12, Matteo: poche partite finche' si controlla la logica; le misure grandi solo quando la logica e' sicura. La run da 900
   e' stata fermata e sostituita da K1 / TT / PU x semi 5529-5558 = 90 partite: si leggono i comportamenti (trasporti,
   sbarchi, truppe in Europa), non le vittorie.
+- ESITO (run 51310747295, 90 partite, semi 5529-5558, 0 errori; SC = stesse 30 partite con la spola vecchia):
+  | | SC | K1 | TT | PU |
+  |---|---|---|---|---|
+  | trasporti USA vuoti con truppe sulla costa, R4-12 (totale) | 169 | 1 | 0 | 0 |
+  | trasporti caricati per turno di spola | 3,50 | 3,54 | 2,42 | 3,19 |
+  | trasporti vuoti senza truppe per turno di spola | 1,79 | 1,72 | 0,87 | 1,26 |
+  | unita' USA sbarcate su terra nemica R1-12 | 43,9 | 49,5 | 27,9 | 53,0 |
+  | USA in Europa occidentale R8 / R10 | 3,1 / 8,6 | 6,1 / 9,5 | 2,8 / 2,0 | 3,5 / 3,8 |
+  | spesa USA terra / trasporti / aerei | 28/30/25% | 30/29/25% | 17/17/46% | 29/27/26% |
+  | vittorie alleate su 30 (non significative) | 5 | 6 | 4 | 7 |
+  - Spola corretta: tenuta. L'errore di porto e' sparito, ma i trasporti caricati per turno NON aumentano: il limite sono
+    le truppe pronte sulla costa. Solo USA in Europa R8 supera il rumore (+3,0 +-2,7); a R10 la differenza sparisce.
+  - `tetto_trasporti_usa`: prova NON valida per l'idea "meno trasporti, piu' truppe". Hard compra le truppe da sbarco solo in
+    coppia con ogni trasporto nuovo (ProPurchaseAi, fase flotta): il `break` del tetto salta anche le truppe e i PU
+    finiscono in aerei. Da correggere prima di riprovarla: al tetto comprare truppe in attesa (vedi `purchaseWaitingCargo`).
+  - `precedenza_usa_ponte`: non aiuta. Truppe britanniche sul ponte 23 -> 12 per partita, USA in Europa R10 9,5 -> 3,8. Spenta.
+  - Nella base: 55 sbarchi USA su 118 hanno al massimo 10 unita' (tenuti 47%, contro 74% da 11 in su) e solo 2 su 118
+    hanno uno sbarco britannico sullo stesso territorio nello stesso round.
