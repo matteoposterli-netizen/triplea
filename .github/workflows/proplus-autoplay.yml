@@ -304,11 +304,10 @@ jobs:
                   # tetto_trasporti_usa, PU = + precedenza_usa_ponte. Semi 5529-5558: K1 si confronta con
                   # la SC della run 51157377078 (stesse leve, spola vecchia). 90 partite in un blocco
                   # (Matteo: poche partite finche' si controlla la logica).
-                  catena = [("K1", "+spola", "Consigliati, spola corretta"),
-                            ("TT", "+spola,Allies=tetto_trasporti_usa",
-                             "Consigliati + tetto ai trasporti USA"),
-                            ("PU", "+spola,Allies=precedenza_usa_ponte",
-                             "Consigliati + precedenza USA sul ponte")]
+                  # T2 = tetto corretto (al tetto truppe per la costa): prima 6 partite di controllo, poi 30;
+                  # si confronta con K1 e TT della run 51310747295, stessi semi
+                  catena = [("T2", "+spola,Allies=tetto_trasporti_usa",
+                             "Consigliati + tetto ai trasporti USA, truppe al posto dei trasporti")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
@@ -319,7 +318,7 @@ jobs:
                               "veloce": "Axis=90", "tenuta": "",
                               "blocco": 1}
                              for (c, al, label) in catena
-                             for seed in range(5529, 5559)]
+                             for seed in range(5529, 5535)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")

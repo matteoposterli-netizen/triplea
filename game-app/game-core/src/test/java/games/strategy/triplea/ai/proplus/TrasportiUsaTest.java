@@ -72,6 +72,15 @@ class TrasportiUsaTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void atTheCapTheTroopsWaitForAFullLoadOfTheFleet() {
+    final List<Unit> transports =
+        data.getUnitTypeList().getUnitTypeOrThrow("transport").create(3, player("Americans"));
+    final int capacity = transports.get(0).getUnitAttachment().getTransportCapacity();
+    assertThat(TrasportiUsa.portata(transports)).isEqualTo(3 * capacity);
+    assertThat(TrasportiUsa.portata(List.of())).isZero();
+  }
+
+  @Test
   void theBridgeLeavesTheTransportsTheUsTroopsFill() {
     final Territory zone = data.getMap().getTerritoryOrNull("101 Sea Zone");
     final Unit first = ForzaSbarco.trasporti(data, player("Americans")).get(0);

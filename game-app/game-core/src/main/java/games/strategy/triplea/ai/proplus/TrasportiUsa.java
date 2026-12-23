@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
 
@@ -18,7 +19,8 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>{@code tetto_trasporti_usa}: Hard's sea step buys no US transport above {@code massimo}
- *       (owned and being bought);
+ *       (owned and being bought); at the cap it buys troops for the coast, up to a full load of the
+ *       fleet (Hard buys them only paired with a new transport);
  *   <li>{@code precedenza_usa_ponte}: the British bridge ({@link PonteAlleato}) leaves the empty US
  *       transports that the US troops on the coasts of the same sea zone fill.
  * </ul>
@@ -72,6 +74,13 @@ public final class TrasportiUsa {
       return 0;
     }
     return Math.min(vuoti, (caricoInAttesa + capacita - 1) / capacita);
+  }
+
+  /** The cargo a full load of {@code transports} takes (pure). */
+  static int portata(final Collection<Unit> transports) {
+    return transports.stream()
+        .mapToInt(t -> Math.max(0, t.getUnitAttachment().getTransportCapacity()))
+        .sum();
   }
 
   // ======================================================================== the levers

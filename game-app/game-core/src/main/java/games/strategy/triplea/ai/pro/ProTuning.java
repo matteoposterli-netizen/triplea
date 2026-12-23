@@ -294,6 +294,14 @@ public interface ProTuning {
   }
 
   /**
+   * Pro+ step TETTO TRASPORTI (23/12): at the cap of {@link #maxNewTransports}, the cargo of troops
+   * that may wait on the coast; the sea step buys up to it. Never read without a cap.
+   */
+  default int maxWaitingCargo(final ProData proData) {
+    return 0;
+  }
+
+  /**
    * Enemy win% above which the non-combat move keeps units in, or brings units back to, each own
    * capital ({@link ProCapitalGuard}), and above which a factory or capital may take more than the
    * defense share a plan leaves ({@link ProPurchaseOrders#minimumShare}). Empty by default: Hard

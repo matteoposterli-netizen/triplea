@@ -2565,6 +2565,19 @@ class ProPurchaseAi {
             if (maxNewTransports < Integer.MAX_VALUE
                 && plannedTransports(purchaseTerritories, transportUnitsToPlace)
                     >= maxNewTransports) {
+              // The cargo of the transports not bought: without this the money goes to aircraft,
+              // since the troops are only bought here, paired with a transport
+              final int waiting =
+                  waitingCargo(t, purchaseTerritories)
+                      + ProTransportUtils.findUnitsTransportCost(amphibUnitsToPlace);
+              purchaseWaitingCargo(
+                  purchaseTerritories,
+                  amphibPurchaseOptionsForTerritory,
+                  ownedLocalAmphibUnits,
+                  amphibUnitsToPlace,
+                  remainingUnitProduction,
+                  proData.getTuning().maxWaitingCargo(proData) - waiting,
+                  t);
               break;
             }
             if (proData.isBeta()
@@ -2579,6 +2592,7 @@ class ProPurchaseAi {
                   ownedLocalAmphibUnits,
                   amphibUnitsToPlace,
                   remainingUnitProduction,
+                  Integer.MAX_VALUE,
                   t);
               break;
             }
@@ -2658,17 +2672,34 @@ class ProPurchaseAi {
     return CollectionUtils.countMatches(planned, Matches.unitIsSeaTransport());
   }
 
-  /** Buys land units at a coastal factory to wait for transports. */
+  /** The cargo of the player's troops on the coasts of {@code sea}, with the ones being placed. */
+  private int waitingCargo(
+      final Territory sea, final Map<Territory, ProPurchaseTerritory> purchaseTerritories) {
+    int cargo = 0;
+    for (final Territory coast : data.getMap().getNeighbors(sea, Matches.territoryIsLand())) {
+      final List<Unit> units = new ArrayList<>(coast.getUnits());
+      units.addAll(ProPurchaseUtils.getPlaceUnits(coast, purchaseTerritories));
+      cargo +=
+          ProTransportUtils.findUnitsTransportCost(
+              CollectionUtils.getMatches(
+                  units, ProMatches.unitIsOwnedCombatTransportableUnit(player)));
+    }
+    return cargo;
+  }
+
+  /** Buys land units at a coastal factory to wait for transports, up to {@code maxCargo}. */
   private void purchaseWaitingCargo(
       final Map<Territory, ProPurchaseTerritory> purchaseTerritories,
       final List<ProPurchaseOption> amphibPurchaseOptions,
       final List<Unit> ownedLocalAmphibUnits,
       final List<Unit> amphibUnitsToPlace,
       final int remainingUnitProduction,
+      final int maxCargo,
       final Territory seaTerritory) {
     int remaining = remainingUnitProduction;
+    int cargo = 0;
     boolean pickFodder = true;
-    while (remaining > 0) {
+    while (remaining > 0 && cargo < maxCargo) {
       ProPurchaseValidationUtils.removeInvalidPurchaseOptions(
           proData,
           player,
@@ -2718,6 +2749,7 @@ class ProPurchaseAi {
       amphibUnitsToPlace.addAll(selected.get().createTempUnits());
       resourceTracker.purchase(selected.get());
       remaining -= selected.get().getQuantity();
+      cargo += selected.get().getTransportCost() * selected.get().getQuantity();
       ProLogger.trace("Selected waiting cargo unit=" + selected.get().getUnitType().getName());
     }
   }

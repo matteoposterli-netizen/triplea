@@ -1238,6 +1238,14 @@ public final class ProPlusTuning implements ProTuning {
     return TrasportiUsa.acquistabili(proData.getData(), proData.getPlayer());
   }
 
+  /** Step TETTO TRASPORTI: at the cap, troops up to a full load of the fleet. */
+  @Override
+  public int maxWaitingCargo(final ProData proData) {
+    return proData.getPlayer() == null
+        ? 0
+        : TrasportiUsa.portata(ForzaSbarco.trasporti(proData.getData(), proData.getPlayer()));
+  }
+
   /** Step P12: no ship of Hard's own for Italy while a sea lever is on (the balance's cap). */
   @Override
   public boolean buysOwnSeaUnits(final ProData proData) {
