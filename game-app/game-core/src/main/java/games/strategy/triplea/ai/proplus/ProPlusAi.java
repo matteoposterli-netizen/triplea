@@ -832,6 +832,7 @@ public class ProPlusAi extends ProAi {
     } catch (final RuntimeException e) {
       ProLogger.warn(LOG_PREFIX + "P5 escort failed: " + e);
     }
+    ForzaStabile.scriviAcquisto(data, player);
     // step P6 (A): the landings' outcome and escort, the force on board gathers
     if (SbarcoConcentrato.attivo(data, player)) {
       try {

@@ -263,6 +263,13 @@ public final class SbarcoConcentrato {
     /** Step ORCHESTRATORE OVEST: the phase of the western front across the rounds. */
     final FronteOvest.Stato ovest = new FronteOvest.Stato();
 
+    /** FORZA STABILE: the last gathering zone and whether the first landing was written. */
+    String ultimoRaduno = "-";
+
+    int roundRaduno = -1;
+
+    boolean primoSbarco;
+
     int round = -1;
 
     void inizio(final int r) {
@@ -313,6 +320,11 @@ public final class SbarcoConcentrato {
     for (final Unit tr : loaded) {
       held.add(tr);
       held.addAll(tr.getTransporting());
+    }
+    // FORZA STABILE: with a convoy at sea the force is its escort, not Hard's attack
+    final boolean stabile = ForzaStabile.attiva(data, player);
+    if (stabile && !loaded.isEmpty()) {
+      held.addAll(ForzaStabile.forza(data, player));
     }
     final Map<Unit, Territory> where = posizioni(data, force);
     // step RETE DI SBARCHI (15/12): the unload zone is the least threatened one in reach, and the
@@ -413,6 +425,8 @@ public final class SbarcoConcentrato {
       final Territory t = data.getMap().getTerritoryOrNull(best.get().bersaglio());
       final List<Unit> group = gruppo(reach.get(t), remaining);
       final int before = st.sbarchi.size();
+      // FORZA STABILE: the zones are read before the landing (the escort it needs is then taken)
+      final Runnable impegno = stabile && exposure != null ? exposure.impegno(t, group) : () -> {};
       final JsonObject landCtx = ctx.deepCopy();
       netChoice.ifPresent(
           c -> {
@@ -447,6 +461,9 @@ public final class SbarcoConcentrato {
                   best.get().valore())
               + netChoice.map(c -> " - rete: " + c.esito().name()).orElse(""));
       remaining.removeAll(group);
+      if (st.sbarchi.size() > before) {
+        impegno.run();
+      }
       if (netChoice.isPresent() && st.sbarchi.size() > before) {
         held.addAll(convergi(data, player, del, t, netChoice.get().confinanti()));
         // step CATENA (catena 2): the allied reinforcements counted in the hold are booked
@@ -503,6 +520,15 @@ public final class SbarcoConcentrato {
               catena
                   ? CatenaSbarchi.stallo(data, player)
                   : st.rete.stallo(ReteSbarchi.Config.get().roundStallo());
+          // FORZA STABILE: no landing the free escort does not cover, before the longest wait
+          if (stabile && !longWait && exposure != null) {
+            est.removeIf(
+                s -> {
+                  final Territory tt = data.getMap().getTerritoryOrNull(s.bersaglio());
+                  return exposure.nemica(tt, gruppo(reach.get(tt), remaining))
+                      > ForzaStabile.Config.get().sogliaSbarco();
+                });
+          }
           if (!longWait) {
             est.removeIf(
                 s ->
@@ -593,6 +619,16 @@ public final class SbarcoConcentrato {
         remaining.removeAll(group);
         forced.removeAll(group);
       }
+    }
+    if (stabile && exposure != null && !exposure.esaminate.isEmpty()) {
+      final JsonObject row = new JsonObject();
+      row.add("zone", exposure.esaminate);
+      ForzaStabile.registra(
+          data,
+          player,
+          "FORZA_STABILE_COPERTURA",
+          "minaccia e scorta che arriva nelle zone di scarico esaminate",
+          row);
     }
     // 3. the waits and the approaches
     for (final Unit tr : loaded) {
@@ -739,6 +775,27 @@ public final class SbarcoConcentrato {
           new Sbarco(d.name(), t.getName(), List.copyOf(ids), zones, landed, st.round, row);
       sb.sbarcate = landed;
       st.sbarchi.add(sb);
+      if (!st.primoSbarco && ForzaStabile.attiva(data, player)) {
+        st.primoSbarco = true;
+        final JsonObject first = new JsonObject();
+        final Set<String> from = new LinkedHashSet<>();
+        for (final Unit tr : group) {
+          if (ids.contains(tr.getId().toString())) {
+            from.add(arrivals.get(tr).rotta().getStart().getName());
+          }
+        }
+        first.add("zone_di_partenza", ForzaStabile.nomi(from));
+        first.addProperty("ultimo_raduno", st.ultimoRaduno);
+        first.addProperty("bersaglio", t.getName());
+        first.add("zone_di_scarico", z.deepCopy());
+        first.addProperty("unita_sbarcate", landed);
+        first.addProperty("perche", why);
+        if (ctx.has("bersagli")) {
+          first.add("alternative", ctx.get("bersagli").deepCopy());
+        }
+        ForzaStabile.registra(
+            data, player, "FORZA_STABILE_PRIMO_SBARCO", "il primo sbarco della partita", first);
+      }
       // step CATENA DI SBARCHI: an attempt in the sector (judged next round)
       if (CatenaSbarchi.attiva(data, player)) {
         CatenaSbarchi.sbarco(data, player, t.getName());
@@ -954,6 +1011,8 @@ public final class SbarcoConcentrato {
     if (gather.isPresent()) {
       final Raduno r = gather.get();
       final Territory z = scegliRaduno(proData, calc, tm, enemies, r, onBoard, held, cfg);
+      st.ultimoRaduno = z.getName();
+      st.roundRaduno = st.round;
       final JsonObject row = new JsonObject();
       row.addProperty("zona", z.getName());
       row.addProperty("bersaglio_vicino", r.bersaglio().getOrDefault(z, "-"));
@@ -1058,6 +1117,9 @@ public final class SbarcoConcentrato {
         held.addAll(tr.getTransporting());
       }
     }
+    if (ForzaStabile.attiva(data, player)) {
+      held.addAll(accompagna(proData, calc, del, st, held));
+    }
     st.daSeguire.clear();
     st.daSeguire.addAll(st.sbarchi);
     return held;
@@ -1111,6 +1173,140 @@ public final class SbarcoConcentrato {
   /** A transport's way to a target this turn: its unload zone and the route there. */
   record Arrivo(Territory zona, Route rotta) {}
 
+  /**
+   * FORZA STABILE: after the escorts of the landings and of the gathering, all the rest of the
+   * force goes to the main own convoy (a loaded transport counts its cargo too), or toward it.
+   * Writes what covers it and what threatens it.
+   */
+  private static Set<Unit> accompagna(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final IMoveDelegate del,
+      final Stato st,
+      final Set<Unit> held) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    final IndicazioniP6.Config cfg = IndicazioniP6.Config.get();
+    final Map<String, Double> value = new HashMap<>();
+    final Set<Territory> zones = new LinkedHashSet<>();
+    final List<Unit> all = ForzaSbarco.trasporti(data, player);
+    // the convoys that count: with troops on board or that landed this turn; else the empty ones
+    final List<Unit> busy =
+        all.stream().filter(u -> u.isTransporting() || !u.getUnloaded().isEmpty()).toList();
+    for (final var e : posizioni(data, busy.isEmpty() ? all : busy).entrySet()) {
+      final List<Unit> units = new ArrayList<>(List.of(e.getKey()));
+      units.addAll(e.getKey().getTransporting());
+      // a loaded transport counts where its convoy gathers: the force waits there, not at home
+      final boolean gathers = e.getKey().isTransporting() && st.roundRaduno == st.round;
+      value.merge(
+          gathers ? st.ultimoRaduno : e.getValue().getName(),
+          (double) tuv(proData, units),
+          Double::sum);
+      zones.add(e.getValue());
+    }
+    final Territory base = data.getMap().getTerritoryOrNull(st.ultimoRaduno);
+    if (base != null && libera(player).test(base)) {
+      zones.add(base);
+    }
+    if (zones.isEmpty()) {
+      return Set.of();
+    }
+    final Minacce threats = new Minacce(proData, calc, zones);
+    final Map<String, Double> win = new HashMap<>();
+    for (final Territory z : zones) {
+      win.put(z.getName(), vittoriaNemica(proData, calc, threats, z));
+    }
+    // no convoy at work: the force stays where the next one gathers, if it is not in danger there
+    final Territory goal =
+        busy.isEmpty()
+                && base != null
+                && win.containsKey(base.getName())
+                && vittoriaConForza(proData, calc, threats, base, held) <= cfg.sogliaScorta()
+            ? base
+            : data.getMap().getTerritoryOrNull(ForzaStabile.principale(value).orElseThrow());
+    final JsonObject row = new JsonObject();
+    // the other convoys at risk, the biggest first: the smallest escort that covers them
+    final Set<Unit> used = new LinkedHashSet<>(held);
+    final JsonArray others = new JsonArray();
+    for (final Territory z :
+        zones.stream()
+            .filter(z -> !z.equals(goal) && win.get(z.getName()) > cfg.sogliaScorta())
+            .filter(z -> value.containsKey(z.getName()) || !z.equals(base))
+            .sorted(
+                Comparator.comparingDouble((Territory z) -> -value.getOrDefault(z.getName(), 0.0))
+                    .thenComparing(Territory::getName))
+            .toList()) {
+      final List<Unit> ships =
+          z.getMatches(
+              Matches.unitIsOwnedBy(player)
+                  .and(Matches.unitIsSeaTransportButNotCombatSeaTransport()));
+      others.add(
+          scorta(proData, calc, threats.tm, threats.enemies, del, z, ships, used, false, cfg));
+    }
+    row.add("altri_convogli", others);
+    final Set<Unit> moved = ForzaStabile.segui(data, player, del, goal, used, row);
+    moved.addAll(used);
+    final List<Unit> att = threats.attacco(goal);
+    row.addProperty("convogli", zones.size());
+    row.addProperty("convoglio_tuv", value.getOrDefault(goal.getName(), 0.0));
+    row.add("minaccia", TrasportiProtetti.perTipo(att));
+    row.addProperty("minaccia_tuv", tuv(proData, att));
+    final List<Unit> cover = difesa(player, goal);
+    cover.removeIf(Matches.unitIsSeaTransportButNotCombatSeaTransport());
+    row.addProperty("scorta_tuv", tuv(proData, cover));
+    row.addProperty(
+        "scorta_usa_tuv", tuv(proData, cover.stream().filter(u -> u.isOwnedBy(player)).toList()));
+    row.addProperty("forza_in_mare_tuv", tuv(proData, ForzaStabile.forza(data, player)));
+    row.addProperty("vittoria_nemica_prima", AlleatiR5.round1(win.get(goal.getName())));
+    row.addProperty(
+        "vittoria_nemica_dopo", AlleatiR5.round1(vittoriaNemica(proData, calc, threats, goal)));
+    ForzaStabile.registra(
+        data, player, "FORZA_STABILE_SCORTA", "la forza va con il convoglio principale", row);
+    return moved;
+  }
+
+  /** The enemy's win in {@code z} against every own warship free to go there and the allies. */
+  private static double vittoriaConForza(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Minacce threats,
+      final Territory z,
+      final Set<Unit> held) {
+    final List<Unit> att = threats.attacco(z);
+    if (att.isEmpty()) {
+      return 0;
+    }
+    final List<Unit> def = difesa(proData.getPlayer(), z);
+    ScortaSbarco.candidati(proData.getData(), proData.getPlayer(), z, held, Set.of())
+        .forEach(g -> g.stream().filter(u -> !def.contains(u)).forEach(def::add));
+    return ForzaSbarco.vittoria(proData, calc, z, att, def);
+  }
+
+  /** The own and allied units in {@code z} that defend the transports there, transports too. */
+  private static List<Unit> difesa(final GamePlayer player, final Territory z) {
+    final List<Unit> def =
+        new ArrayList<>(
+            z.getMatches(
+                Matches.unitIsOwnedBy(player).and(Matches.unitIsSea().or(Matches.unitIsAir()))));
+    alleatiInZona(player, z).stream().filter(u -> !def.contains(u)).forEach(def::add);
+    def.removeIf(
+        u ->
+            !Matches.unitIsSeaTransportButNotCombatSeaTransport().test(u)
+                && !ForzaSbarco.copre(u.getUnitAttachment()));
+    return def;
+  }
+
+  private static double vittoriaNemica(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Minacce threats,
+      final Territory z) {
+    final List<Unit> att = threats.attacco(z);
+    return att.isEmpty()
+        ? 0
+        : ForzaSbarco.vittoria(proData, calc, z, att, difesa(proData.getPlayer(), z));
+  }
+
   private static Stima stima(
       final ProData proData,
       final ProOddsCalculator calc,
@@ -1148,6 +1344,12 @@ public final class SbarcoConcentrato {
     private final Map<Territory, Map<Unit, Arrivo>> reach;
     private final Minacce threats;
 
+    /** FORZA STABILE: the escort already needed by the landings made → its zone. */
+    private final Map<Unit, Territory> impegnati = new HashMap<>();
+
+    /** The zones examined: threat, escort that reaches, enemy's win (for the register). */
+    final JsonArray esaminate = new JsonArray();
+
     Rischio(
         final ProData proData,
         final ProOddsCalculator calc,
@@ -1181,6 +1383,50 @@ public final class SbarcoConcentrato {
       return out;
     }
 
+    /**
+     * FORZA STABILE: the smallest escort the landing on {@code t} needs, computed now (before the
+     * transports move); run it once the landing is made: that escort is no longer free.
+     */
+    Runnable impegno(final Territory t, final List<Unit> group) {
+      final Map<Unit, Territory> need = new HashMap<>();
+      for (final var e : perZona(t, group).entrySet()) {
+        final Territory z = e.getKey();
+        final List<Unit> att = threats.attacco(z);
+        if (att.isEmpty()) {
+          continue;
+        }
+        final Set<Unit> busy = new HashSet<>(impegnati.keySet());
+        busy.addAll(need.keySet());
+        final List<List<Unit>> cand =
+            ScortaSbarco.candidati(proData.getData(), player, z, busy, Set.of());
+        final List<Double> costs = new ArrayList<>();
+        cand.forEach(g -> costs.add((double) tuv(proData, g)));
+        final List<Unit> base = new ArrayList<>(e.getValue());
+        alleatiInZona(player, z).stream().filter(u -> !base.contains(u)).forEach(base::add);
+        impegnati.forEach(
+            (u, at) -> {
+              if (at.equals(z)) {
+                base.add(u);
+              }
+            });
+        final ScortaSbarco.Scelta s =
+            ScortaSbarco.scortaMinima(
+                costs,
+                idx -> {
+                  final List<Unit> def = new ArrayList<>(base);
+                  idx.forEach(i -> def.addAll(cand.get(i)));
+                  return ForzaSbarco.vittoria(proData, calc, z, att, def);
+                },
+                ForzaStabile.Config.get().sogliaSbarco());
+        if (s.basta()) {
+          s.scelti().forEach(i -> cand.get(i).forEach(u -> need.put(u, z)));
+        } else {
+          cand.forEach(g -> g.forEach(u -> need.put(u, z)));
+        }
+      }
+      return () -> impegnati.putAll(need);
+    }
+
     private Map<Territory, List<Unit>> perZona(final Territory t, final List<Unit> group) {
       final Map<Territory, List<Unit>> byZone = new LinkedHashMap<>();
       final Map<Unit, Arrivo> m = reach.getOrDefault(t, Map.of());
@@ -1200,13 +1446,29 @@ public final class SbarcoConcentrato {
         return 0;
       }
       final List<Unit> def = new ArrayList<>(transports);
-      ScortaSbarco.candidati(proData.getData(), player, z, Set.of(), Set.of()).forEach(def::addAll);
+      ScortaSbarco.candidati(proData.getData(), player, z, impegnati.keySet(), Set.of())
+          .forEach(def::addAll);
+      impegnati.forEach(
+          (u, at) -> {
+            if (at.equals(z)) {
+              def.add(u);
+            }
+          });
       alleatiInZona(player, z).stream().filter(u -> !def.contains(u)).forEach(def::add);
       def.removeIf(
           u ->
               !Matches.unitIsSeaTransportButNotCombatSeaTransport().test(u)
                   && !ForzaSbarco.copre(u.getUnitAttachment()));
-      return ForzaSbarco.vittoria(proData, calc, z, att, def);
+      final double win = ForzaSbarco.vittoria(proData, calc, z, att, def);
+      final JsonObject o = new JsonObject();
+      o.addProperty("zona", z.getName());
+      o.addProperty("trasporti", transports.size());
+      o.addProperty("minaccia_tuv", tuv(proData, att));
+      o.addProperty(
+          "scorta_tuv", tuv(proData, def.stream().filter(u -> !transports.contains(u)).toList()));
+      o.addProperty("vittoria_nemica", AlleatiR5.round1(win));
+      esaminate.add(o);
+      return win;
     }
   }
 
@@ -1493,7 +1755,7 @@ public final class SbarcoConcentrato {
   }
 
   /** Moves {@code units} (ships first, then the planes) into {@code z}; returns those there. */
-  private static List<Unit> muovi(
+  static List<Unit> muovi(
       final GameData data,
       final GamePlayer player,
       final IMoveDelegate del,

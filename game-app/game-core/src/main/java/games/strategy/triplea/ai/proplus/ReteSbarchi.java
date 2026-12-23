@@ -605,14 +605,21 @@ public final class ReteSbarchi {
       }
       final Esito e0 = valuta(imp, win, sogliaVittoria, back, holdMax, stalled, net, minori, swing);
       // the transports: only for a landing the rule keeps (one more battle estimate)
+      // FORZA STABILE: every landing, the stall's too, only if the escort covers it
+      final boolean coperti = ForzaStabile.attiva(data, player);
       final double exposed =
-          e0 == Esito.PRESA_STABILE || e0 == Esito.NODO ? esposizione.applyAsDouble(s) : 0;
+          e0 == Esito.PRESA_STABILE || e0 == Esito.NODO || (coperti && e0 == Esito.PRESA_STALLO)
+              ? esposizione.applyAsDouble(s)
+              : 0;
       // step CATENA (catena 3) and step SBARCHI ESPOSTI (sbarchi_esposti, alone): a landing that
       // holds is made even if its transports are exposed (run 18/12: ~5 US landings per game that
       // won and held, 14-16 units, were blocked only by the transports)
       final boolean holds = back <= (imp ? holdMax : minori);
-      final boolean ignore = (catena || esposti) && holds;
-      final Esito e = ignore ? e0 : esposta(e0, exposed, cfg.sogliaEsposizione());
+      final boolean ignore = (catena || esposti) && holds && !coperti;
+      final Esito e =
+          coperti
+              ? (exposed > ForzaStabile.Config.get().sogliaSbarco() ? Esito.ESPOSTA : e0)
+              : ignore ? e0 : esposta(e0, exposed, cfg.sogliaEsposizione());
       row.addProperty(
           "esposizione_ignorata", ignore && e0 != esposta(e0, exposed, cfg.sogliaEsposizione()));
       row.addProperty("territorio", t.getName());

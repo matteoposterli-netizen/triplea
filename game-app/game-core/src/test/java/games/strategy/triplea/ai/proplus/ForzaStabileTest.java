@@ -1,0 +1,128 @@
+package games.strategy.triplea.ai.proplus;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import games.strategy.engine.data.GameData;
+import games.strategy.engine.data.GamePlayer;
+import games.strategy.triplea.ai.pro.ProPurchaseOrders;
+import games.strategy.triplea.settings.AbstractClientSettingTestCase;
+import games.strategy.triplea.xml.TestMapGameData;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The fixed US force: off by default, only for the USA, and the pure rules of its purchase. */
+class ForzaStabileTest extends AbstractClientSettingTestCase {
+  private static final Map<String, Integer> COSTS =
+      Map.of("carrier", 16, "destroyer", 8, "fighter", 10, "cruiser", 12);
+
+  private final GameData data = TestMapGameData.GLOBAL1940.getGameData();
+  private @TempDir Path profile;
+
+  @BeforeEach
+  void setUp() {
+    System.setProperty(
+        games.strategy.triplea.ai.proplus.strategia.llm.ProfiloStratega.FOLDER_PROPERTY,
+        profile.toString());
+    for (final String n : List.of("Americans", "British", "Germans")) {
+      Stratega.registra(data, player(n));
+    }
+  }
+
+  @AfterEach
+  void tearDown() {
+    System.clearProperty(
+        games.strategy.triplea.ai.proplus.strategia.llm.ProfiloStratega.FOLDER_PROPERTY);
+  }
+
+  @Test
+  void offByDefaultInNoBoxAndOnlyForTheUsa() {
+    final StrategaInterruttori s = StrategaInterruttori.FORZA_STABILE_USA;
+    assertThat(s.predefinito()).isFalse();
+    assertThat(StrategaInterruttori.of("forza_stabile_usa")).contains(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_FORTI).doesNotContain(s);
+    assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(s);
+    assertThat(ForzaStabile.attiva(data, player("Americans"))).isFalse();
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", "forza_stabile_usa");
+    assertThat(ForzaStabile.attiva(data, player("Americans"))).isTrue();
+    assertThat(ForzaStabile.attiva(data, player("British"))).isFalse();
+    assertThat(ForzaStabile.attiva(data, player("Germans"))).isFalse();
+    assertThat(RegistroDecisioni.TIPI).contains(ForzaStabile.TIPO);
+    assertThat(RegistroDecisioni.MOTIVI)
+        .contains("FORZA_STABILE_ACQUISTI", "FORZA_STABILE_SCORTA", "FORZA_STABILE_PRIMO_SBARCO");
+  }
+
+  @Test
+  void theForceIsWorth64ThenHundred() {
+    final ForzaStabile.Config c = ForzaStabile.Config.get();
+    assertThat(pus(ForzaStabile.obiettivo(c, 1))).isEqualTo(64);
+    assertThat(pus(ForzaStabile.obiettivo(c, 3))).isEqualTo(64);
+    assertThat(pus(ForzaStabile.obiettivo(c, 4))).isEqualTo(100);
+  }
+
+  @Test
+  void onlyTheMissingUnitsWithinTheTurnsLimit() {
+    final Map<String, Integer> base = ForzaStabile.Config.get().base();
+    final Map<String, Integer> start = Map.of("fighter", 1, "cruiser", 1);
+    assertThat(ForzaStabile.daComprare(base, start, COSTS, 20)).containsExactly("carrier");
+    assertThat(
+            ForzaStabile.daComprare(
+                base, Map.of("carrier", 1, "fighter", 1, "cruiser", 1), COSTS, 20))
+        .containsExactly("destroyer", "destroyer");
+    // the first one is bought even over the limit
+    assertThat(ForzaStabile.daComprare(base, start, COSTS, 10)).containsExactly("carrier");
+    // complete (or more than complete): nothing
+    assertThat(
+            ForzaStabile.daComprare(
+                base, Map.of("carrier", 1, "destroyer", 3, "fighter", 2, "cruiser", 1), COSTS, 20))
+        .isEmpty();
+  }
+
+  @Test
+  void troopsAndTransportsTogether() {
+    final List<Integer> troops = List.of(3, 4, 3, 6);
+    // nothing on the coast, no ship: transport, 2 troops, transport, 2 troops...
+    assertThat(ForzaStabile.coppie(30, 0, 0, 2, 7, troops))
+        .isEqualTo(new ForzaStabile.Coppie(2, 4));
+    // 4 places on the ships coming back: 4 troops first
+    assertThat(ForzaStabile.coppie(16, 0, 4, 2, 7, troops))
+        .isEqualTo(new ForzaStabile.Coppie(0, 4));
+    // troops left on the coast: only ships
+    assertThat(ForzaStabile.coppie(14, 7, 2, 2, 7, troops))
+        .isEqualTo(new ForzaStabile.Coppie(2, 0));
+  }
+
+  @Test
+  void theMainConvoyIsTheBiggest() {
+    assertThat(ForzaStabile.principale(Map.of("a", 20.0, "b", 40.0))).contains("b");
+    assertThat(ForzaStabile.principale(Map.of("b", 40.0, "a", 40.0))).contains("a");
+    assertThat(ForzaStabile.principale(Map.of())).isEmpty();
+  }
+
+  @Test
+  void theOrdersOfTheUsaAskOnlyForTheForceTransportsAndTroops() {
+    final ProPurchaseOrders o = ForzaStabile.ordini(data, player("Americans"));
+    assertThat(o.mix()).hasSize(1);
+    assertThat(o.mix().get(0).name()).isEqualTo("truppe");
+    assertThat(o.mandatory())
+        .allMatch(
+            m ->
+                m.category().startsWith("forza_")
+                    || m.category().equals("trasporti")
+                    || m.category().startsWith("truppe_"));
+    assertThat(o.mandatory()).noneMatch(m -> m.unitTypes().contains("bomber"));
+  }
+
+  private static int pus(final Map<String, Integer> force) {
+    return force.entrySet().stream().mapToInt(e -> e.getValue() * COSTS.get(e.getKey())).sum();
+  }
+
+  private GamePlayer player(final String n) {
+    return data.getPlayerList().getPlayerId(n);
+  }
+}

@@ -494,12 +494,15 @@ public final class ProPlusTuning implements ProTuning {
     // step CATENA DI SBARCHI: transports / troops sized on the shuttle (switch off: nothing)
     // step FRONTE COMUNE: the US orders replace the others, the UK's come first (switch off:
     // nothing)
-    return FronteComune.ordini(
+    // FORZA STABILE USA: the US orders replace all the others (switch off: nothing)
+    return ForzaStabile.ordini(
         proData,
-        CatenaSbarchi.ordini(
+        FronteComune.ordini(
             proData,
-            DifesaAerea.ordini(
-                proData, BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData)))));
+            CatenaSbarchi.ordini(
+                proData,
+                DifesaAerea.ordini(
+                    proData, BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData))))));
   }
 
   private Optional<ProPurchaseOrders> purchaseOrdersBase(final ProData proData) {
@@ -850,6 +853,10 @@ public final class ProPlusTuning implements ProTuning {
   public OptionalDouble strategyCapPercent(final ProData proData) {
     final GamePlayer player = proData.getPlayer();
     if (player == null || !Stratega.gioca(proData.getData(), player)) {
+      return java.util.OptionalDouble.empty();
+    }
+    // FORZA STABILE USA: its orders spend every PU left after Hard's defense
+    if (ForzaStabile.attiva(proData.getData(), player)) {
       return java.util.OptionalDouble.empty();
     }
     // step R2b: with the commitment's orders the share of the orders reserves the PUs (only the
@@ -1255,7 +1262,10 @@ public final class ProPlusTuning implements ProTuning {
   /** Step P12: no ship of Hard's own for Italy while a sea lever is on (the balance's cap). */
   @Override
   public boolean buysOwnSeaUnits(final ProData proData) {
-    return proData.getPlayer() == null || LeveItalia.compraNaviHard(proData);
+    // FORZA STABILE USA: only the ships of its orders
+    return proData.getPlayer() == null
+        || (LeveItalia.compraNaviHard(proData)
+            && !ForzaStabile.attiva(proData.getData(), proData.getPlayer()));
   }
 
   @Override

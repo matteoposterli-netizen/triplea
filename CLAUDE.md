@@ -8334,3 +8334,20 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   2,8 contro 9,2. Spesa USA R4-12 per turno: trasporti 7,9 (15,4), truppe 22,3 (21,0), aerei+navi 32,9 (27,0): i soldi tolti ai
   trasporti vanno ad aerei e navi, non alle truppe, e sulla costa restano 6,7 truppe per turno (1,1). Il collo di bottiglia e' la
   quota totale trasporti+truppe; una quota minima va data alle coppie truppe+trasporto, non alle sole truppe.
+- FORZA STABILE USA (23/12, idea di Matteo), leva `forza_stabile_usa` (`ForzaStabile` + `forza-stabile.json`), spenta, in nessuna casella, solo USA:
+  - Acquisti: sostituisce tutti gli altri ordini USA (anche i bombardieri). Forza 64 PU (portaerei, 2 cacciatorpediniere, 2 caccia,
+    incrociatore) nei round 1-3, 100 dal round 4 (+1 portaerei, +2 caccia); solo i pezzi mancanti, al massimo 20 PU per turno. Il resto
+    in truppe e trasporti insieme (`coppie`: una nave solo se le truppe in costa superano i posti delle navi in porto, di ritorno e
+    ordinate); prima le truppe nelle fabbriche USA fuori casa (Normandia, Francia del Sud, Italia). Gli acquisti si calcolano dopo le
+    mosse simulate del turno: "truppe_in_costa" e' cio' che resta dopo il carico. Il tetto strategia 70% non vale per questi ordini
+    (altrimenti il 30% finisce in navi di Hard) e Hard non compra navi sue.
+  - Movimento: con truppe a bordo la forza resta fuori dalle mosse di attacco di Hard; in non combattimento, dopo le scorte minime, tutta
+    la forza rimasta va al convoglio principale (appena sbarcato, o carico: vale nella sua zona di raduno, non nel porto di casa), o verso di lui; agli altri in pericolo la scorta minima; i caccia a terra salgono sulle portaerei.
+  - Sbarchi: con la leva `sbarchi_esposti` non vale per gli USA; si sbarca se il nemico batte trasporti e scorta al massimo il 40%, salvo
+    dopo l'attesa massima della rete (3 round). Ne' base ne' bersaglio sono fissati.
+  - Registro (tipo `forza_stabile`): FORZA_STABILE_ACQUISTI, _SCORTA, _COPERTURA (minaccia e scorta per zona), _PRIMO_SBARCO (zone di
+    partenza, bersaglio, perche').
+  - Misura: FS = 30 partite, semi 5529-5558, contro K3 della run 51386364605.
+- SCELTA DI BASE E BERSAGLIO oggi (verifica 23/12, 60 partite K2+K3): Gibilterra e Londra non hanno un valore proprio. Ogni zona di mare vale
+  quanto il miglior bersaglio raggiungibile da li' il turno dopo; tra le prime si prende quella con rischio al massimo 40%. Ultimo
+  raduno prima del primo sbarco: 104 33, 91 (Gibilterra) 16, 109 9, 124 1; primo bersaglio Normandia 34 su 59.

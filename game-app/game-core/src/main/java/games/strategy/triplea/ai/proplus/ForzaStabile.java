@@ -1,0 +1,586 @@
+package games.strategy.triplea.ai.proplus;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import games.strategy.engine.data.GameData;
+import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.GameState;
+import games.strategy.engine.data.MoveDescription;
+import games.strategy.engine.data.Route;
+import games.strategy.engine.data.Territory;
+import games.strategy.engine.data.Unit;
+import games.strategy.triplea.UnitUtils;
+import games.strategy.triplea.ai.pro.ProData;
+import games.strategy.triplea.ai.pro.ProPurchaseOrders;
+import games.strategy.triplea.ai.pro.logging.ProLogger;
+import games.strategy.triplea.ai.pro.util.ProMatches;
+import games.strategy.triplea.delegate.Matches;
+import games.strategy.triplea.delegate.remote.IMoveDelegate;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import javax.annotation.Nullable;
+
+/**
+ * FORZA STABILE USA (23/12, Matteo), switch {@code forza_stabile_usa}, off, in no box, data {@value
+ * #RESOURCE}:
+ *
+ * <ul>
+ *   <li><b>purchase</b> (replaces every other order of the USA): the missing units of a fixed air
+ *       and naval force, at most {@code massimo_turno} PUs a turn, then every PU left in troops and
+ *       transports together: a transport only when the troops on the coast are more than the ships
+ *       (in port, coming back and ordered) carry. Own factories conquered abroad get troops first;
+ *   <li><b>moves</b>: with loaded transports the force is out of Hard's combat move and in the non
+ *       combat move all of it goes to the main convoy, or toward it, but for the smallest escort
+ *       that covers the other convoys at risk;
+ *   <li><b>landings</b>: a landing whose transports the enemy beats more than {@code
+ *       soglia_sbarco}, with the escort still free, waits (not beyond the network's longest wait).
+ * </ul>
+ *
+ * Neither the base nor the target is fixed: the concentrated landing chooses them as before; the
+ * first landing of the game is written with its zones, its target and why.
+ */
+public final class ForzaStabile {
+  private ForzaStabile() {}
+
+  public static final String RESOURCE = "proplus/strategia/forza-stabile.json";
+  static final String TIPO = "forza_stabile";
+
+  /** The purchase rows of the turn (the purchase may be planned on a copy of the game). */
+  private static final Map<String, JsonObject> PENDENTI = new HashMap<>();
+
+  record Config(
+      String nazione,
+      LinkedHashMap<String, Integer> base,
+      LinkedHashMap<String, Integer> piena,
+      int roundPiena,
+      int massimoTurno,
+      List<String> truppe,
+      List<String> casa,
+      int truppePerTrasporto,
+      double quotaPiano,
+      double sogliaSbarco) {
+
+    private static @Nullable Config cache;
+
+    static synchronized Config get() {
+      if (cache == null) {
+        try (InputStream in = ForzaStabile.class.getClassLoader().getResourceAsStream(RESOURCE)) {
+          if (in == null) {
+            throw new IllegalStateException("manca " + RESOURCE);
+          }
+          cache =
+              parse(
+                  JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                      .getAsJsonObject());
+        } catch (final IOException e) {
+          throw new IllegalStateException("File della forza stabile non valido: " + e, e);
+        }
+      }
+      return cache;
+    }
+
+    static Config parse(final JsonObject o) {
+      final JsonObject p = o.getAsJsonObject("parametri");
+      return new Config(
+          v(o, "nazione").getAsString(),
+          counts(v(p, "forza_base")),
+          counts(v(p, "forza_piena")),
+          v(p, "round_piena").getAsInt(),
+          v(p, "massimo_turno").getAsInt(),
+          strings(v(p, "truppe")),
+          strings(v(p, "casa")),
+          v(p, "truppe_per_trasporto").getAsInt(),
+          v(p, "quota_piano").getAsDouble(),
+          v(p, "soglia_sbarco").getAsDouble());
+    }
+
+    private static JsonElement v(final JsonObject o, final String key) {
+      return o.getAsJsonObject(key).get("valore");
+    }
+
+    private static LinkedHashMap<String, Integer> counts(final JsonElement e) {
+      final LinkedHashMap<String, Integer> out = new LinkedHashMap<>();
+      e.getAsJsonObject().entrySet().forEach(x -> out.put(x.getKey(), x.getValue().getAsInt()));
+      return out;
+    }
+
+    private static List<String> strings(final JsonElement e) {
+      final List<String> out = new ArrayList<>();
+      e.getAsJsonArray().forEach(x -> out.add(x.getAsString()));
+      return List.copyOf(out);
+    }
+  }
+
+  static boolean attiva(@Nullable final GameState data, @Nullable final GamePlayer player) {
+    return data != null
+        && player != null
+        && player.getName().equals(Config.get().nazione())
+        && TrasportiUsa.acceso(data, player, StrategaInterruttori.FORZA_STABILE_USA);
+  }
+
+  // ============================================================================ pure rules
+
+  /** The force of the round. */
+  static Map<String, Integer> obiettivo(final Config c, final int round) {
+    return round >= c.roundPiena() ? c.piena() : c.base();
+  }
+
+  /**
+   * The units of the force to buy this turn (pure): the missing ones in the data's order while they
+   * fit in {@code max} PUs; the first one always, however much it costs.
+   */
+  static List<String> daComprare(
+      final Map<String, Integer> wanted,
+      final Map<String, Integer> owned,
+      final Map<String, Integer> costs,
+      final int max) {
+    final List<String> out = new ArrayList<>();
+    int spent = 0;
+    for (final Map.Entry<String, Integer> e : wanted.entrySet()) {
+      final int cost = costs.getOrDefault(e.getKey(), 0);
+      if (cost <= 0) {
+        continue;
+      }
+      for (int n = owned.getOrDefault(e.getKey(), 0); n < e.getValue(); n++) {
+        if (!out.isEmpty() && spent + cost > max) {
+          break;
+        }
+        out.add(e.getKey());
+        spent += cost;
+      }
+    }
+    return out;
+  }
+
+  /** What the rest of the money buys. */
+  record Coppie(int trasporti, int truppe) {}
+
+  /**
+   * Troops and transports together (pure): while money is left, a transport if the troops waiting
+   * are at least the places on the ships, else a troop.
+   */
+  static Coppie coppie(
+      final int pus,
+      final int troopsWaiting,
+      final int places,
+      final int perTransport,
+      final int transportCost,
+      final List<Integer> troopCosts) {
+    int left = pus;
+    int transports = 0;
+    int troops = 0;
+    if (troopCosts.isEmpty() || transportCost <= 0 || troopCosts.stream().anyMatch(x -> x <= 0)) {
+      return new Coppie(0, 0);
+    }
+    while (true) {
+      final boolean ship = troopsWaiting + troops >= places + transports * perTransport;
+      final int cost = ship ? transportCost : troopCosts.get(troops % troopCosts.size());
+      if (cost <= left) {
+        left -= cost;
+        if (ship) {
+          transports++;
+        } else {
+          troops++;
+        }
+      } else {
+        break;
+      }
+    }
+    return new Coppie(transports, troops);
+  }
+
+  // ============================================================================== purchase
+
+  /** The orders of the USA (replacing {@code base}); {@code base} unchanged when off. */
+  public static Optional<ProPurchaseOrders> ordini(
+      final ProData proData, final Optional<ProPurchaseOrders> base) {
+    final GameState data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    try {
+      return attiva(data, player) ? Optional.of(ordini(data, player)) : base;
+    } catch (final RuntimeException e) {
+      ProLogger.warn("[Pro+] FORZA STABILE, acquisto: " + e);
+      return base;
+    }
+  }
+
+  static ProPurchaseOrders ordini(final GameState data, final GamePlayer player) {
+    final Config c = Config.get();
+    final int round = data.getSequence().getRound();
+    final Map<String, Integer> costs = Impegno.costiAcquisto(data, player);
+    final int pus = player.getResources().getQuantity("PUs");
+    final Map<String, Integer> wanted = obiettivo(c, round);
+    final Map<String, Integer> owned = posseduti(data, player, wanted.keySet());
+    final List<String> buy = daComprare(wanted, owned, costs, c.massimoTurno());
+    final Map<String, Integer> byType = new LinkedHashMap<>();
+    buy.forEach(t -> byType.merge(t, 1, Integer::sum));
+    final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
+    byType.forEach(
+        (t, n) ->
+            mandatory.add(
+                new ProPurchaseOrders.Mandatory("forza_" + t, List.of(t), n, c.casa().get(0))));
+    int left = pus - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
+    final int forcePus = pus - left;
+    // troops at the own factories abroad: no transport needed
+    final List<Integer> troopCosts =
+        c.truppe().stream().map(t -> costs.getOrDefault(t, 0)).toList();
+    final double troopCost = troopCosts.stream().mapToInt(Integer::intValue).average().orElse(0);
+    final JsonObject abroad = new JsonObject();
+    for (final Map.Entry<Territory, Integer> f : fabbricheFuori(data, player, c).entrySet()) {
+      final int n = troopCost <= 0 ? 0 : Math.min(f.getValue(), (int) Math.floor(left / troopCost));
+      if (n > 0) {
+        mandatory.add(
+            new ProPurchaseOrders.Mandatory(
+                "truppe_" + f.getKey().getName(), c.truppe(), n, f.getKey().getName()));
+        left -= (int) Math.ceil(n * troopCost);
+        abroad.addProperty(f.getKey().getName(), n);
+      }
+    }
+    // the rest: troops and transports together
+    final int waiting = truppeInCosta(data, player, c);
+    final int ships = trasportiVicini(data, player, c);
+    final Coppie pairs =
+        coppie(
+            Math.max(0, left),
+            waiting,
+            ships * c.truppePerTrasporto(),
+            c.truppePerTrasporto(),
+            costs.getOrDefault("transport", 0),
+            troopCosts);
+    if (pairs.trasporti() > 0) {
+      mandatory.add(
+          new ProPurchaseOrders.Mandatory(
+              "trasporti", List.of("transport"), pairs.trasporti(), c.casa().get(0)));
+    }
+    final JsonObject row = new JsonObject();
+    row.addProperty("pu", pus);
+    row.add("forza_obiettivo", json(wanted));
+    row.add("forza_posseduta", json(owned));
+    row.addProperty("forza_posseduta_pu", valore(owned, costs));
+    row.addProperty("forza_obiettivo_pu", valore(wanted, costs));
+    row.add("forza_ordinata", json(byType));
+    row.addProperty("forza_ordinata_pu", forcePus);
+    row.add("truppe_fabbriche_fuori", abroad);
+    row.addProperty("truppe_in_costa", waiting);
+    row.addProperty("trasporti_in_porto_o_di_ritorno", ships);
+    row.addProperty("trasporti_ordinati", pairs.trasporti());
+    row.addProperty("truppe_previste", pairs.truppe());
+    synchronized (PENDENTI) {
+      PENDENTI.put(player.getName(), row);
+    }
+    return new ProPurchaseOrders(
+        "forza_stabile_usa",
+        List.of(new ProPurchaseOrders.Category("truppe", 100, c.truppe())),
+        List.copyOf(mandatory),
+        c.casa(),
+        List.of(),
+        c.quotaPiano());
+  }
+
+  /** Writes the turn's purchase row on the real game. */
+  static void scriviAcquisto(final GameState data, final GamePlayer player) {
+    final JsonObject row;
+    synchronized (PENDENTI) {
+      row = PENDENTI.remove(player.getName());
+    }
+    if (row != null) {
+      IndicazioniP6.registra(
+          data,
+          player,
+          TIPO,
+          "FORZA_STABILE_ACQUISTI",
+          "solo i pezzi che mancano alla forza, il resto in truppe e trasporti",
+          row);
+    }
+  }
+
+  /** The units owned of each type; tactical bombers count as fighters. */
+  static Map<String, Integer> posseduti(
+      final GameState data, final GamePlayer player, final Collection<String> types) {
+    final Map<String, Integer> out = new LinkedHashMap<>();
+    types.forEach(t -> out.put(t, 0));
+    for (final Territory t : data.getMap().getTerritories()) {
+      for (final Unit u : t.getMatches(Matches.unitIsOwnedBy(player))) {
+        final String n = u.getType().getName();
+        out.computeIfPresent("tactical_bomber".equals(n) ? "fighter" : n, (k, x) -> x + 1);
+      }
+    }
+    return out;
+  }
+
+  /** The own factories outside {@code casa} with what they can produce this turn. */
+  static Map<Territory, Integer> fabbricheFuori(
+      final GameState data, final GamePlayer player, final Config c) {
+    final Map<Territory, Integer> out = new LinkedHashMap<>();
+    for (final Territory t : data.getMap().getTerritories()) {
+      if (t.isWater() || !t.isOwnedBy(player) || c.casa().contains(t.getName())) {
+        continue;
+      }
+      final int n =
+          UnitUtils.getProductionPotentialOfTerritory(t.getUnits(), t, player, true, true);
+      if (n > 0) {
+        out.put(t, n);
+      }
+    }
+    return out;
+  }
+
+  private static int truppeInCosta(final GameState data, final GamePlayer player, final Config c) {
+    int n = 0;
+    for (final String name : c.casa()) {
+      final Territory t = data.getMap().getTerritoryOrNull(name);
+      if (t != null) {
+        n +=
+            t.getMatches(
+                    Matches.unitIsOwnedBy(player)
+                        .and(Matches.unitIsLand())
+                        .and(Matches.unitIsNotInfrastructure())
+                        .and(Matches.unitIsAaForAnything().negate()))
+                .size();
+      }
+    }
+    return n;
+  }
+
+  /** The empty transports in the home ports or within {@code passi_ritorno} of them. */
+  private static int trasportiVicini(
+      final GameState data, final GamePlayer player, final Config c) {
+    final Set<Territory> ports = new LinkedHashSet<>();
+    for (final String name : c.casa()) {
+      final Territory t = data.getMap().getTerritoryOrNull(name);
+      if (t != null) {
+        ports.addAll(data.getMap().getNeighbors(t, Matches.territoryIsWater()));
+      }
+    }
+    final Set<Territory> near =
+        new HashSet<>(
+            SbarcoConcentrato.distanze(
+                    data, ports, TrasportiUsa.passiRitorno(), SbarcoConcentrato.libera(player))
+                .keySet());
+    near.addAll(ports);
+    int n = 0;
+    for (final Territory z : near) {
+      n +=
+          z.getMatches(
+                  Matches.unitIsOwnedBy(player)
+                      .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
+                      .and(u -> !u.isTransporting()))
+              .size();
+    }
+    return n;
+  }
+
+  // ================================================================================= moves
+
+  /** The force: own warships that cover the transports and the planes at sea with them. */
+  static List<Unit> forza(final GameState data, final GamePlayer player) {
+    return ForzaSbarco.flotta(data, player).stream()
+        .filter(u -> !Matches.unitIsSea().test(u) || ForzaSbarco.copre(u.getUnitAttachment()))
+        .toList();
+  }
+
+  /** The main convoy (pure): the biggest value, then the name. */
+  static Optional<String> principale(final Map<String, Double> value) {
+    return value.keySet().stream()
+        .min(Comparator.comparingDouble((String z) -> -value.get(z)).thenComparing(z -> z));
+  }
+
+  /**
+   * Non combat, after the escorts of the landings and of the gathering: the warships not used yet
+   * go together to {@code goal}, or as far as they can toward it; then the carriers' free places
+   * take the fighters that reach them. Returns the units of the force (Hard leaves them).
+   */
+  static Set<Unit> segui(
+      final GameData data,
+      final GamePlayer player,
+      final IMoveDelegate del,
+      final Territory goal,
+      final Set<Unit> held,
+      final JsonObject row) {
+    final Set<Unit> out = new LinkedHashSet<>();
+    final List<Unit> there = new ArrayList<>();
+    final List<Unit> travelling = new ArrayList<>();
+    final Set<Unit> reached = new HashSet<>();
+    // the groups that arrive this turn
+    for (final List<Unit> g : ScortaSbarco.candidati(data, player, goal, held, Set.of())) {
+      reached.addAll(g);
+    }
+    final List<Unit> arrivals = List.copyOf(reached.stream().sorted(PER_ID).toList());
+    final List<Unit> moved = SbarcoConcentrato.muovi(data, player, del, arrivals, goal);
+    there.addAll(moved);
+    out.addAll(moved);
+    // the others: toward it, the planes on a carrier with it
+    final Map<Territory, List<Unit>> far = new TreeMap<>(Comparator.comparing(Territory::getName));
+    for (final Territory z : data.getMap().getTerritories()) {
+      if (!z.isWater() || z.equals(goal)) {
+        continue;
+      }
+      final List<Unit> ships =
+          z
+              .getMatches(
+                  Matches.unitIsOwnedBy(player)
+                      .and(Matches.unitIsSea())
+                      .and(Matches.unitIsSeaTransportButNotCombatSeaTransport().negate()))
+              .stream()
+              .filter(u -> !held.contains(u) && !out.contains(u))
+              .filter(u -> ForzaSbarco.copre(u.getUnitAttachment()))
+              .filter(u -> u.getMovementLeft().intValue() > 0)
+              .sorted(Comparator.comparing((Unit u) -> u.getMovementLeft()).thenComparing(PER_ID))
+              .toList();
+      if (!ships.isEmpty()) {
+        far.put(z, ships);
+      }
+    }
+    for (final var e : far.entrySet()) {
+      final Optional<Route> r =
+          SbarcoConcentrato.rottaVerso(data, player, e.getKey(), goal, e.getValue());
+      if (r.isEmpty() || r.get().numberOfSteps() == 0) {
+        continue;
+      }
+      final List<Unit> group = new ArrayList<>(e.getValue());
+      group.addAll(aBordo(e.getKey(), player, e.getValue(), held, r.get().numberOfSteps()));
+      if (del.performMove(new MoveDescription(group, r.get())).isEmpty()) {
+        travelling.addAll(group);
+        out.addAll(group);
+      }
+    }
+    final List<Unit> boarded = imbarca(data, player, del, union(held, out));
+    out.addAll(boarded);
+    row.addProperty("meta", goal.getName());
+    row.add("arrivate", TrasportiProtetti.perTipo(there));
+    row.add("in_viaggio", TrasportiProtetti.perTipo(travelling));
+    row.add("caccia_imbarcati", TrasportiProtetti.perTipo(boarded));
+    return out;
+  }
+
+  private static final Comparator<Unit> PER_ID = Comparator.comparing(u -> u.getId().toString());
+
+  private static Set<Unit> union(final Set<Unit> a, final Set<Unit> b) {
+    final Set<Unit> out = new HashSet<>(a);
+    out.addAll(b);
+    return out;
+  }
+
+  /** The own planes at sea in {@code z} that the carriers of {@code ships} take along. */
+  private static List<Unit> aBordo(
+      final Territory z,
+      final GamePlayer player,
+      final List<Unit> ships,
+      final Set<Unit> held,
+      final int steps) {
+    int room =
+        ships.stream()
+            .filter(Matches.unitIsCarrier())
+            .mapToInt(s -> s.getUnitAttachment().getCarrierCapacity())
+            .sum();
+    final List<Unit> out = new ArrayList<>();
+    for (final Unit p :
+        z.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsAir())).stream()
+            .filter(u -> !held.contains(u) && u.getMovementLeft().intValue() >= steps)
+            .sorted(PER_ID)
+            .toList()) {
+      final int cost = p.getUnitAttachment().getCarrierCost();
+      if (cost > 0 && cost <= room) {
+        out.add(p);
+        room -= cost;
+      }
+    }
+    return out;
+  }
+
+  /** The own fighters on land that reach a free place on an own carrier go there. */
+  private static List<Unit> imbarca(
+      final GameData data, final GamePlayer player, final IMoveDelegate del, final Set<Unit> busy) {
+    final List<Unit> out = new ArrayList<>();
+    for (final Territory z : data.getMap().getTerritories()) {
+      if (!z.isWater()) {
+        continue;
+      }
+      int room = 0;
+      for (final Unit u : z.getUnits()) {
+        if (u.isOwnedBy(player) && Matches.unitIsCarrier().test(u)) {
+          room += u.getUnitAttachment().getCarrierCapacity();
+        } else if (Matches.unitIsAir().test(u)) {
+          room -= Math.max(0, u.getUnitAttachment().getCarrierCost());
+        }
+      }
+      if (room <= 0) {
+        continue;
+      }
+      for (final Territory from : data.getMap().getTerritories()) {
+        if (from.isWater()) {
+          continue;
+        }
+        for (final Unit p :
+            from.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsAir())).stream()
+                .filter(u -> !busy.contains(u) && !out.contains(u))
+                .filter(u -> u.getUnitAttachment().getCarrierCost() > 0)
+                .sorted(PER_ID)
+                .toList()) {
+          final int cost = p.getUnitAttachment().getCarrierCost();
+          if (cost > room) {
+            continue;
+          }
+          final Route r =
+              data.getMap()
+                  .getRouteForUnit(
+                      from, z, ProMatches.territoryCanMoveAirUnits(data, player, false), p, player)
+                  .orElse(null);
+          if (r == null || r.numberOfSteps() > p.getMovementLeft().intValue()) {
+            continue;
+          }
+          if (del.performMove(new MoveDescription(List.of(p), r)).isEmpty()) {
+            out.add(p);
+            room -= cost;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  // ================================================================================ helpers
+
+  static void registra(
+      final GameState data,
+      final GamePlayer player,
+      final String code,
+      final String phrase,
+      final JsonObject row) {
+    IndicazioniP6.registra(data, player, TIPO, code, phrase, row);
+  }
+
+  private static int valore(final Map<String, Integer> units, final Map<String, Integer> costs) {
+    return units.entrySet().stream()
+        .mapToInt(e -> e.getValue() * costs.getOrDefault(e.getKey(), 0))
+        .sum();
+  }
+
+  private static JsonObject json(final Map<String, Integer> m) {
+    final JsonObject o = new JsonObject();
+    m.forEach(o::addProperty);
+    return o;
+  }
+
+  static JsonArray nomi(final Collection<String> names) {
+    final JsonArray a = new JsonArray();
+    names.stream().sorted().forEach(a::add);
+    return a;
+  }
+}

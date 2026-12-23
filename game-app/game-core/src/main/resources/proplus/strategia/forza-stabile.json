@@ -1,0 +1,15 @@
+{
+  "descrizione": "Forza stabile USA (23/12, Matteo). Interruttore forza_stabile_usa, spento, in nessuna casella. Gli USA costruiscono una forza aerea e navale fissa, ne rimpiazzano le perdite e spendono tutto il resto in truppe e trasporti; la forza viaggia con i trasporti e si sbarca solo se copre la minaccia. Ne' la base ne' il bersaglio sono fissati qui.",
+  "nazione": {"valore": "Americans", "perche": "la prova riguarda solo gli USA"},
+  "parametri": {
+    "forza_base": {"valore": {"carrier": 1, "destroyer": 2, "fighter": 2, "cruiser": 1}, "perche": "64 PU entro il R3 (Matteo, 23/12: ok per la prova): 22 gia' sul tavolo, 42 da comprare prima dell'entrata in guerra"},
+    "forza_piena": {"valore": {"carrier": 2, "destroyer": 2, "fighter": 4, "cruiser": 1}, "perche": "100 PU verso il R7: la minaccia aerea tedesca su 523 sbarchi e' 60 di mediana, 84 al 75 percentile, 112 al 90"},
+    "round_piena": {"valore": 4, "perche": "dal round 4 si completa la forza piena, con il limite per turno"},
+    "massimo_turno": {"valore": 20, "perche": "PU al massimo per la forza in un turno (il primo pezzo si compra sempre): il resto va subito in truppe e trasporti, anche quando si rimpiazza"},
+    "truppe": {"valore": ["infantry", "artillery", "infantry", "armour"], "perche": "un trasporto porta un fante e un pezzo pesante"},
+    "casa": {"valore": ["Eastern United States", "Central United States"], "perche": "le fabbriche americane sulla costa atlantica"},
+    "truppe_per_trasporto": {"valore": 2, "perche": "fante (2) + pezzo pesante (3) = capacita' 5"},
+    "quota_piano": {"valore": 90, "perche": "come fronte_comune: la difesa di Hard in patria spende al massimo il resto, salvo pericolo vero"},
+    "soglia_sbarco": {"valore": 40, "perche": "si sbarca se l'attacco realistico del nemico batte trasporti e scorta al massimo il 40% delle volte, come spola e raduno; dopo l'attesa massima della rete (3 round) si sbarca comunque"}
+  }
+}
