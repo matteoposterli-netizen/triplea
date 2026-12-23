@@ -4,7 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.Territory;
+import games.strategy.engine.data.Unit;
 import games.strategy.triplea.xml.TestMapGameData;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -45,6 +50,42 @@ class SpolaTest {
     assertThat(Spola.caricoLibero(0, true, 0)).isZero();
     assertThat(Spola.valeIlViaggio(4, 4)).isTrue();
     assertThat(Spola.valeIlViaggio(2, 4)).isFalse();
+  }
+
+  /** 23/12: Central and Eastern United States share 101 Sea Zone, the troops are in Eastern. */
+  @Test
+  void theTroopsThatAreThereComeBeforeTheFactoryThatCouldProduce() {
+    final Territory zone = data.getMap().getTerritoryOrNull("101 Sea Zone");
+    final Spola.Porto central = porto("Central United States", zone, 24, 0);
+    final List<Unit> transports =
+        data.getUnitTypeList().getUnitTypeOrThrow("transport").create(3, player("Americans"));
+    final int capacity = transports.get(0).getUnitAttachment().getTransportCapacity();
+    final Spola.Porto eastern = porto("Eastern United States", zone, 40, 2 * capacity);
+    final List<Spola.Coppia> pairs = new ArrayList<>();
+    for (final Unit t : transports) {
+      pairs.add(new Spola.Coppia(t, central, zone, 1));
+      pairs.add(new Spola.Coppia(t, eastern, zone, 1));
+    }
+    final Map<Unit, Spola.Coppia> booked = Spola.prenota(pairs, List.of(central, eastern), 4);
+    assertThat(booked).hasSize(3);
+    // the troops fill two transports, only the third waits for the production
+    assertThat(booked.values().stream().filter(c -> c.port() == eastern)).hasSize(2);
+    assertThat(booked.values().stream().filter(c -> c.port() == central)).hasSize(1);
+  }
+
+  private Spola.Porto porto(
+      final String name, final Territory zone, final int production, final int troops) {
+    return new Spola.Porto(
+        data.getMap().getTerritoryOrNull(name),
+        new ArrayList<>(),
+        List.of(zone),
+        true,
+        production,
+        troops);
+  }
+
+  private GamePlayer player(final String n) {
+    return data.getPlayerList().getPlayerId(n);
   }
 
   @Test

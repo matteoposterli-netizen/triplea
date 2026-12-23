@@ -190,6 +190,25 @@ final class Monitor {
   /** 23/12: where each idle US or British transport stays, and the own troops next to it. */
   private final JsonArray idleDetail = new JsonArray();
 
+  /**
+   * 23/12: the player's empty transports when its turn started, with their zone. The engine clears
+   * the units' movement at the end of the non-combat move, so {@link #idleTransports} counts every
+   * empty transport; a transport did nothing if it is still there and still empty.
+   */
+  private final Map<Unit, Territory> emptyAtTurnStart = new HashMap<>();
+
+  /** 23/12: round -> nation -> transports that really did nothing in the nation's turn. */
+  private final Map<Integer, Map<String, Integer>> stillTransports = new TreeMap<>();
+
+  /** 23/12: the player's land units on land when the step started, with their territory. */
+  private final Map<Unit, Territory> landBefore = new HashMap<>();
+
+  /** 23/12: land units brought by sea on own or allied land (not in {@link #landings}). */
+  private final JsonArray reinforcements = new JsonArray();
+
+  /** 23/12: round -> nation -> units of {@link #reinforcements}. */
+  private final Map<Integer, Map<String, Integer>> reinforced = new TreeMap<>();
+
   /** Step 3d-1-bis: sea transports on the map after the last step, with their owner. */
   private final Map<Unit, String> knownTransports = new HashMap<>();
 
@@ -267,8 +286,30 @@ final class Monitor {
         atSeaBefore.addAll(z.getMatches(Matches.unitIsLand()));
       }
     }
+    landBefore.clear();
+    final GamePlayer inTurn = data.getPlayerList().getPlayerId(runningPlayer);
+    if (inTurn != null) {
+      for (final Territory t : data.getMap().getTerritories()) {
+        if (!t.isWater()) {
+          t.getMatches(Matches.unitIsOwnedBy(inTurn).and(Matches.unitIsLand()))
+              .forEach(u -> landBefore.put(u, t));
+        }
+      }
+    }
     if (!runningPlayer.equals(turnPlayer)) {
       turnPlayer = runningPlayer;
+      emptyAtTurnStart.clear();
+      if (inTurn != null) {
+        for (final Territory z : data.getMap().getTerritories()) {
+          z
+              .getMatches(
+                  Matches.unitIsSeaTransportButNotCombatSeaTransport()
+                      .and(Matches.unitIsOwnedBy(inTurn)))
+              .stream()
+              .filter(t -> !t.isTransporting())
+              .forEach(t -> emptyAtTurnStart.put(t, z));
+        }
+      }
       ownersAtTurnStart.clear();
       landedCounted.clear();
       broughtCounted.clear();
@@ -294,6 +335,7 @@ final class Monitor {
     if (GameStep.isNonCombatMoveStepName(runningStep)
         || GameStep.isCombatMoveStepName(runningStep)) {
       recordLandings(lastRound);
+      recordReinforcements(lastRound);
     }
     if (GameStep.isNonCombatMoveStepName(runningStep)) {
       recordIdleTransports(lastRound);
@@ -404,6 +446,7 @@ final class Monitor {
     battles.values().forEach(list -> list.forEach(b::add));
     json.add("battaglie", b);
     json.add("sbarchi", landings.deepCopy());
+    json.add("sbarchi_rinforzo", reinforcements.deepCopy());
     json.add("trasporti_fermi", idleDetail.deepCopy());
     json.add("territori_chiave", keyTerritoryEvents.deepCopy());
     json.add("operazioni_congiunte", jointOperations());
@@ -905,13 +948,92 @@ final class Monitor {
     return tuv;
   }
 
-  /** Transports of the player in turn that end its non-combat move empty and unmoved. */
+  /**
+   * 23/12: the player's land units brought by sea in this step on land that was not an enemy's when
+   * the turn started, or in the non-combat move on land taken this turn: they were at sea when the
+   * step started, or on another landmass (loaded and unloaded in the same step).
+   */
+  private void recordReinforcements(final int round) {
+    final GamePlayer player = data.getPlayerList().getPlayerId(runningPlayer);
+    if (player == null) {
+      return;
+    }
+    final boolean combat = GameStep.isCombatMoveStepName(runningStep);
+    for (final Territory t : data.getMap().getTerritories()) {
+      if (t.isWater()) {
+        continue;
+      }
+      final GamePlayer ownerAtStart =
+          data.getPlayerList().getPlayerId(ownersAtTurnStart.getOrDefault(t.getName(), ""));
+      final boolean enemy =
+          ownerAtStart != null && data.getRelationshipTracker().isAtWar(player, ownerAtStart);
+      if (combat && enemy) {
+        continue; // a landing: see recordLandings
+      }
+      int units = 0;
+      Set<Territory> mass = null;
+      for (final Unit u :
+          t.getMatches(
+              Matches.unitIsOwnedBy(player)
+                  .and(Matches.unitIsLand())
+                  .and(Matches.unitIsNotInfrastructure()))) {
+        if (atSeaBefore.contains(u)) {
+          units++;
+          continue;
+        }
+        final Territory from = landBefore.get(u);
+        if (from == null || from.equals(t)) {
+          continue;
+        }
+        if (mass == null) {
+          mass = landmass(t);
+        }
+        if (!mass.contains(from)) {
+          units++;
+        }
+      }
+      if (units == 0) {
+        continue;
+      }
+      final JsonObject o = new JsonObject();
+      o.addProperty("round", round);
+      o.addProperty("nazione", runningPlayer);
+      o.addProperty("territorio", t.getName());
+      o.addProperty("unita", units);
+      o.addProperty("preso_nel_turno", enemy);
+      reinforcements.add(o);
+      reinforced
+          .computeIfAbsent(round, k -> new TreeMap<>())
+          .merge(runningPlayer, units, Integer::sum);
+    }
+  }
+
+  /** The land connected to {@code start} without crossing the sea. */
+  private Set<Territory> landmass(final Territory start) {
+    final Set<Territory> seen = new HashSet<>(Set.of(start));
+    final List<Territory> todo = new ArrayList<>(List.of(start));
+    while (!todo.isEmpty()) {
+      final Territory t = todo.remove(todo.size() - 1);
+      for (final Territory n : data.getMap().getNeighbors(t, Matches.territoryIsLand())) {
+        if (seen.add(n)) {
+          todo.add(n);
+        }
+      }
+    }
+    return seen;
+  }
+
+  /**
+   * The transports of the player in turn that are empty after its non-combat move (the engine has
+   * already cleared their movement), and those among them that did nothing in the whole turn.
+   */
   private void recordIdleTransports(final int round) {
     final GamePlayer player = data.getPlayerList().getPlayerId(runningPlayer);
     if (player == null || allianceOf(runningPlayer).equals(runningPlayer)) {
       return;
     }
     int idle = 0;
+    int still = 0;
     for (final Territory z : data.getMap().getTerritories()) {
       for (final Unit t :
           z.getMatches(
@@ -919,6 +1041,10 @@ final class Monitor {
                   .and(Matches.unitIsOwnedBy(player)))) {
         if (t.getAlreadyMoved().signum() == 0 && !t.isTransporting() && t.getUnloaded().isEmpty()) {
           idle++;
+          if (!z.equals(emptyAtTurnStart.get(t))) {
+            continue;
+          }
+          still++;
           if (runningPlayer.equals("Americans") || runningPlayer.equals("British")) {
             idleDetail.add(idleRow(round, player, z));
           }
@@ -928,6 +1054,9 @@ final class Monitor {
     idleTransports
         .computeIfAbsent(round, k -> new TreeMap<>())
         .merge(runningPlayer, idle, Integer::sum);
+    stillTransports
+        .computeIfAbsent(round, k -> new TreeMap<>())
+        .merge(runningPlayer, still, Integer::sum);
   }
 
   /**
@@ -993,6 +1122,11 @@ final class Monitor {
         n.addProperty(
             "trasporti_inattivi",
             idleTransports.getOrDefault(round, Map.of()).getOrDefault(name, 0));
+        n.addProperty(
+            "trasporti_fermi_tutto_il_turno",
+            stillTransports.getOrDefault(round, Map.of()).getOrDefault(name, 0));
+        n.addProperty(
+            "rinforzi_via_mare", reinforced.getOrDefault(round, Map.of()).getOrDefault(name, 0));
         n.addProperty(
             "portate_regno_unito",
             broughtToBase.getOrDefault(round, Map.of()).getOrDefault(name, 0));

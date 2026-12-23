@@ -1232,6 +1232,12 @@ public final class ProPlusTuning implements ProTuning {
     return proData.getPlayer() == null || PressioneOvest.compraTrasporti(proData);
   }
 
+  /** Step TETTO TRASPORTI: the US transports up to the cap (switch off: no limit). */
+  @Override
+  public int maxNewTransports(final ProData proData) {
+    return TrasportiUsa.acquistabili(proData.getData(), proData.getPlayer());
+  }
+
   /** Step P12: no ship of Hard's own for Italy while a sea lever is on (the balance's cap). */
   @Override
   public boolean buysOwnSeaUnits(final ProData proData) {

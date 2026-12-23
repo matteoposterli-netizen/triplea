@@ -209,6 +209,11 @@ public final class PonteAlleato {
         continue;
       }
       transports.sort(Comparator.comparing(u -> u.getId().toString()));
+      // step PRECEDENZA USA (23/12): the empty ones the US troops next to the zone fill stay theirs
+      TrasportiUsa.riserva(data, uk, us, z, transports);
+      if (transports.isEmpty()) {
+        continue;
+      }
       final List<Territory> lands =
           new ArrayList<>(data.getMap().getNeighbors(z, Matches.territoryIsLand()));
       lands.removeIf(l -> !cfg.america().contains(l.getName()));

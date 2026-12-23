@@ -2560,6 +2560,13 @@ class ProPurchaseAi {
             if (!proData.getTuning().buysNewTransports(proData)) {
               break;
             }
+            // Pro+ step TETTO TRASPORTI: a variant may cap the new transports (Hard: no limit)
+            final int maxNewTransports = proData.getTuning().maxNewTransports(proData);
+            if (maxNewTransports < Integer.MAX_VALUE
+                && plannedTransports(purchaseTerritories, transportUnitsToPlace)
+                    >= maxNewTransports) {
+              break;
+            }
             if (proData.isBeta()
                 && !transportUnitsToPlace.isEmpty()
                 && potentialUnitsToLoad.isEmpty()) {
@@ -2637,6 +2644,18 @@ class ProPurchaseAi {
     return !boughtUnits
         && wantedToBuyUnitsButCouldNotDefendThem
         && shouldSaveUpForAFleet(purchaseOptions, purchaseTerritories);
+  }
+
+  /** The transports this purchase already placed, plus {@code more} (each counted once). */
+  private static int plannedTransports(
+      final Map<Territory, ProPurchaseTerritory> purchaseTerritories, final List<Unit> more) {
+    final Set<Unit> planned = new HashSet<>(more);
+    for (final ProPurchaseTerritory pt : purchaseTerritories.values()) {
+      for (final ProPlaceTerritory place : pt.getCanPlaceTerritories()) {
+        planned.addAll(place.getPlaceUnits());
+      }
+    }
+    return CollectionUtils.countMatches(planned, Matches.unitIsSeaTransport());
   }
 
   /** Buys land units at a coastal factory to wait for transports. */

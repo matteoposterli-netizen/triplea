@@ -98,6 +98,9 @@ final class Riepilogo {
     json.add("tuv_perso", lostTuv(data.getAsJsonArray("battaglie"), monitor));
     final JsonArray landings = data.getAsJsonArray("sbarchi");
     json.add("sbarchi", landings);
+    if (data.has("sbarchi_rinforzo")) {
+      json.add("sbarchi_rinforzo", data.get("sbarchi_rinforzo"));
+    }
     if (data.has("trasporti_fermi")) {
       json.add("trasporti_fermi", data.get("trasporti_fermi"));
     }

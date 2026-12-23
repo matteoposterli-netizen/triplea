@@ -300,21 +300,26 @@ jobs:
                   # step SCRAMBLE + FRONTE COMUNE (22/12 sera, Matteo): K0 = consigliati (con la spola di base),
                   # SC = + scramble_difesa, FC = + scramble_difesa + fronte_comune. Semi 5529-5828 = 900 partite
                   # in tre blocchi (notte 22-23/12)
-                  catena = [("K0", "+spola", "Consigliati"),
-                            ("SC", "+spola,Allies=scramble_difesa", "Consigliati + scramble"),
-                            ("FC", "+spola,Allies=scramble_difesa+fronte_comune",
-                             "Consigliati + scramble + fronte comune")]
-                  include = [{"id": f"{c}-europa1940-fronte-{c}-seme{seed}",
-                              "nome": f"Fronte {c} ({label}) (seme {seed})",
+                  # step SPOLA CORRETTA (23/12, Matteo): K1 = consigliati (spola corretta, scramble), TT = +
+                  # tetto_trasporti_usa, PU = + precedenza_usa_ponte. Stessi semi 5529-5828: K1 si confronta con
+                  # la SC della run 51157377078 (stesse leve, spola vecchia). Un blocco per configurazione,
+                  # la base per prima = 900 partite. Prima il controllo: K1 x 20, TT e PU x 10 semi = 40 partite
+                  catena = [("K1", "+spola", "Consigliati, spola corretta"),
+                            ("TT", "+spola,Allies=tetto_trasporti_usa",
+                             "Consigliati + tetto ai trasporti USA"),
+                            ("PU", "+spola,Allies=precedenza_usa_ponte",
+                             "Consigliati + precedenza USA sul ponte")]
+                  include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
+                              "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
                               "decisore": "", "ablazione": "", "operazione": "", "opllm": "",
                               "stratega": "", "budget": "", "tetto": "70",
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1 if seed <= 5628 else (2 if seed <= 5728 else 3)}
+                              "blocco": 1}
                              for (c, al, label) in catena
-                             for seed in range(5529, 5829)]
+                             for seed in range(5529, 5549 if c == "K1" else 5539)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")

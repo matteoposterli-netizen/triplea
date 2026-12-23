@@ -8263,3 +8263,20 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   diario nuovo a ogni chiamata (il riepilogo leggeva solo l'ultimo): ora attendono e vengono scritte all'inizio del
   non combattimento della stessa nazione. Monitor: `trasporti_fermi` (zona di ogni trasporto USA/UK fermo e vuoto,
   truppe proprie sulle coste vicine) per la diagnosi della spola.
+
+#### Step SPOLA CORRETTA (23/12, Matteo: "vai lancia fino al punto 3")
+- Difetto della spola (dal 21/12): una fabbrica propria valeva come porto con `produzione * 2` di carico anche senza
+  truppe; a parita' di distanza vinceva l'ordine alfabetico (Central prima di Eastern United States, entrambi sulla 101
+  Sea Zone) e il trasporto caricava solo dal porto prenotato. Correzione in `Spola`: `prenota` in due passate (prima le
+  truppe presenti, poi la produzione per i trasporti rimasti) e carico da ogni porto sulla stessa zona. Registro
+  `SPOLA_TURNO`: `vuoti_al_porto` per zona. Test nuovo in `SpolaTest` con i due porti sulla 101.
+- Monitor: `trasporti_inattivi` conta TUTTI i trasporti vuoti (il motore azzera i movimenti a fine non combattimento);
+  nuovo `trasporti_fermi_tutto_il_turno` = vuoti che non hanno cambiato zona. `sbarchi` conta solo terra nemica; nuovi
+  `sbarchi_rinforzo` e `rinforzi_via_mare` = unita' portate via mare su terra propria o alleata (o presa nel turno).
+  `trasporti_persi` e' per round, non cumulato.
+- Due leve separate, spente e in nessuna casella (`TrasportiUsa`, `trasporti-usa.json`): `tetto_trasporti_usa` (la fase
+  flotta di Hard non supera 10 trasporti; gli ordini dei piani dei primi round restano) e `precedenza_usa_ponte` (il ponte
+  inglese lascia i trasporti USA vuoti che le truppe USA sulla stessa zona riempiono). `ProTuning.maxNewTransports`:
+  nessun limite per Hard.
+- Misura `[completa]`: K1 / TT / PU, semi 5529-5828 = 900 partite, un blocco per configurazione. K1 si confronta con SC
+  della run 51157377078 (stesse leve, spola vecchia). `fronte_comune` resta fermo. Prossimo seme libero 5829.

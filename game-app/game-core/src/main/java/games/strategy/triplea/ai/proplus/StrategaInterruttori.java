@@ -108,6 +108,9 @@ import java.util.Optional;
  *       transports, 7 planes, land pairs), half of the UK purchase to the western front (escort
  *       ships at London or in Canada, troops at London) and the British ships covering the loaded
  *       US convoys ({@link FronteComune}).
+ *   <li>{@link #TETTO_TRASPORTI_USA}, {@link #PRECEDENZA_USA_PONTE} (23/12: OFF, in no box): Hard
+ *       buys no US transport above the cap; the British bridge leaves the US transports that the US
+ *       troops on the same sea zone fill ({@link TrasportiUsa}).
  *   <li>{@link #RINFORZO_A_TERRA} (step RINFORZO A TERRA, 22/12: OFF, in no box): the loaded US
  *       transports left on board unload on an allied bridgehead next to the targets if it holds and
  *       the unload zone is safe; the advance by land is Hard's ({@link RinforzoATerra}).
@@ -172,7 +175,9 @@ public enum StrategaInterruttori {
   SPOLA("spola", false),
   RINFORZO_A_TERRA("rinforzo_a_terra", false),
   SCRAMBLE_DIFESA("scramble_difesa", false),
-  FRONTE_COMUNE("fronte_comune", false);
+  FRONTE_COMUNE("fronte_comune", false),
+  TETTO_TRASPORTI_USA("tetto_trasporti_usa", false),
+  PRECEDENZA_USA_PONTE("precedenza_usa_ponte", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

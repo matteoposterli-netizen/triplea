@@ -47,13 +47,18 @@ import javax.annotation.Nullable;
  *       the transport cost of what they can place this turn). With {@code orchestratore_ovest} the
  *       USA keep only home.
  *   <li>Each empty transport, nearest first, is booked by the nearest port whose free troops (net
- *       of the transports already booked there) fill at least {@code carico_minimo}.
+ *       of the transports already booked there) fill at least {@code carico_minimo}. Two passes
+ *       (fix of 23/12): first only the troops that are there now, then, for the transports left,
+ *       also what the home factories can place (before, a factory without troops came first in the
+ *       alphabet and took the transports from the troops of the port next to it).
  *   <li>It moves toward the port, stopping at the farthest zone of the route where the realistic
  *       enemy attack wins at most {@code soglia_rischio} against what stops there (the transport
  *       and the own and allied ships covering it); no safe stop: it stays if where it is is safe,
  *       otherwise it takes the least risky stop.
  *   <li>Arrived at the port this turn: with {@code sbarco_concentrato} (USA, UK) it loads and the
  *       full transport goes to the gathering; without it (Italy) it waits there and Hard loads it.
+ *       It loads from every port on its sea zone, its own first (fix of 23/12: Eastern and Central
+ *       United States share 101 Sea Zone).
  * </ol>
  *
  * Hard's rule for empty transports (lowest "load value" first, troops weigh 0.1 each against 0.5 a
@@ -164,11 +169,15 @@ public final class Spola {
   // ======================================================================== the move
 
   /** A port: its land, the free troops, the load left to book, whether it is a home factory. */
-  private static final class Porto {
+  static final class Porto {
     final Territory terra;
     final List<Unit> truppe;
     final List<Territory> zone;
     final boolean fabbrica;
+
+    /** What the home factory can still place, counted only in the second pass of the bookings. */
+    final int produzione;
+
     int libero;
 
     Porto(
@@ -176,13 +185,45 @@ public final class Spola {
         final List<Unit> truppe,
         final List<Territory> zone,
         final boolean fabbrica,
+        final int produzione,
         final int libero) {
       this.terra = terra;
       this.truppe = truppe;
       this.zone = zone;
       this.fabbrica = fabbrica;
+      this.produzione = produzione;
       this.libero = libero;
     }
+  }
+
+  /** A transport, a port it can reach, the port's nearest zone and its distance. */
+  record Coppia(Unit tr, Porto port, Territory zone, int dist) {}
+
+  /**
+   * The bookings, nearest pairs first (ties by the port's name): first on the troops that are there
+   * only, then, for the transports left, also on what the home factories can place.
+   */
+  static Map<Unit, Coppia> prenota(
+      final List<Coppia> pairs, final List<Porto> ports, final int minimo) {
+    final List<Coppia> sorted = new ArrayList<>(pairs);
+    sorted.sort(
+        Comparator.comparingInt(Coppia::dist)
+            .thenComparing(c -> c.port().terra.getName())
+            .thenComparing(c -> c.tr().getId().toString()));
+    final Map<Unit, Coppia> booked = new LinkedHashMap<>();
+    for (final boolean production : new boolean[] {false, true}) {
+      if (production) {
+        ports.forEach(p -> p.libero = Math.max(0, p.libero) + p.produzione);
+      }
+      for (final Coppia c : sorted) {
+        if (booked.containsKey(c.tr()) || !valeIlViaggio(c.port().libero, minimo)) {
+          continue;
+        }
+        booked.put(c.tr(), c);
+        c.port().libero -= c.tr().getUnitAttachment().getTransportCapacity();
+      }
+    }
+    return booked;
   }
 
   /**
@@ -217,7 +258,6 @@ public final class Spola {
       final Map<Unit, Territory> where = posizioni(data, empty);
       final List<Porto> ports = porti(proData, calc, held, free, cfg);
       // the bookings: nearest pairs first
-      record Coppia(Unit tr, Porto port, Territory zone, int dist) {}
       final List<Coppia> pairs = new ArrayList<>();
       for (final Unit tr : empty) {
         final Territory from = where.get(tr);
@@ -241,19 +281,7 @@ public final class Spola {
           }
         }
       }
-      pairs.sort(
-          Comparator.comparingInt(Coppia::dist)
-              .thenComparing(c -> c.port().terra.getName())
-              .thenComparing(c -> c.tr().getId().toString()));
-      final Map<Unit, Coppia> booked = new LinkedHashMap<>();
-      for (final Coppia c : pairs) {
-        if (booked.containsKey(c.tr())
-            || !valeIlViaggio(c.port().libero, Math.max(1, cfg.caricoMinimo()))) {
-          continue;
-        }
-        booked.put(c.tr(), c);
-        c.port().libero -= c.tr().getUnitAttachment().getTransportCapacity();
-      }
+      final Map<Unit, Coppia> booked = prenota(pairs, ports, Math.max(1, cfg.caricoMinimo()));
       // the routes and their stops, then one estimate of the enemy attack on every stop
       final Map<Unit, Route> routes = new LinkedHashMap<>();
       final Set<Territory> stops = new LinkedHashSet<>();
@@ -274,6 +302,7 @@ public final class Spola {
       int risky = 0;
       int loadedUnits = 0;
       final Map<String, Integer> perPort = new java.util.TreeMap<>();
+      final Map<String, Integer> emptyAt = new java.util.TreeMap<>();
       for (final var e : routes.entrySet()) {
         final Unit tr = e.getKey();
         final Coppia c = booked.get(tr);
@@ -313,20 +342,27 @@ public final class Spola {
         }
         int room = tr.getUnitAttachment().getTransportCapacity();
         final List<Unit> on = new ArrayList<>();
-        for (final Unit u : new ArrayList<>(c.port().truppe)) {
-          final int cost = u.getUnitAttachment().getTransportCost();
-          if (cost > room
-              || !c.port().terra.getUnits().contains(u)
-              || Matches.unitIsBeingTransported().test(u)) {
-            continue;
+        final List<Porto> here = new ArrayList<>(List.of(c.port()));
+        ports.stream().filter(p -> p != c.port() && p.zone.contains(z)).forEach(here::add);
+        for (final Porto p : here) {
+          for (final Unit u : new ArrayList<>(p.truppe)) {
+            final int cost = u.getUnitAttachment().getTransportCost();
+            if (cost > room
+                || !p.terra.getUnits().contains(u)
+                || Matches.unitIsBeingTransported().test(u)) {
+              continue;
+            }
+            if (del.performMove(
+                    new MoveDescription(List.of(u), new Route(p.terra, z), Map.of(u, tr)))
+                .isEmpty()) {
+              room -= cost;
+              on.add(u);
+              p.truppe.remove(u);
+            }
           }
-          if (del.performMove(
-                  new MoveDescription(List.of(u), new Route(c.port().terra, z), Map.of(u, tr)))
-              .isEmpty()) {
-            room -= cost;
-            on.add(u);
-            c.port().truppe.remove(u);
-          }
+        }
+        if (on.isEmpty()) {
+          emptyAt.merge(z.getName(), 1, Integer::sum);
         }
         if (!on.isEmpty()) {
           held.addAll(on);
@@ -348,6 +384,10 @@ public final class Spola {
       final JsonObject pp = new JsonObject();
       perPort.forEach(pp::addProperty);
       row.add("verso", pp);
+      // the check of the fix: transports that arrived and stay empty, per sea zone
+      final JsonObject ea = new JsonObject();
+      emptyAt.forEach(ea::addProperty);
+      row.add("vuoti_al_porto", ea);
       final JsonArray left = new JsonArray();
       for (final Porto p : ports) {
         if (!p.truppe.isEmpty() || p.fabbrica) {
@@ -426,7 +466,8 @@ public final class Spola {
               new ArrayList<>(e.getValue()),
               zones,
               factory,
-              caricoLibero(cost, factory, production)));
+              caricoLibero(0, factory, production),
+              cost));
     }
     out.sort(Comparator.comparing(p -> p.terra.getName()));
     return out;
