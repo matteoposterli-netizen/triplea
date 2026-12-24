@@ -466,6 +466,24 @@ final class PonteRegnoUnito {
       final List<Viaggio> trips,
       final ProCombatMoveAi.ProductionAndIsCapital pc,
       final IndicazioniP7.Config cfg) {
+    return esposizione(proData, calc, tm, enemies, z, trips, pc, cfg, List.of(), false);
+  }
+
+  /**
+   * The same with {@code scorta}, the own escort that will be in {@code z}, and with {@code aerei}
+   * the allied planes that scramble to it ({@link ForzaSbarco#conScramble}).
+   */
+  static JsonObject esposizione(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final ProTerritoryManager tm,
+      final Set<GamePlayer> enemies,
+      final Territory z,
+      final List<Viaggio> trips,
+      final ProCombatMoveAi.ProductionAndIsCapital pc,
+      final IndicazioniP7.Config cfg,
+      final Collection<Unit> scorta,
+      final boolean aerei) {
     final GamePlayer player = proData.getPlayer();
     final List<Unit> def = new ArrayList<>();
     final List<Unit> cargo = new ArrayList<>();
@@ -482,11 +500,14 @@ final class PonteRegnoUnito {
         def.add(u);
       }
     }
+    scorta.stream().filter(u -> !def.contains(u)).forEach(def::add);
     final List<Unit> att = ForzaSbarco.minaccia(tm, z, enemies);
     double swing = 0;
     double win = 0;
     if (!att.isEmpty()) {
-      final ProBattleResult r = calc.calculateBattleResults(proData, z, att, def, List.of());
+      final ProBattleResult r =
+          calc.calculateBattleResults(
+              proData, z, att, aerei ? ForzaSbarco.conScramble(proData, z, def) : def, List.of());
       swing = Math.max(0, r.getTuvSwing());
       win = r.getWinPercentage();
     }

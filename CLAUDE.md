@@ -8334,7 +8334,7 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   2,8 contro 9,2. Spesa USA R4-12 per turno: trasporti 7,9 (15,4), truppe 22,3 (21,0), aerei+navi 32,9 (27,0): i soldi tolti ai
   trasporti vanno ad aerei e navi, non alle truppe, e sulla costa restano 6,7 truppe per turno (1,1). Il collo di bottiglia e' la
   quota totale trasporti+truppe; una quota minima va data alle coppie truppe+trasporto, non alle sole truppe.
-- FORZA STABILE USA (23/12, idea di Matteo), leva `forza_stabile_usa` (`ForzaStabile` + `forza-stabile.json`), spenta, in nessuna casella, solo USA:
+- FORZA STABILE USA (23/12, idea di Matteo), leva `forza_stabile_usa` (`ForzaStabile` + `forza-stabile.json`), solo USA; dal 24/12 nella casella "Alleati consigliati" (Matteo):
   - Acquisti: sostituisce tutti gli altri ordini USA (anche i bombardieri). Forza 64 PU (portaerei, 2 cacciatorpediniere, 2 caccia,
     incrociatore) nei round 1-3, 100 dal round 4 (+1 portaerei, +2 caccia); solo i pezzi mancanti, al massimo 20 PU per turno. Il resto
     in truppe e trasporti insieme (`coppie`: una nave solo se le truppe in costa superano i posti delle navi in porto, di ritorno e
@@ -8402,6 +8402,13 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   di bombardamento_germania saltano spesso, perche' l'altra meta' la spende prima la difesa di Hard.
 - ESITO QK/QU (run 51522920238, 60 partite; K3 / FV / QK / QU): sbarcate nette USA+UK R1-12 65 / 86 / 79 / 92; USA+UK in Europa occ. R8 5,5 / 9,4 /
   8,6 / 13,1 (interazione +0,7 ± 6,1: circa la somma, non di piu'); trasporti USA persi 10,8 / 2,8 / 7,7 / 6,7; Egitto Asse R8 30 / 27 / 23 / 53%;
-  vittorie 7 / 10 / 6 / 6 (non provato). In QU nessuno sbarco USA e UK sullo stesso bersaglio nello stesso round; trasporti UK R8 8,4, fermi 4,7;
+  vittorie 7 / 10 / 6 / 6 (non provato). Gli inglesi rinforzano nello stesso round il 25% (FV) / 38% (QU) degli sbarchi USA, ma arriva solo
+  il 15-19% delle truppe che gli USA contano (`sbarchi` del riepilogo conta solo la terra nemica, `sbarchi_rinforzo` il resto); trasporti UK R8 8,4, fermi 4,7;
   sbarchi UK 5,6 unita' di media, 55% tenuti. Proposto a Matteo: leva USA nella casella Alleati; 50% UK spento finche' non c'e' uno sbarco comune
-  (gli USA scelgono contando le truppe UK che arrivano, gli UK sbarcano li' nello stesso round). Decide Matteo.
+  (gli USA scelgono contando le truppe UK che arrivano, gli UK sbarcano li' nello stesso round). Matteo, 24/12: si' alla leva USA nella casella.
+- SBARCO COMUNE (24/12, Matteo), leva `sbarco_comune` spenta, in nessuna casella: `SbarcoComune` + `sbarco-comune.json`. Gli UK, prima dei
+  loro sbarchi e degli attacchi di Hard, riservano (`Stato.comuni`) la scorta minima per i trasporti USA esposti (nemico > 40%) e le truppe che
+  raggiungono UNO sbarco USA del round; le muovono all'inizio del non combattimento (scorta, poi truppe). Sostituisce `ponte_concentrato`
+  quando e' accesa. Gli USA contano le navi UK che arrivano (`scortaInglese`), mai contro lo scramble. Registro `SBARCO_COMUNE_*`.
+  Trappola: `populateEnemyAttackOptionsOfEveryEnemy(cleared, check)` toglie dagli attaccanti le unita' nemiche ferme nelle zone `cleared`:
+  passare come sgombre solo zone senza nemici. Misura: SB contro QU (run 51522920238), stessi 30 semi.

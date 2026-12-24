@@ -69,7 +69,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 22/12: step SPOLA (idle US transports -40%, Rome falls 31% -> 60%, wins unchanged)
           "spola",
           // 23/12: step SCRAMBLE (a computing error corrected, no measured effect)
-          "scramble_difesa");
+          "scramble_difesa",
+          // 24/12: step FORZA STABILE USA (US transports lost 10.8 -> 2.8, landed units +19)
+          "forza_stabile_usa");
 
   private @TempDir Path profile;
 

@@ -195,7 +195,8 @@ public final class Stratega {
           StrategaInterruttori.SBARCHI_ESPOSTI,
           StrategaInterruttori.PRESIDIO_ALLEATO,
           StrategaInterruttori.SPOLA,
-          StrategaInterruttori.SCRAMBLE_DIFESA);
+          StrategaInterruttori.SCRAMBLE_DIFESA,
+          StrategaInterruttori.FORZA_STABILE_USA);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
@@ -406,6 +407,10 @@ public final class Stratega {
     // 23/12: "Alleati consigliati" also has scramble_difesa (step SCRAMBLE)
     if ("Allies".equals(alliance.get()) && profile.scrambleDifesa()) {
       wanted.add(StrategaInterruttori.SCRAMBLE_DIFESA);
+    }
+    // 24/12: "Alleati consigliati" also has forza_stabile_usa (step FORZA STABILE USA)
+    if ("Allies".equals(alliance.get()) && profile.forzaStabileUsa()) {
+      wanted.add(StrategaInterruttori.FORZA_STABILE_USA);
     }
     // 16/12: both boxes also have the air defence (step DIFESA AEREA); the Axis with
     // niente_neutrali

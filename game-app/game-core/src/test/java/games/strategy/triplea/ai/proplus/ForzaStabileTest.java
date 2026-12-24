@@ -40,12 +40,13 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyForTheUsa() {
+  void inTheAlliesBoxAndOnlyForTheUsa() {
     final StrategaInterruttori s = StrategaInterruttori.FORZA_STABILE_USA;
     assertThat(s.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of("forza_stabile_usa")).contains(s);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
-    assertThat(Stratega.ALLEATI_FORTI).doesNotContain(s);
+    // 24/12, Matteo: in the Allies box
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
+    assertThat(Stratega.ALLEATI_FORTI).contains(s);
     assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(s);
     assertThat(ForzaStabile.attiva(data, player("Americans"))).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "forza_stabile_usa");

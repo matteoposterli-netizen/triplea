@@ -271,6 +271,12 @@ public final class SbarcoConcentrato {
 
     boolean primoSbarco;
 
+    /** SBARCO COMUNE: the units kept for the ally's landing of the round (ids). */
+    final Set<String> comuni = new LinkedHashSet<>();
+
+    /** SBARCO COMUNE: the landing chosen in the combat move. */
+    @Nullable String sbarcoComune;
+
     int round = -1;
 
     void inizio(final int r) {
@@ -279,6 +285,8 @@ public final class SbarcoConcentrato {
         sbarchi.clear();
         aBordo.clear();
         truppeBase.clear();
+        comuni.clear();
+        sbarcoComune = null;
       }
     }
   }
@@ -309,6 +317,14 @@ public final class SbarcoConcentrato {
     // the force at the bases: empty transports next to a friendly base with own troops (planned
     // load)
     final Map<Unit, Carico> atBase = allaBase(data, player);
+    // SBARCO COMUNE: the units kept for the ally's landing are not of this force
+    if (!st.comuni.isEmpty()) {
+      final Predicate<Unit> kept = u -> st.comuni.contains(u.getId().toString());
+      loaded.removeIf(kept);
+      atBase
+          .entrySet()
+          .removeIf(e -> kept.test(e.getKey()) || e.getValue().truppe().stream().anyMatch(kept));
+    }
     final List<Unit> force = new ArrayList<>(loaded);
     force.addAll(atBase.keySet());
     final Forza f = new Forza(atBase);
@@ -467,6 +483,9 @@ public final class SbarcoConcentrato {
                   best.get().valore())
               + netChoice.map(c -> " - rete: " + c.esito().name()).orElse(""));
       remaining.removeAll(group);
+      if (st.sbarchi.size() > before && exposure != null) {
+        exposure.sbarcato = true;
+      }
       if (st.sbarchi.size() > before && !need.isEmpty()) {
         exposure.prenota(need);
       }
@@ -894,6 +913,8 @@ public final class SbarcoConcentrato {
         byId.put(u.getId().toString(), u);
       }
     }
+    // SBARCO COMUNE: the ships and troops of the joint landing stay with it
+    st.comuni.stream().map(byId::get).filter(java.util.Objects::nonNull).forEach(held::add);
     // the troops waiting at a base stay there
     for (final String id : st.truppeBase) {
       final Unit u = byId.get(id);
@@ -1386,6 +1407,9 @@ public final class SbarcoConcentrato {
 
     private final Map<Territory, List<Unit>> scrambles = new HashMap<>();
 
+    /** SBARCO COMUNE: a landing is made, the ally's escort is counted only for it. */
+    boolean sbarcato;
+
     /** The zones examined: threat, escort that reaches, enemy's win (for the register). */
     final JsonArray esaminate = new JsonArray();
 
@@ -1563,6 +1587,10 @@ public final class SbarcoConcentrato {
         return 0;
       }
       final List<Unit> def = difensori(z, transports);
+      // SBARCO COMUNE: the ally's ships that cover the zone in its turn, before the enemy's
+      final List<Unit> uk =
+          sbarcato ? List.of() : SbarcoComune.scortaInglese(proData.getData(), player, z);
+      uk.stream().filter(u -> !def.contains(u)).forEach(def::add);
       final double win = ForzaSbarco.vittoria(proData, calc, z, att, def);
       final JsonObject o = new JsonObject();
       o.addProperty("zona", z.getName());
@@ -1571,6 +1599,9 @@ public final class SbarcoConcentrato {
       o.addProperty(
           "scorta_tuv", tuv(proData, def.stream().filter(u -> !transports.contains(u)).toList()));
       o.addProperty("vittoria_nemica", AlleatiR5.round1(win));
+      if (!uk.isEmpty()) {
+        o.add("scorta_inglese", TrasportiProtetti.perTipo(uk));
+      }
       esaminate.add(o);
       return win;
     }

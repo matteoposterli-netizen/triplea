@@ -313,8 +313,9 @@ jobs:
                   # FV = FT + scorta nella mossa di combattimento contro lo scramble; FT: run 51470796187
                   # FT = FS corretta (trasporti in tempo, niente sbarchi ripresi subito); FS: run 51451288900
                   # FS = K3 + forza_stabile_usa (23/12, Matteo): si confronta con K3 della run 51386364605, stessi semi
-                  catena = [("QK", "+spola,Allies=quota_ovest_uk", "Consigliati + 50% inglese a ovest"),
-                            ("QU", "+spola,Allies=forza_stabile_usa+quota_ovest_uk", "Consigliati + forza stabile USA + 50% inglese a ovest")]
+                  # SB = QU + sbarco_comune (24/12, Matteo): dal 24/12 forza_stabile_usa e' nei consigliati, quindi
+                  # base = FV; si confronta con QU della run 51522920238, stessi semi
+                  catena = [("SB", "+spola,Allies=quota_ovest_uk+sbarco_comune", "Consigliati + 50% inglese a ovest + sbarco comune")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,

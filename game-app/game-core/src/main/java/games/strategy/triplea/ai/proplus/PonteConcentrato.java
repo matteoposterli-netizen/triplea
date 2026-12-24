@@ -282,6 +282,20 @@ public final class PonteConcentrato {
       final ProOddsCalculator calc,
       final Territory t,
       final JsonObject row) {
+    return piano(proData, calc, t, row, Map.of(), -1);
+  }
+
+  /**
+   * The same with the own escort that will be in the unload zones ({@code scorta}); with {@code
+   * sogliaRischio} >= 0 a zone the enemy wins at most that much is never exposed.
+   */
+  static @Nullable List<PonteRegnoUnito.Viaggio> piano(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Territory t,
+      final JsonObject row,
+      final Map<Territory, List<Unit>> scorta,
+      final double sogliaRischio) {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     final IndicazioniP7.Config cfg = IndicazioniP7.Config.get();
@@ -312,7 +326,8 @@ public final class PonteConcentrato {
       risk.put(
           z,
           PonteRegnoUnito.tuv(proData, ForzaSbarco.minaccia(tmz, z, enemies))
-              - PonteRegnoUnito.tuv(proData, PonteRegnoUnito.copertura(player, z)));
+              - PonteRegnoUnito.tuv(proData, PonteRegnoUnito.copertura(player, z))
+              - PonteRegnoUnito.tuv(proData, scorta.getOrDefault(z, List.of())));
     }
     final List<Territory> ordered = new ArrayList<>(zones);
     ordered.sort(
@@ -405,9 +420,19 @@ public final class PonteConcentrato {
       for (final var e : byZone.entrySet()) {
         final JsonObject zo =
             PonteRegnoUnito.esposizione(
-                proData, calc, tmz, enemies, e.getKey(), e.getValue(), pc, cfg);
+                proData,
+                calc,
+                tmz,
+                enemies,
+                e.getKey(),
+                e.getValue(),
+                pc,
+                cfg,
+                scorta.getOrDefault(e.getKey(), List.of()),
+                sogliaRischio >= 0);
         zj.add(zo);
-        if (zo.get("esposti").getAsBoolean()) {
+        if (zo.get("esposti").getAsBoolean()
+            && zo.get("vittoria_nemica").getAsDouble() > sogliaRischio) {
           exposedNow.add(e.getKey());
         }
       }

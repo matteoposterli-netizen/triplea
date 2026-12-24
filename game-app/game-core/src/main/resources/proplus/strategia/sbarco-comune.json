@@ -1,0 +1,37 @@
+{
+  "descrizione": "Sbarco comune (24/12, Matteo). Interruttore sbarco_comune, spento, in nessuna casella. Gli USA giocano subito prima degli inglesi e scelgono dove sbarcare contando gia' le truppe inglesi; nella run 51522920238 ne arrivava il 19%. Con la leva gli inglesi, prima dei loro sbarchi e degli attacchi di Hard, riservano le navi che coprono i trasporti USA esposti e le truppe che raggiungono lo sbarco USA del round; le muovono nel non combattimento. Gli USA contano anche la scorta inglese. Il bersaglio lo sceglie l'AI.",
+  "usa": {
+    "valore": "Americans",
+    "perche": "sbarca per prima"
+  },
+  "regno_unito": {
+    "valore": "British",
+    "perche": "gioca subito dopo, prima del contrattacco tedesco"
+  },
+  "parametri": {
+    "unita_minime_sbarco": {
+      "valore": 3,
+      "perche": "anche gli sbarchi USA piccoli"
+    },
+    "trasporti_minimi": {
+      "valore": 2,
+      "perche": "la flotta inglese non parte per un solo trasporto USA"
+    },
+    "soglia_rischio": {
+      "valore": 40,
+      "perche": "come la spola e fronte_comune: zona coperta se il nemico vince al massimo il 40%"
+    },
+    "soglia_tenuta": {
+      "valore": 50,
+      "perche": "come la rete di sbarchi: niente truppe dove l'Asse riprende oltre il 50% anche con loro"
+    },
+    "margine_conferma": {
+      "valore": 10,
+      "perche": "lo sbarco riservato nella mossa di combattimento non salta per l'oscillazione della stima (Danimarca, 47% poi 52%)"
+    },
+    "passi_fabbrica": {
+      "valore": 2,
+      "perche": "uno sbarco gia' sicuro da solo si raggiunge solo se una fabbrica nemica e' a due territori: niente inglesi in Africa occidentale"
+    }
+  }
+}

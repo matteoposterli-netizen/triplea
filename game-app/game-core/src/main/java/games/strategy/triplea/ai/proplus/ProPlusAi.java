@@ -834,6 +834,18 @@ public class ProPlusAi extends ProAi {
     }
     ForzaStabile.scriviAcquisto(data, player);
     QuotaOvestUk.scriviAcquisto(data, player);
+    // SBARCO COMUNE: the UK's troops and ships join the USA's landing first (switch off: nothing)
+    if (SbarcoComune.inglese(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(SbarcoComune.nonCombattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "sbarco comune failed: " + e);
+      }
+    }
     // step P6 (A): the landings' outcome and escort, the force on board gathers
     if (SbarcoConcentrato.attivo(data, player)) {
       try {
@@ -877,7 +889,7 @@ public class ProPlusAi extends ProAi {
       }
     }
     // step P9+P10: the UK's whole cargo on ONE bridgehead of the round (replaces ponte_uk)
-    if (PonteConcentrato.attivo(data, player)) {
+    if (PonteConcentrato.attivo(data, player) && !SbarcoComune.inglese(data, player)) {
       try {
         initializeData();
         prepareData(data);
@@ -1140,8 +1152,13 @@ public class ProPlusAi extends ProAi {
       attendiCalcolatore(data, player);
       initializeData();
       tuning.p6a().ovest.trattenuti = 0;
+      // SBARCO COMUNE: what joins the USA's landing is out of the own landings and Hard's attacks
+      final java.util.Set<games.strategy.engine.data.Unit> joint =
+          SbarcoComune.riserva(getProData(), getCalc(), tuning.p6a());
       final java.util.Set<games.strategy.engine.data.Unit> moved =
-          SbarcoConcentrato.combattimento(getProData(), getCalc(), moveDel, tuning.p6a());
+          new java.util.LinkedHashSet<>(
+              SbarcoConcentrato.combattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
+      moved.addAll(joint);
       // step ORCHESTRATORE OVEST: the phase of the round (pressure or landing) and why
       if (FronteOvest.attivo(data, player)) {
         FronteOvest.fineCombattimento(

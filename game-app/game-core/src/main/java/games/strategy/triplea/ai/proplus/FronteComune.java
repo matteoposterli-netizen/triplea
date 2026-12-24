@@ -539,7 +539,7 @@ public final class FronteComune {
   }
 
   /** Whether the group leaves own transports alone in its zone (they keep their escort). */
-  private static boolean lasciaTrasporti(
+  static boolean lasciaTrasporti(
       final List<Unit> group, final GamePlayer player, @Nullable final Territory from) {
     if (from == null) {
       return false;
@@ -644,7 +644,7 @@ public final class FronteComune {
 
   /** The territory of the group's first unit (null if none). */
   @Nullable
-  private static Territory dove(final GameState data, final List<Unit> group) {
+  static Territory dove(final GameState data, final List<Unit> group) {
     if (group.isEmpty()) {
       return null;
     }
