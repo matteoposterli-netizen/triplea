@@ -8424,3 +8424,10 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   la rinforzano; se nemmeno cosi' regge restano tutte unite finche' prenderle costa al nemico >= 50% di quanto distrugge. Id in
   `ReteSbarchi.Stato.tenuta`, fuori da sbarchi, convergenza e attacchi di Hard. Prima versione senza "unite": quasi inattiva, perche' la stima conta
   tutte le unita' nemiche in portata. Prova locale (R9, USA+UK in Europa): 73 / 74 / 27 contro 23 / 3 / 0. Misura: TU, TQ, TS contro FV, QU, SB.
+- ESITO TIENI TESTA (run 51585940398, 90 partite; media delle tre coppie, con - senza): USA+UK in Europa occ. R8 +8,9 ± 3,6 (9,4 -> 17,4; 13,1 -> 19,1;
+  14,1 -> 26,9), R12 +16,9 ± 12,1, tutti provati; tedeschi a ovest R8 +8,9 ± 3,8; rinforzi USA a terra alleata 1 -> 15; teste di ponte perse con 1-3
+  difensori 112 su 263 -> 50 su 178. Ma Parigi alleata almeno una volta dopo R2 80 / 57 / 50% -> 43 / 37 / 33% (-24 ± 12 punti, provato), TUV tedesco R10
+  +39 ± 35, sbarchi netti -18 ± 9, vittorie 10 / 6 / 7 -> 7 / 5 / 7 (non provato), Normandia tenuta a +3 round +11 ± 18 punti (non provato).
+  Causa: nelle forze USA da 15 o piu' unita' il 71% resta di guardia; le truppe si ammassano e non avanzano. Interazione: il guadagno in truppe
+  e' piu' alto con tutte le leve (TS-SB +12,8), non provato che sia diverso dagli altri. Leva spenta. Manca l'avanzata in massa: attaccare insieme il
+  vicino di valore quando la forza vince e poi regge li'. Decide Matteo.
