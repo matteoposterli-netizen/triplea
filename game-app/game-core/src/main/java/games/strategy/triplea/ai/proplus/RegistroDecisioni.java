@@ -295,6 +295,7 @@ public final class RegistroDecisioni {
           "FORZA_STABILE_ACQUISTI",
           "FORZA_STABILE_SCORTA",
           "FORZA_STABILE_COPERTURA",
+          "FORZA_STABILE_RIPRESA",
           "FORZA_STABILE_PRIMO_SBARCO",
           // step P5
           "PIANO_NEUTRALE",

@@ -521,6 +521,10 @@ public final class SbarcoConcentrato {
                   ? CatenaSbarchi.stallo(data, player)
                   : st.rete.stallo(ReteSbarchi.Config.get().roundStallo());
           // FORZA STABILE: no landing the free escort does not cover, before the longest wait
+          // nor one the Axis retakes at once
+          if (stabile && !longWait) {
+            est.removeIf(s -> st.rete.riprese.contains(s.bersaglio()));
+          }
           if (stabile && !longWait && exposure != null) {
             est.removeIf(
                 s -> {

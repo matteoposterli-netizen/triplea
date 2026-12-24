@@ -201,6 +201,7 @@ public final class ReteSbarchi {
     NODO,
     RINVIO,
     ESPOSTA,
+    RIPRESA,
     SCARTO
   }
 
@@ -247,6 +248,18 @@ public final class ReteSbarchi {
     return e;
   }
 
+  /**
+   * FORZA STABILE (pure): a landing kept by the stall or by the exchange becomes {@link
+   * Esito#RIPRESA} (not made) if the Axis retakes it more than {@code soglia}, unless the target is
+   * a capital.
+   */
+  static Esito ripresa(
+      final Esito e, final double ripresa, final double soglia, final boolean capitale) {
+    return (e == Esito.PRESA_STALLO || e == Esito.NODO) && ripresa > soglia && !capitale
+        ? Esito.RIPRESA
+        : e;
+  }
+
   /** Step SBARCHI ESPOSTI: the switch {@code sbarchi_esposti} on for {@code player}'s alliance. */
   static boolean sbarchiEsposti(final GameState data, final GamePlayer player) {
     return ProPlusSettings.allianceOf(data, player)
@@ -260,6 +273,9 @@ public final class ReteSbarchi {
     int senzaCrescita;
     int round = -1;
     double ultima;
+
+    /** FORZA STABILE: the targets of the turn that would be retaken at once. */
+    final Set<String> riprese = new HashSet<>();
 
     boolean stallo(final int rounds) {
       return massimo > 0 && senzaCrescita >= rounds;
@@ -555,6 +571,7 @@ public final class ReteSbarchi {
         axis.add(p);
       }
     }
+    st.riprese.clear();
     final List<Scelta> ok = new ArrayList<>();
     final JsonArray all = new JsonArray();
     for (final SbarcoConcentrato.Stima s : est) {
@@ -603,10 +620,19 @@ public final class ReteSbarchi {
           row.addProperty("rinforzi", uk.size());
         }
       }
-      final Esito e0 = valuta(imp, win, sogliaVittoria, back, holdMax, stalled, net, minori, swing);
-      // the transports: only for a landing the rule keeps (one more battle estimate)
-      // FORZA STABILE: every landing, the stall's too, only if the escort covers it
+      // FORZA STABILE: no landing the Axis retakes at once, but for a capital; every landing, the
+      // stall's too, only if the escort covers it
       final boolean coperti = ForzaStabile.attiva(data, player);
+      final Esito e1 = valuta(imp, win, sogliaVittoria, back, holdMax, stalled, net, minori, swing);
+      final boolean capital =
+          TerritoryAttachment.get(t).map(TerritoryAttachment::isCapital).orElse(false);
+      final double maxBack = ForzaStabile.Config.get().sogliaRipresa();
+      final Esito e0 = coperti ? ripresa(e1, back, maxBack, capital) : e1;
+      // also the ones the rule drops by itself: they must not come back after the wait
+      if (coperti && !capital && back > maxBack && win >= sogliaVittoria && (imp || net > 0)) {
+        st.riprese.add(t.getName());
+      }
+      // the transports: only for a landing the rule keeps (one more battle estimate)
       final double exposed =
           e0 == Esito.PRESA_STABILE || e0 == Esito.NODO || (coperti && e0 == Esito.PRESA_STALLO)
               ? esposizione.applyAsDouble(s)
@@ -669,6 +695,18 @@ public final class ReteSbarchi {
             "RETE_RINVIO",
             "bersaglio importante preso ma non tenuto (l'Asse lo riprende oltre la soglia): si"
                 + " costruisce la rete",
+            row);
+      } else if (Esito.RIPRESA.name().equals(r.get("esito").getAsString())) {
+        final JsonObject row = base.deepCopy();
+        row.addProperty("bersaglio", r.get("territorio").getAsString());
+        row.addProperty("vittoria_pct", r.get("vittoria_pct").getAsDouble());
+        row.addProperty("ripresa_asse_pct", r.get("ripresa_asse_pct").getAsDouble());
+        ForzaStabile.registra(
+            data,
+            player,
+            "FORZA_STABILE_RIPRESA",
+            "lo sbarco vince ma l'Asse lo riprenderebbe subito: si aspetta piu' forza o un altro"
+                + " bersaglio",
             row);
       } else if (Esito.ESPOSTA.name().equals(r.get("esito").getAsString())) {
         final JsonObject row = base.deepCopy();

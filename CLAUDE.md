@@ -8360,3 +8360,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   - Olanda: 58 sbarchi USA (K3: 12), 8 unita' di media, tenuti circa 1 su 4; ripresa prevista media 87%
     contando i rinforzi UK. Normandia: 53, 12,7 unita', tenuti 89%.
   - Primo bersaglio: Normandia 21, Olanda 6, Francia del Sud 2, Danimarca 1; raduno prima del primo sbarco 104 21, 91 6, 109 2, 119 1.
+- FORZA STABILE, correzione (24/12, scelta del coordinatore in attesa di Matteo), stessa leva, configurazione FT:
+  - Acquisti: contano solo i trasporti vuoti che arrivano in un porto di casa col movimento del loro prossimo turno (`Portata.movimento`, bonus
+    delle basi compreso), non piu' quelli entro 5 mosse; le truppe in attesa comprendono quelle entro `distanza_casa` 4 via terra (Canada, Messico).
+  - Sbarchi: con ripresa prevista oltre `soglia_ripresa` 50 il nodo e la presa per stallo diventano `RIPRESA` (riga FORZA_STABILE_RIPRESA) e non si
+    fanno, neppure dopo un round di attesa; restano l'uscita dopo 3 round (`attesa_massima`) e le capitali. Parigi non ha costa: uno sbarco
+    vicino che viene ripreso subito non serve a liberarla, quindi non e' un'eccezione. Dati FS: ripresa oltre 85% tenuti 18 su 63, fino a 30% 47 su 51.

@@ -49,7 +49,9 @@ import javax.annotation.Nullable;
  *       combat move all of it goes to the main convoy, or toward it, but for the smallest escort
  *       that covers the other convoys at risk;
  *   <li><b>landings</b>: a landing whose transports the enemy beats more than {@code
- *       soglia_sbarco}, with the escort still free, waits (not beyond the network's longest wait).
+ *       soglia_sbarco}, with the escort still free, waits (not beyond the network's longest wait);
+ *       so does one the Axis retakes more than {@code soglia_ripresa}, unless the target is a
+ *       capital.
  * </ul>
  *
  * Neither the base nor the target is fixed: the concentrated landing chooses them as before; the
@@ -74,7 +76,9 @@ public final class ForzaStabile {
       List<String> casa,
       int truppePerTrasporto,
       double quotaPiano,
-      double sogliaSbarco) {
+      double sogliaSbarco,
+      double sogliaRipresa,
+      int distanzaCasa) {
 
     private static @Nullable Config cache;
 
@@ -107,7 +111,9 @@ public final class ForzaStabile {
           strings(v(p, "casa")),
           v(p, "truppe_per_trasporto").getAsInt(),
           v(p, "quota_piano").getAsDouble(),
-          v(p, "soglia_sbarco").getAsDouble());
+          v(p, "soglia_sbarco").getAsDouble(),
+          v(p, "soglia_ripresa").getAsDouble(),
+          v(p, "distanza_casa").getAsInt());
     }
 
     private static JsonElement v(final JsonObject o, final String key) {
@@ -278,7 +284,7 @@ public final class ForzaStabile {
     row.addProperty("forza_ordinata_pu", forcePus);
     row.add("truppe_fabbriche_fuori", abroad);
     row.addProperty("truppe_in_costa", waiting);
-    row.addProperty("trasporti_in_porto_o_di_ritorno", ships);
+    row.addProperty("trasporti_in_tempo", ships);
     row.addProperty("trasporti_ordinati", pairs.trasporti());
     row.addProperty("truppe_previste", pairs.truppe());
     synchronized (PENDENTI) {
@@ -341,26 +347,33 @@ public final class ForzaStabile {
     return out;
   }
 
-  private static int truppeInCosta(final GameState data, final GamePlayer player, final Config c) {
-    int n = 0;
+  /**
+   * The troops waiting for a ship: at home and in the land within {@code distanza_casa} of it (the
+   * surplus walks to the ports nearby and the shuttle loads it there too).
+   */
+  static int truppeInCosta(final GameState data, final GamePlayer player, final Config c) {
+    final Set<Territory> home = new LinkedHashSet<>();
     for (final String name : c.casa()) {
       final Territory t = data.getMap().getTerritoryOrNull(name);
       if (t != null) {
-        n +=
-            t.getMatches(
-                    Matches.unitIsOwnedBy(player)
-                        .and(Matches.unitIsLand())
-                        .and(Matches.unitIsNotInfrastructure())
-                        .and(Matches.unitIsAaForAnything().negate()))
-                .size();
+        home.addAll(ReteSbarchi.distanzeTerra(data, t, c.distanzaCasa()).keySet());
       }
+    }
+    int n = 0;
+    for (final Territory t : home) {
+      n +=
+          t.getMatches(
+                  Matches.unitIsOwnedBy(player)
+                      .and(Matches.unitIsLand())
+                      .and(Matches.unitIsNotInfrastructure())
+                      .and(Matches.unitIsAaForAnything().negate()))
+              .size();
     }
     return n;
   }
 
-  /** The empty transports in the home ports or within {@code passi_ritorno} of them. */
-  private static int trasportiVicini(
-      final GameState data, final GamePlayer player, final Config c) {
+  /** The empty transports that reach a home port with the movement of their next turn. */
+  static int trasportiVicini(final GameState data, final GamePlayer player, final Config c) {
     final Set<Territory> ports = new LinkedHashSet<>();
     for (final String name : c.casa()) {
       final Territory t = data.getMap().getTerritoryOrNull(name);
@@ -368,19 +381,20 @@ public final class ForzaStabile {
         ports.addAll(data.getMap().getNeighbors(t, Matches.territoryIsWater()));
       }
     }
-    final Set<Territory> near =
-        new HashSet<>(
+    final Map<Territory, Integer> near =
+        new LinkedHashMap<>(
             SbarcoConcentrato.distanze(
-                    data, ports, TrasportiUsa.passiRitorno(), SbarcoConcentrato.libera(player))
-                .keySet());
-    near.addAll(ports);
+                data, ports, TrasportiUsa.passiRitorno(), SbarcoConcentrato.libera(player)));
+    ports.forEach(z -> near.put(z, 0));
     int n = 0;
-    for (final Territory z : near) {
+    for (final Map.Entry<Territory, Integer> z : near.entrySet()) {
       n +=
-          z.getMatches(
+          z.getKey()
+              .getMatches(
                   Matches.unitIsOwnedBy(player)
                       .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
-                      .and(u -> !u.isTransporting()))
+                      .and(u -> !u.isTransporting())
+                      .and(u -> Portata.movimento(data, u, z.getKey()) >= z.getValue()))
               .size();
     }
     return n;

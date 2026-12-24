@@ -98,6 +98,40 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void aLandingRetakenAtOnceIsNotMadeButForACapital() {
+    final ReteSbarchi.Esito node = ReteSbarchi.Esito.NODO;
+    final ReteSbarchi.Esito stall = ReteSbarchi.Esito.PRESA_STALLO;
+    final ReteSbarchi.Esito stable = ReteSbarchi.Esito.PRESA_STABILE;
+    final ReteSbarchi.Esito no = ReteSbarchi.Esito.RIPRESA;
+    assertThat(ReteSbarchi.ripresa(node, 87, 50, false)).isEqualTo(no);
+    assertThat(ReteSbarchi.ripresa(stall, 51, 50, false)).isEqualTo(no);
+    assertThat(ReteSbarchi.ripresa(node, 50, 50, false)).isEqualTo(node);
+    assertThat(ReteSbarchi.ripresa(stall, 100, 50, true)).isEqualTo(stall);
+    assertThat(ReteSbarchi.ripresa(stable, 100, 50, false)).isEqualTo(stable);
+  }
+
+  @Test
+  void onlyTheTransportsThatArriveInTheirNextTurnCount() {
+    final ForzaStabile.Config c = ForzaStabile.Config.get();
+    final GamePlayer us = player("Americans");
+    final var type = data.getUnitTypeList().getUnitTypeOrThrow("transport");
+    final int before = ForzaStabile.trasportiVicini(data, us, c);
+    final var map = data.getMap();
+    final var port = map.getTerritoryOrThrow("101 Sea Zone");
+    final var free = SbarcoConcentrato.libera(us);
+    final var dist = SbarcoConcentrato.distanze(data, List.of(port), 5, free);
+    final var near = dist.keySet().stream().filter(z -> dist.get(z) == 2).findFirst().orElseThrow();
+    data.performChange(
+        games.strategy.engine.data.changefactory.ChangeFactory.addUnits(near, type.create(2, us)));
+    assertThat(ForzaStabile.trasportiVicini(data, us, c)).isEqualTo(before + 2);
+    // far from every home port on both coasts: next to Europe
+    data.performChange(
+        games.strategy.engine.data.changefactory.ChangeFactory.addUnits(
+            map.getTerritoryOrThrow("110 Sea Zone"), type.create(2, us)));
+    assertThat(ForzaStabile.trasportiVicini(data, us, c)).isEqualTo(before + 2);
+  }
+
+  @Test
   void theMainConvoyIsTheBiggest() {
     assertThat(ForzaStabile.principale(Map.of("a", 20.0, "b", 40.0))).contains("b");
     assertThat(ForzaStabile.principale(Map.of("b", 40.0, "a", 40.0))).contains("a");

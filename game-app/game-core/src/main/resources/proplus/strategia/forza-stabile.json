@@ -10,6 +10,8 @@
     "casa": {"valore": ["Eastern United States", "Central United States"], "perche": "le fabbriche americane sulla costa atlantica"},
     "truppe_per_trasporto": {"valore": 2, "perche": "fante (2) + pezzo pesante (3) = capacita' 5"},
     "quota_piano": {"valore": 90, "perche": "come fronte_comune: la difesa di Hard in patria spende al massimo il resto, salvo pericolo vero"},
-    "soglia_sbarco": {"valore": 40, "perche": "si sbarca se l'attacco realistico del nemico batte trasporti e scorta al massimo il 40% delle volte, come spola e raduno; dopo l'attesa massima della rete (3 round) si sbarca comunque"}
+    "soglia_sbarco": {"valore": 40, "perche": "si sbarca se l'attacco realistico del nemico batte trasporti e scorta al massimo il 40% delle volte, come spola e raduno; dopo l'attesa massima della rete (3 round) si sbarca comunque"},
+    "soglia_ripresa": {"valore": 50, "perche": "run 51451288900: con ripresa prevista oltre l'85% si tengono 18 sbarchi su 63, fino al 30% 47 su 51. Oltre la soglia non si sbarca, salvo su una capitale o dopo l'attesa massima della rete"},
+    "distanza_casa": {"valore": 4, "perche": "le truppe in eccesso vanno a piedi nei porti vicini (Canada, Messico) e la spola le carica anche li': contano tra quelle in attesa"}
   }
 }

@@ -308,8 +308,9 @@ jobs:
                   # si confronta con K1 e TT della run 51310747295, stessi semi
                   # K2 = consigliati, con la spola che non salta piu' il turno per l'errore dei difensori doppi (23/12)
                   # K3 = K2 + revisione degli attacchi forzati senza doppi; TR = K3 + tetto_truppe_usa. K3-K2 = correzione, TR-K3 = tetto
+                  # FT = FS corretta (trasporti in tempo, niente sbarchi ripresi subito); FS: run 51451288900
                   # FS = K3 + forza_stabile_usa (23/12, Matteo): si confronta con K3 della run 51386364605, stessi semi
-                  catena = [("FS", "+spola,Allies=forza_stabile_usa", "Consigliati + forza stabile USA")]
+                  catena = [("FT", "+spola,Allies=forza_stabile_usa", "Consigliati + forza stabile USA corretta")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
