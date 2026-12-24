@@ -277,6 +277,9 @@ public final class ReteSbarchi {
     /** FORZA STABILE: the targets of the turn that would be retaken at once. */
     final Set<String> riprese = new HashSet<>();
 
+    /** TIENI TESTA: the garrisons and reinforcements of the bridgeheads this round (ids). */
+    final Set<String> tenuta = new HashSet<>();
+
     boolean stallo(final int rounds) {
       return massimo > 0 && senzaCrescita >= rounds;
     }
@@ -581,7 +584,9 @@ public final class ReteSbarchi {
       }
       final boolean imp = importante(t);
       final List<Unit> cargo = new ArrayList<>(cargoOf.apply(s));
-      final List<Unit> join = imp ? confinanti(data, player, t) : List.of();
+      final List<Unit> join = new ArrayList<>(imp ? confinanti(data, player, t) : List.of());
+      // TIENI TESTA: the garrison of a bridgehead does not join the strike
+      join.removeIf(u -> st.tenuta.contains(u.getId().toString()));
       final List<Unit> attackers = new ArrayList<>(cargo);
       attackers.addAll(join);
       final List<Unit> defenders = t.getMatches(Matches.enemyUnit(player));

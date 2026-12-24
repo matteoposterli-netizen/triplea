@@ -450,6 +450,11 @@ public final class SbarcoComune {
       int ashore = 0;
       if (p.bersaglio() != null) {
         for (final PonteRegnoUnito.Viaggio v : p.viaggi()) {
+          // TIENI TESTA: the garrisons and their reinforcements are not taken
+          if (st.rete.tenuta.contains(v.trasporto.getId().toString())
+              || v.carico.stream().anyMatch(u -> st.rete.tenuta.contains(u.getId().toString()))) {
+            continue;
+          }
           final int n = PonteRegnoUnito.esegui(del, v, p.bersaglio());
           if (n > 0) {
             ashore += n;

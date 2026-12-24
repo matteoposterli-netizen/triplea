@@ -318,8 +318,11 @@ public final class SbarcoConcentrato {
     // load)
     final Map<Unit, Carico> atBase = allaBase(data, player);
     // SBARCO COMUNE: the units kept for the ally's landing are not of this force
-    if (!st.comuni.isEmpty()) {
-      final Predicate<Unit> kept = u -> st.comuni.contains(u.getId().toString());
+    if (!st.comuni.isEmpty() || !st.rete.tenuta.isEmpty()) {
+      final Predicate<Unit> kept =
+          u ->
+              st.comuni.contains(u.getId().toString())
+                  || st.rete.tenuta.contains(u.getId().toString());
       loaded.removeIf(kept);
       atBase
           .entrySet()
@@ -915,6 +918,8 @@ public final class SbarcoConcentrato {
     }
     // SBARCO COMUNE: the ships and troops of the joint landing stay with it
     st.comuni.stream().map(byId::get).filter(java.util.Objects::nonNull).forEach(held::add);
+    // TIENI TESTA: so do the garrisons and the reinforcements of the bridgeheads
+    st.rete.tenuta.stream().map(byId::get).filter(java.util.Objects::nonNull).forEach(held::add);
     // the troops waiting at a base stay there
     for (final String id : st.truppeBase) {
       final Unit u = byId.get(id);

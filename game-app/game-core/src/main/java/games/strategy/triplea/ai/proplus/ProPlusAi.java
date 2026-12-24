@@ -846,6 +846,18 @@ public class ProPlusAi extends ProAi {
         ProLogger.warn(LOG_PREFIX + "sbarco comune failed: " + e);
       }
     }
+    // TIENI TESTA: the bridgeheads are fed and their garrisons stay (switch off: nothing)
+    if (TieniTesta.attiva(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(TieniTesta.nonCombattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "tieni testa failed: " + e);
+      }
+    }
     // step P6 (A): the landings' outcome and escort, the force on board gathers
     if (SbarcoConcentrato.attivo(data, player)) {
       try {
@@ -1154,7 +1166,10 @@ public class ProPlusAi extends ProAi {
       tuning.p6a().ovest.trattenuti = 0;
       // SBARCO COMUNE: what joins the USA's landing is out of the own landings and Hard's attacks
       final java.util.Set<games.strategy.engine.data.Unit> joint =
-          SbarcoComune.riserva(getProData(), getCalc(), tuning.p6a());
+          new java.util.LinkedHashSet<>(
+              SbarcoComune.riserva(getProData(), getCalc(), tuning.p6a()));
+      // TIENI TESTA: the garrisons of the bridgeheads and what feeds them (switch off: nothing)
+      joint.addAll(TieniTesta.riserva(getProData(), getCalc(), tuning.p6a()));
       final java.util.Set<games.strategy.engine.data.Unit> moved =
           new java.util.LinkedHashSet<>(
               SbarcoConcentrato.combattimento(getProData(), getCalc(), moveDel, tuning.p6a()));

@@ -1,0 +1,40 @@
+{
+  "descrizione": "Tieni testa (24/12, Matteo). Interruttore tieni_testa, spento, in nessuna casella. Una testa di ponte presa si tiene e si alimenta: resta la guarnigione piu' piccola che ferma il contrattacco, avanza solo il resto; dove non basta i trasporti in portata la rinforzano prima di aprire un altro sbarco. Nella run 51553683079, 46 teste di ponte perse su 98 erano difese da 1-3 unita' e gli USA non ne rinforzavano quasi mai una gia' presa. Se nemmeno cosi' regge, le truppe restano unite finche' prenderle costa caro al nemico. Il posto lo sceglie l'AI (valore dei bersagli vicini).",
+  "nazioni": {
+    "valore": [
+      "Americans",
+      "British"
+    ],
+    "perche": "le due nazioni che sbarcano"
+  },
+  "parametri": {
+    "soglia_tenuta": {
+      "valore": 50,
+      "perche": "come la rete di sbarchi: regge se l'Asse riprende al massimo il 50% delle volte"
+    },
+    "margine_conferma": {
+      "valore": 10,
+      "perche": "una guarnigione decisa nel combattimento non salta per l'oscillazione della stima"
+    },
+    "soglia_rischio": {
+      "valore": 40,
+      "perche": "come la spola: zona di scarico sicura se il nemico vince al massimo il 40%"
+    },
+    "passi_obiettivo": {
+      "valore": 2,
+      "perche": "come rinforzo_a_terra: contano i bersagli entro due territori di terra"
+    },
+    "valore_minimo": {
+      "valore": 20,
+      "perche": "solo dove ci sono bersagli importanti vicino: Norvegia, Persia, Etiopia valgono 6-16, Normandia 27-129"
+    },
+    "teste_massime": {
+      "valore": 4,
+      "perche": "tempo di calcolo; le altre valgono meno"
+    },
+    "costo_minimo_pct": {
+      "valore": 50,
+      "perche": "la stima conta tutte le unita' nemiche in portata e dice quasi sempre 'non regge': le truppe restano unite se il nemico perde almeno meta' di quanto distrugge"
+    }
+  }
+}

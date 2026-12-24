@@ -8418,3 +8418,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   (non provato); Egitto Asse R10 10 / 36 / 37% (costo del 50% UK, SB-FV provato). Dei 125 convogli USA esposti gli UK ne coprono 68.
   Il limite e' dopo lo sbarco: Normandia presa con gli UK, alleata al 91% dopo 1 round, 66% dopo 2, 46% dopo 3; truppe USA+UK in Europa 35 -> 20.
   Leva spenta. Proposto a Matteo: tenere e alimentare la testa di ponte (truppe unite, convogli successivi li'), prima di altre leve.
+- TIENI TESTA (24/12, Matteo: provarla da sola e in combinazione), leva `tieni_testa` spenta, in nessuna casella, USA e UK: `TieniTesta` +
+  `tieni-testa.json`. Causa misurata in SB: 46 teste di ponte perse su 98 difese da 1-3 unita' (27 sbarcate in media) e 2 unita' USA di rinforzo in
+  30 partite. Prima degli sbarchi si riserva la guarnigione minima (ripresa Asse <= 50%), avanza solo il resto; se non basta i trasporti in portata
+  la rinforzano; se nemmeno cosi' regge restano tutte unite finche' prenderle costa al nemico >= 50% di quanto distrugge. Id in
+  `ReteSbarchi.Stato.tenuta`, fuori da sbarchi, convergenza e attacchi di Hard. Prima versione senza "unite": quasi inattiva, perche' la stima conta
+  tutte le unita' nemiche in portata. Prova locale (R9, USA+UK in Europa): 73 / 74 / 27 contro 23 / 3 / 0. Misura: TU, TQ, TS contro FV, QU, SB.
