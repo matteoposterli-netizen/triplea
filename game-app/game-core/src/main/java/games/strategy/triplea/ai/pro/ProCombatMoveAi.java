@@ -1219,7 +1219,7 @@ public class ProCombatMoveAi {
           }
         }
 
-        if (proData.getTuning().checksLandingScramble(proData.isBeta())) {
+        if (proData.getTuning().checksLandingScramble(proData)) {
           final Optional<Territory> scrambledZone =
               territoryTransportAndBombardMap.entrySet().stream()
                   .filter(e -> isLostToScramble(t, e.getKey(), e.getValue()))

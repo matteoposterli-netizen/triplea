@@ -8375,3 +8375,15 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   - Convogli lasciati soli: tra le 5 battaglie piu' grandi di ogni partita, 8 (7 partite) distruggono navi USA nelle zone 113 (Baltico) e 125
     (Norvegia) senza perdite dell'Asse, con la forza a 104, 91 o 105. Da correggere: la forza deve coprire anche chi ha appena sbarcato la'.
   - Primo bersaglio: Normandia 22, Nord Africa 6, Norvegia 1, Italia del Sud 1; raduno prima del primo sbarco 104 24 su 30.
+  - CORREZIONE (24/12): le unita' "sbarcate" contano anche gli sbarchi annullati dallo scramble. Nette: K3 42,1, FS 51,9, FT 54,9
+    (FT-K3 +12,8 ± 9,3, non +21,0). Sbarchi annullati in 30 partite: 12, 9, 25.
+- SCORTA CON LO SBARCO (24/12, stessa leva `forza_stabile_usa`, config FV): causa dei convogli soli a 113/125. La base aerea della Germania
+  Ovest alza fino a 3 caccia contro i trasporti a 112 ("Scramble To Any Amphibious Assault"); la scorta partiva solo nel non combattimento,
+  quindi battaglia navale di soli trasporti: sbarco annullato, ritirata carica in una zona vicina, scorta mandata a 112 (zona prevista).
+  Da 112 in FT: 23 sbarchi su 29 annullati con vittoria prevista 100%.
+  - `SbarcoConcentrato.Rischio`: `impegno` dimensiona la scorta anche contro lo scramble; `salpa` la muove nella mossa di combattimento prima
+    dei trasporti (solo dove c'e' scramble); `intercettato` esclude il bersaglio se trasporti + scorta vincono meno di `soglia_scramble` (90).
+    `scrambleNemico` usa il limite del TIPO di base aerea (il motore lo ripristina a inizio battaglia; quello dell'unita' e' un residuo).
+    `nonCombattimento` manda la scorta dove i trasporti sono davvero.
+  - Attacchi anfibi di Hard: `ProTuning.checksLandingScramble(ProData)` (default = versione con beta, Hard invariata), vero per gli USA con la leva.
+  - `riepilogo.json`: `battaglie_usa` = tutte le battaglie con gli USA (TUV, stima, unita' prima/dopo), per dividere attacchi e contrattacchi.

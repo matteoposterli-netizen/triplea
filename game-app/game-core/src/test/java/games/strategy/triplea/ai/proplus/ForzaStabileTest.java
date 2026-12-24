@@ -132,6 +132,32 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void enemyPlanesAtAnAirbaseScrambleAgainstALandingNextToIt() {
+    final GamePlayer us = player("Americans");
+    final GamePlayer de = player("Germans");
+    data.performChange(
+        games.strategy.engine.data.changefactory.ChangeFactory.relationshipChange(
+            us,
+            de,
+            data.getRelationshipTracker().getRelationshipType(us, de),
+            data.getRelationshipTypeList().getDefaultWarRelationship()));
+    final var land = data.getMap().getTerritoryOrThrow("Western Germany");
+    final var sea = data.getMap().getTerritoryOrThrow("112 Sea Zone");
+    final var fighter = data.getUnitTypeList().getUnitTypeOrThrow("fighter");
+    data.performChange(
+        games.strategy.engine.data.changefactory.ChangeFactory.addUnits(
+            land, fighter.create(5, de)));
+    // the airbase's limit
+    assertThat(SbarcoConcentrato.scrambleNemico(data, us, sea)).hasSize(3);
+    // no airbase next to it, and never against the owner's own side
+    assertThat(
+            SbarcoConcentrato.scrambleNemico(
+                data, us, data.getMap().getTerritoryOrThrow("104 Sea Zone")))
+        .isEmpty();
+    assertThat(SbarcoConcentrato.scrambleNemico(data, de, sea)).isEmpty();
+  }
+
+  @Test
   void theMainConvoyIsTheBiggest() {
     assertThat(ForzaStabile.principale(Map.of("a", 20.0, "b", 40.0))).contains("b");
     assertThat(ForzaStabile.principale(Map.of("b", 40.0, "a", 40.0))).contains("a");

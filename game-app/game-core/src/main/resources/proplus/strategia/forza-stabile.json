@@ -12,6 +12,7 @@
     "quota_piano": {"valore": 90, "perche": "come fronte_comune: la difesa di Hard in patria spende al massimo il resto, salvo pericolo vero"},
     "soglia_sbarco": {"valore": 40, "perche": "si sbarca se l'attacco realistico del nemico batte trasporti e scorta al massimo il 40% delle volte, come spola e raduno; dopo l'attesa massima della rete (3 round) si sbarca comunque"},
     "soglia_ripresa": {"valore": 50, "perche": "run 51451288900: con ripresa prevista oltre l'85% si tengono 18 sbarchi su 63, fino al 30% 47 su 51. Oltre la soglia non si sbarca, salvo su una capitale o dopo l'attesa massima della rete"},
+    "soglia_scramble": {"valore": 90, "perche": "run 51470796187: 23 sbarchi su 29 dalla zona 112 annientati dai caccia che si alzano dalla base aerea della Germania Ovest contro trasporti senza scorta. Si sbarca solo se trasporti e scorta battono quegli aerei almeno 9 volte su 10; la scorta parte nella mossa di combattimento, con lo sbarco"},
     "distanza_casa": {"valore": 4, "perche": "le truppe in eccesso vanno a piedi nei porti vicini (Canada, Messico) e la spola le carica anche li': contano tra quelle in attesa"}
   }
 }

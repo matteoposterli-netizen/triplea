@@ -19,6 +19,7 @@ import games.strategy.triplea.ai.pro.util.ProOddsCalculator;
 import games.strategy.triplea.ai.pro.util.ProUtils;
 import games.strategy.triplea.attachments.TerritoryAttachment;
 import games.strategy.triplea.delegate.Matches;
+import games.strategy.triplea.delegate.battle.ScrambleLogic;
 import games.strategy.triplea.delegate.remote.IMoveDelegate;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -426,7 +427,12 @@ public final class SbarcoConcentrato {
       final List<Unit> group = gruppo(reach.get(t), remaining);
       final int before = st.sbarchi.size();
       // FORZA STABILE: the zones are read before the landing (the escort it needs is then taken)
-      final Runnable impegno = stabile && exposure != null ? exposure.impegno(t, group) : () -> {};
+      // and the escort sails with it where enemy planes scramble against the landing
+      final Map<Unit, Territory> need =
+          stabile && exposure != null ? exposure.impegno(t, group) : Map.of();
+      if (!need.isEmpty()) {
+        held.addAll(exposure.salpa(del, need));
+      }
       final JsonObject landCtx = ctx.deepCopy();
       netChoice.ifPresent(
           c -> {
@@ -461,8 +467,8 @@ public final class SbarcoConcentrato {
                   best.get().valore())
               + netChoice.map(c -> " - rete: " + c.esito().name()).orElse(""));
       remaining.removeAll(group);
-      if (st.sbarchi.size() > before) {
-        impegno.run();
+      if (st.sbarchi.size() > before && !need.isEmpty()) {
+        exposure.prenota(need);
       }
       if (netChoice.isPresent() && st.sbarchi.size() > before) {
         held.addAll(convergi(data, player, del, t, netChoice.get().confinanti()));
@@ -524,6 +530,14 @@ public final class SbarcoConcentrato {
           // nor one the Axis retakes at once
           if (stabile && !longWait) {
             est.removeIf(s -> st.rete.riprese.contains(s.bersaglio()));
+          }
+          // never where the planes that scramble beat the transports and the free escort
+          if (stabile && exposure != null) {
+            est.removeIf(
+                s -> {
+                  final Territory tt = data.getMap().getTerritoryOrNull(s.bersaglio());
+                  return exposure.intercettato(tt, gruppo(reach.get(tt), remaining));
+                });
           }
           if (stabile && !longWait && exposure != null) {
             est.removeIf(
@@ -599,6 +613,11 @@ public final class SbarcoConcentrato {
         final JsonArray alt = new JsonArray();
         est.forEach(s -> alt.add(json(s)));
         c2.add("bersagli_dopo_attesa", alt);
+        if (stabile && exposure != null) {
+          final Map<Unit, Territory> need = exposure.impegno(t, group);
+          held.addAll(exposure.salpa(del, need));
+          exposure.prenota(need);
+        }
         sbarca(
             data,
             player,
@@ -888,6 +907,18 @@ public final class SbarcoConcentrato {
       s.zone.values().forEach(n -> unloadZones.add(data.getMap().getTerritoryOrNull(n)));
     }
     unloadZones.remove(null);
+    // FORZA STABILE: a transport that retreated from the sea battle is escorted where it is
+    final Map<String, String> dove = new HashMap<>();
+    if (ForzaStabile.attiva(data, player)) {
+      posizioni(data, ForzaSbarco.trasporti(data, player))
+          .forEach((u, z) -> dove.put(u.getId().toString(), z.getName()));
+      for (final Sbarco s : st.sbarchi) {
+        s.zone.keySet().stream()
+            .map(dove::get)
+            .filter(java.util.Objects::nonNull)
+            .forEach(n -> unloadZones.add(data.getMap().getTerritoryOrNull(n)));
+      }
+    }
     // the force left on board
     final List<Unit> onBoard = new ArrayList<>();
     for (final String id : st.aBordo) {
@@ -988,7 +1019,9 @@ public final class SbarcoConcentrato {
       for (final var e : s.zone.entrySet()) {
         final Unit tr = byId.get(e.getKey());
         if (tr != null) {
-          byZone.computeIfAbsent(e.getValue(), k -> new ArrayList<>()).add(tr);
+          byZone
+              .computeIfAbsent(dove.getOrDefault(e.getKey(), e.getValue()), k -> new ArrayList<>())
+              .add(tr);
         }
       }
       for (final var e : byZone.entrySet()) {
@@ -1351,6 +1384,8 @@ public final class SbarcoConcentrato {
     /** FORZA STABILE: the escort already needed by the landings made → its zone. */
     private final Map<Unit, Territory> impegnati = new HashMap<>();
 
+    private final Map<Territory, List<Unit>> scrambles = new HashMap<>();
+
     /** The zones examined: threat, escort that reaches, enemy's win (for the register). */
     final JsonArray esaminate = new JsonArray();
 
@@ -1384,19 +1419,92 @@ public final class SbarcoConcentrato {
       for (final var e : perZona(t, group).entrySet()) {
         out = Math.max(out, vittoria(e.getKey(), e.getValue()));
       }
+      return ForzaStabile.attiva(proData.getData(), player) && intercettato(t, group) ? 100 : out;
+    }
+
+    /**
+     * FORZA STABILE: whether in an unload zone of {@code group} the enemy planes that scramble
+     * there stop the landing even with the free escort (win below {@code soglia_scramble}): then
+     * the cargo is lost with it.
+     */
+    boolean intercettato(final Territory t, final List<Unit> group) {
+      for (final var e : perZona(t, group).entrySet()) {
+        final Territory z = e.getKey();
+        final List<Unit> planes = scramble(z);
+        if (planes.isEmpty()) {
+          continue;
+        }
+        final double win = controScramble(z, difensori(z, e.getValue()), planes);
+        final JsonObject o = new JsonObject();
+        o.addProperty("zona", z.getName());
+        o.addProperty("bersaglio", t.getName());
+        o.addProperty("trasporti", e.getValue().size());
+        o.add("aerei_scramble", TrasportiProtetti.perTipo(planes));
+        o.addProperty("vittoria_contro_scramble", AlleatiR5.round1(win));
+        esaminate.add(o);
+        if (win < ForzaStabile.Config.get().sogliaScramble()) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    private List<Unit> scramble(final Territory z) {
+      return scrambles.computeIfAbsent(z, x -> scrambleNemico(proData.getData(), player, x));
+    }
+
+    /** The win of {@code ours} in the sea battle against the planes that scramble to {@code z}. */
+    private double controScramble(
+        final Territory z, final List<Unit> ours, final List<Unit> planes) {
+      return planes.isEmpty()
+          ? 100
+          : calc.calculateBattleResults(proData, z, ours, planes, List.of()).getWinPercentage();
+    }
+
+    /**
+     * The escort of {@code need} sails in the combat move to the zones where enemy planes scramble;
+     * elsewhere it follows in the non combat move. Returns the units moved.
+     */
+    List<Unit> salpa(final IMoveDelegate del, final Map<Unit, Territory> need) {
+      final List<Unit> out = new ArrayList<>();
+      for (final Territory z : new LinkedHashSet<>(need.values())) {
+        if (scramble(z).isEmpty()) {
+          continue;
+        }
+        final List<Unit> units =
+            need.entrySet().stream()
+                .filter(e -> e.getValue().equals(z))
+                .map(Map.Entry::getKey)
+                .sorted(Comparator.comparing(u -> u.getId().toString()))
+                .toList();
+        final List<Unit> moved = muovi(proData.getData(), player, del, units, z);
+        out.addAll(moved);
+        final JsonObject o = new JsonObject();
+        o.addProperty("zona", z.getName());
+        o.add("aerei_scramble", TrasportiProtetti.perTipo(scramble(z)));
+        o.add("scorta_prevista", TrasportiProtetti.perTipo(units));
+        o.add("scorta_con_lo_sbarco", TrasportiProtetti.perTipo(moved));
+        esaminate.add(o);
+      }
       return out;
+    }
+
+    void prenota(final Map<Unit, Territory> need) {
+      impegnati.putAll(need);
     }
 
     /**
      * FORZA STABILE: the smallest escort the landing on {@code t} needs, computed now (before the
-     * transports move); run it once the landing is made: that escort is no longer free.
+     * transports move): against the attack of the enemy's turn and against the planes that
+     * scramble. {@link #prenota} books it once the landing is made.
      */
-    Runnable impegno(final Territory t, final List<Unit> group) {
+    Map<Unit, Territory> impegno(final Territory t, final List<Unit> group) {
       final Map<Unit, Territory> need = new HashMap<>();
       for (final var e : perZona(t, group).entrySet()) {
         final Territory z = e.getKey();
         final List<Unit> att = threats.attacco(z);
-        if (att.isEmpty()) {
+        final List<Unit> planes = scramble(z);
+        if (att.isEmpty() && planes.isEmpty()) {
           continue;
         }
         final Set<Unit> busy = new HashSet<>(impegnati.keySet());
@@ -1419,7 +1527,12 @@ public final class SbarcoConcentrato {
                 idx -> {
                   final List<Unit> def = new ArrayList<>(base);
                   idx.forEach(i -> def.addAll(cand.get(i)));
-                  return ForzaSbarco.vittoria(proData, calc, z, att, def);
+                  final double enemy = ForzaSbarco.vittoria(proData, calc, z, att, def);
+                  final double win = controScramble(z, def, planes);
+                  final ForzaStabile.Config c = ForzaStabile.Config.get();
+                  return win >= c.sogliaScramble()
+                      ? enemy
+                      : Math.max(enemy, c.sogliaSbarco() + 100 - win);
                 },
                 ForzaStabile.Config.get().sogliaSbarco());
         if (s.basta()) {
@@ -1428,7 +1541,7 @@ public final class SbarcoConcentrato {
           cand.forEach(g -> g.forEach(u -> need.put(u, z)));
         }
       }
-      return () -> impegnati.putAll(need);
+      return need;
     }
 
     private Map<Territory, List<Unit>> perZona(final Territory t, final List<Unit> group) {
@@ -1449,6 +1562,21 @@ public final class SbarcoConcentrato {
       if (att.isEmpty()) {
         return 0;
       }
+      final List<Unit> def = difensori(z, transports);
+      final double win = ForzaSbarco.vittoria(proData, calc, z, att, def);
+      final JsonObject o = new JsonObject();
+      o.addProperty("zona", z.getName());
+      o.addProperty("trasporti", transports.size());
+      o.addProperty("minaccia_tuv", tuv(proData, att));
+      o.addProperty(
+          "scorta_tuv", tuv(proData, def.stream().filter(u -> !transports.contains(u)).toList()));
+      o.addProperty("vittoria_nemica", AlleatiR5.round1(win));
+      esaminate.add(o);
+      return win;
+    }
+
+    /** {@code transports}, every free escort that reaches {@code z} and the allies there. */
+    private List<Unit> difensori(final Territory z, final List<Unit> transports) {
       final List<Unit> def = new ArrayList<>(transports);
       ScortaSbarco.candidati(proData.getData(), player, z, impegnati.keySet(), Set.of())
           .forEach(def::addAll);
@@ -1463,17 +1591,50 @@ public final class SbarcoConcentrato {
           u ->
               !Matches.unitIsSeaTransportButNotCombatSeaTransport().test(u)
                   && !ForzaSbarco.copre(u.getUnitAttachment()));
-      final double win = ForzaSbarco.vittoria(proData, calc, z, att, def);
-      final JsonObject o = new JsonObject();
-      o.addProperty("zona", z.getName());
-      o.addProperty("trasporti", transports.size());
-      o.addProperty("minaccia_tuv", tuv(proData, att));
-      o.addProperty(
-          "scorta_tuv", tuv(proData, def.stream().filter(u -> !transports.contains(u)).toList()));
-      o.addProperty("vittoria_nemica", AlleatiR5.round1(win));
-      esaminate.add(o);
-      return win;
+      return def;
     }
+  }
+
+  /**
+   * The planes {@code airbases} can launch: the type's count, since the engine restores it at the
+   * start of the battle phase (the unit's own is what the last battles left).
+   */
+  private static int postiScramble(final Collection<Unit> airbases) {
+    int out = 0;
+    for (final Unit b : airbases) {
+      final int max = b.getUnitAttachment().getMaxScrambleCount();
+      if (max < 0) {
+        return Integer.MAX_VALUE;
+      }
+      out += max;
+    }
+    return out;
+  }
+
+  /**
+   * The enemy planes that can scramble against a landing from {@code z} by the map's rules (at most
+   * the airbases' count per territory, the best first).
+   */
+  static List<Unit> scrambleNemico(
+      final GameState data, final GamePlayer player, final Territory z) {
+    final List<Unit> out = new ArrayList<>();
+    if (!z.isWater()
+        || !games.strategy.triplea.Properties.getScrambleRulesInEffect(data.getProperties())) {
+      return out;
+    }
+    final var byFrom =
+        new ScrambleLogic(data, player, z).getUnitsThatCanScrambleByDestination().get(z);
+    if (byFrom != null) {
+      for (final var e : byFrom.values()) {
+        e.getSecond().stream()
+            .sorted(
+                Comparator.comparingInt((Unit u) -> -u.getUnitAttachment().getDefense(u.getOwner()))
+                    .thenComparing(u -> u.getId().toString()))
+            .limit(postiScramble(e.getFirst()))
+            .forEach(out::add);
+      }
+    }
+    return out;
   }
 
   /** The enemy's realistic attacks on a set of sea zones (Hard's attack options), computed once. */

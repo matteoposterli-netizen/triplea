@@ -98,6 +98,11 @@ public interface ProTuning {
     return beta;
   }
 
+  /** As {@link #checksLandingScramble(boolean)}, for the game and nation of {@code proData}. */
+  default boolean checksLandingScramble(final ProData proData) {
+    return checksLandingScramble(proData.isBeta());
+  }
+
   /**
    * Whether a strafing attack (to weaken the defenders for an ally, see {@code
    * ProTerritoryManager}) with units landing from transports is dropped at {@code winPercentage}

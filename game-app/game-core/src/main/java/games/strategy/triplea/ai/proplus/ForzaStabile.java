@@ -51,7 +51,8 @@ import javax.annotation.Nullable;
  *   <li><b>landings</b>: a landing whose transports the enemy beats more than {@code
  *       soglia_sbarco}, with the escort still free, waits (not beyond the network's longest wait);
  *       so does one the Axis retakes more than {@code soglia_ripresa}, unless the target is a
- *       capital.
+ *       capital. Where enemy planes can scramble against it the escort sails with it, in the combat
+ *       move; no landing if they still stop it (win below {@code soglia_scramble}).
  * </ul>
  *
  * Neither the base nor the target is fixed: the concentrated landing chooses them as before; the
@@ -78,6 +79,7 @@ public final class ForzaStabile {
       double quotaPiano,
       double sogliaSbarco,
       double sogliaRipresa,
+      double sogliaScramble,
       int distanzaCasa) {
 
     private static @Nullable Config cache;
@@ -113,6 +115,7 @@ public final class ForzaStabile {
           v(p, "quota_piano").getAsDouble(),
           v(p, "soglia_sbarco").getAsDouble(),
           v(p, "soglia_ripresa").getAsDouble(),
+          v(p, "soglia_scramble").getAsDouble(),
           v(p, "distanza_casa").getAsInt());
     }
 

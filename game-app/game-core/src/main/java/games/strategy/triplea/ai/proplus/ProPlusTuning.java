@@ -1338,6 +1338,13 @@ public final class ProPlusTuning implements ProTuning {
     return true;
   }
 
+  /** FORZA STABILE USA: also Hard's landings, whose transports sail without the escort. */
+  @Override
+  public boolean checksLandingScramble(final ProData proData) {
+    return checksLandingScramble(proData.isBeta())
+        || ForzaStabile.attiva(proData.getData(), proData.getPlayer());
+  }
+
   /**
    * Step 3c-bis: no strafe with units landing from transports below the minimum win% of the
    * target's effective risk level: landed units cannot retreat (autoplay A/2, round 8: 12 American

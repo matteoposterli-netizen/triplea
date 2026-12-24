@@ -95,6 +95,7 @@ final class Riepilogo {
     json.add("capitali", data.get("capitali"));
     json.add("territori_chiave", data.get("territori_chiave"));
     json.add("battaglie_top", topBattles(data.getAsJsonArray("battaglie"), diaryData));
+    json.add("battaglie_usa", usBattles(data.getAsJsonArray("battaglie"), diaryData));
     json.add("tuv_perso", lostTuv(data.getAsJsonArray("battaglie"), monitor));
     final JsonArray landings = data.getAsJsonArray("sbarchi");
     json.add("sbarchi", landings);
@@ -814,6 +815,42 @@ final class Riepilogo {
         + ", "
         + l.get("come").getAsString()
         + ")";
+  }
+
+  /** Every battle of the USA (attacker or defender) with the diary's estimate and units. */
+  private static JsonArray usBattles(final JsonArray all, final DiaryData diary) {
+    final JsonArray out = new JsonArray();
+    for (final JsonElement e : all) {
+      final JsonObject b = e.getAsJsonObject().deepCopy();
+      if (!"Americans".equals(b.get("attaccante").getAsString())
+          && !"Americans".equals(b.get("difensore").getAsString())) {
+        continue;
+      }
+      final JsonObject d =
+          diary.battles.get(
+              b.get("round").getAsInt()
+                  + "|"
+                  + b.get("territorio").getAsString()
+                  + "|"
+                  + b.get("attaccante").getAsString());
+      if (d != null) {
+        for (final String k :
+            List.of(
+                "win_stimata",
+                "esito",
+                "attaccanti_prima",
+                "attaccanti_dopo",
+                "attaccanti_ritirati",
+                "difensori_prima",
+                "difensori_dopo")) {
+          if (d.has(k)) {
+            b.add(k, d.get(k));
+          }
+        }
+      }
+      out.add(b);
+    }
+    return out;
   }
 
   private static JsonArray topBattles(final JsonArray all, final DiaryData diary) {
