@@ -8431,3 +8431,11 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Causa: nelle forze USA da 15 o piu' unita' il 71% resta di guardia; le truppe si ammassano e non avanzano. Interazione: il guadagno in truppe
   e' piu' alto con tutte le leve (TS-SB +12,8), non provato che sia diverso dagli altri. Leva spenta. Manca l'avanzata in massa: attaccare insieme il
   vicino di valore quando la forza vince e poi regge li'. Decide Matteo.
+- PORTO USA, MIX E TRASPORTI (24/12, Matteo: "come mai cosi' tante unita' in patria", "fanteria e carri"), tre leve spente, in nessuna casella, solo con
+  `forza_stabile_usa` (`ForzaStabile`, `forza-stabile.json`). DIFETTO TROVATO: un sottomarino tedesco in 101 Sea Zone chiude il porto (`libera` scarta la zona,
+  la spola non carica), affonda ogni turno i trasporti appena piazzati (senza scorta) e la forza stabile, in mare coi convogli, non torna: 30 partite su 180
+  (run FV-TS), 5-7 trasporti persi e circa 5 ricomprati a turno, 1 vittoria su 30 contro 40 su 150. `porto_sicuro_usa`: navi nemiche entro 3 zone
+  da casa = cacciatorpediniere di guardia (una in piu', massimo 3), fuori dalla forza, liberi di attaccare se il porto e' occupato.
+  `fanteria_carri_usa`: truppe solo fanteria e carri (prima 5,4 fanti, 2,6 artiglierie, 1,3 carri a turno). `trasporti_ritorno_usa`: l'acquisto conta tutti i
+  trasporti vuoti entro 6 zone (47% degli ordini in TS partiva con meno di 5 navi vicine e 9 vuote in viaggio). `trasporti_inattivi` = vuoti a fine turno, anche
+  in viaggio: fermi davvero tutto il turno 0,2-0,4 USA, 1 UK. Giro completo USA circa 5 turni. Misura: TP, TC, TR contro TS.

@@ -315,11 +315,12 @@ jobs:
                   # FS = K3 + forza_stabile_usa (23/12, Matteo): si confronta con K3 della run 51386364605, stessi semi
                   # SB = QU + sbarco_comune (24/12, Matteo): dal 24/12 forza_stabile_usa e' nei consigliati, quindi
                   # base = FV; si confronta con QU della run 51522920238, stessi semi
-                  # TU / TQ / TS = FV / QU / SB + tieni_testa (24/12, Matteo): la regola da sola e in
-                  # combinazione, ognuna contro la stessa configurazione senza, stessi semi. SB: run 51553683079
-                  catena = [("TU", "+spola,Allies=tieni_testa", "Consigliati + tieni testa"),
-                            ("TQ", "+spola,Allies=quota_ovest_uk+tieni_testa", "Consigliati + 50% inglese a ovest + tieni testa"),
-                            ("TS", "+spola,Allies=quota_ovest_uk+sbarco_comune+tieni_testa", "Consigliati + 50% inglese a ovest + sbarco comune + tieni testa")]
+                  # TP / TC / TR (24/12, Matteo): TS della run 51585940398 (tutte le leve alleate) + porto di casa
+                  # sicuro, poi + solo fanteria e carri, poi + acquisto che conta i trasporti in ritorno; stessi semi
+                  t = "+spola,Allies=quota_ovest_uk+sbarco_comune+tieni_testa+porto_sicuro_usa"
+                  catena = [("TP", t, "Tutte le leve + porto USA sicuro"),
+                            ("TC", t + "+fanteria_carri_usa", "Tutte le leve + porto USA sicuro + fanteria e carri"),
+                            ("TR", t + "+fanteria_carri_usa+trasporti_ritorno_usa", "Tutte le leve + porto USA sicuro + fanteria e carri + trasporti in ritorno")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,

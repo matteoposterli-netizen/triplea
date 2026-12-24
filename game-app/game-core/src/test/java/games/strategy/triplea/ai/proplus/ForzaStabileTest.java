@@ -112,6 +112,23 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void infantryAndArmourOnlyWithTheirLever() {
+    final StrategaInterruttori s = StrategaInterruttori.FANTERIA_CARRI_USA;
+    assertThat(s.predefinito()).isFalse();
+    assertThat(StrategaInterruttori.TRASPORTI_RITORNO_USA.predefinito()).isFalse();
+    assertThat(Stratega.ALLEATI_CONSIGLIATI)
+        .doesNotContain(s, StrategaInterruttori.TRASPORTI_RITORNO_USA);
+    final GamePlayer us = player("Americans");
+    assertThat(troops(us)).contains("artillery");
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", "fanteria_carri_usa");
+    assertThat(troops(us)).containsOnly("infantry", "armour");
+  }
+
+  private List<String> troops(final GamePlayer us) {
+    return ForzaStabile.ordini(data, us).mix().get(0).unitTypes();
+  }
+
+  @Test
   void onlyTheTransportsThatArriveInTheirNextTurnCount() {
     final ForzaStabile.Config c = ForzaStabile.Config.get();
     final GamePlayer us = player("Americans");
@@ -129,6 +146,8 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
     data.performChange(
         games.strategy.engine.data.changefactory.ChangeFactory.addUnits(
             map.getTerritoryOrThrow("110 Sea Zone"), type.create(2, us)));
+    // with trasporti_ritorno_usa those on their way home count too
+    assertThat(ForzaStabile.trasportiVuoti(data, us, c)).isGreaterThanOrEqualTo(before + 4);
     assertThat(ForzaStabile.trasportiVicini(data, us, c)).isEqualTo(before + 2);
   }
 
@@ -156,6 +175,36 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
                 data, us, data.getMap().getTerritoryOrThrow("104 Sea Zone")))
         .isEmpty();
     assertThat(SbarcoConcentrato.scrambleNemico(data, de, sea)).isEmpty();
+  }
+
+  @Test
+  void aSubmarineNearTheHomePortIsAnsweredWithDestroyers() {
+    assertThat(ForzaStabile.guardia(0, 3)).isZero();
+    assertThat(ForzaStabile.guardia(1, 3)).isEqualTo(2);
+    assertThat(ForzaStabile.guardia(9, 3)).isEqualTo(3);
+    final GamePlayer us = player("Americans");
+    final GamePlayer de = player("Germans");
+    data.performChange(
+        games.strategy.engine.data.changefactory.ChangeFactory.relationshipChange(
+            us,
+            de,
+            data.getRelationshipTracker().getRelationshipType(us, de),
+            data.getRelationshipTypeList().getDefaultWarRelationship()));
+    final var port = data.getMap().getTerritoryOrThrow("101 Sea Zone");
+    data.performChange(
+        games.strategy.engine.data.changefactory.ChangeFactory.addUnits(
+            port, data.getUnitTypeList().getUnitTypeOrThrow("submarine").create(1, de)));
+    assertThat(ForzaStabile.guardiaServe(data, us)).isZero();
+    StrategaInterruttori.accendi(
+        data.getProperties(), "Allies", "forza_stabile_usa,porto_sicuro_usa");
+    assertThat(ForzaStabile.guardiaServe(data, us)).isGreaterThanOrEqualTo(2);
+    data.performChange(
+        games.strategy.engine.data.changefactory.ChangeFactory.addUnits(
+            port, data.getUnitTypeList().getUnitTypeOrThrow("destroyer").create(3, us)));
+    final List<games.strategy.engine.data.Unit> guards = ForzaStabile.guardiaPorto(data, us);
+    assertThat(guards).hasSizeGreaterThanOrEqualTo(2);
+    // the port is occupied: they are free to attack, not held with the force
+    assertThat(ForzaStabile.forza(data, us)).doesNotContainAnyElementsOf(guards);
   }
 
   @Test

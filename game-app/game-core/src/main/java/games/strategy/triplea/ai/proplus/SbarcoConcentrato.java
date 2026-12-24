@@ -920,6 +920,8 @@ public final class SbarcoConcentrato {
     st.comuni.stream().map(byId::get).filter(java.util.Objects::nonNull).forEach(held::add);
     // TIENI TESTA: so do the garrisons and the reinforcements of the bridgeheads
     st.rete.tenuta.stream().map(byId::get).filter(java.util.Objects::nonNull).forEach(held::add);
+    // PORTO SICURO: and the guards of the home port
+    held.addAll(ForzaStabile.guardiaPorto(data, player));
     // the troops waiting at a base stay there
     for (final String id : st.truppeBase) {
       final Unit u = byId.get(id);

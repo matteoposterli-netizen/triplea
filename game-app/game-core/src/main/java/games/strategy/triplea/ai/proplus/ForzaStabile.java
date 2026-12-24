@@ -1,5 +1,6 @@
 package games.strategy.triplea.ai.proplus;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -55,7 +56,12 @@ import javax.annotation.Nullable;
  *       move; no landing if they still stop it (win below {@code soglia_scramble}).
  * </ul>
  *
- * Neither the base nor the target is fixed: the concentrated landing chooses them as before; the
+ * With {@code porto_sicuro_usa} (24/12, off) enemy warships within {@code passi_minaccia_porto} of
+ * the home port are answered first: destroyers up to one more than them ({@code guardia_massima} at
+ * most) that stay in the port and attack what enters it. Without it one submarine closed the port:
+ * no troop loads and the new transports are sunk every turn.
+ *
+ * <p>Neither the base nor the target is fixed: the concentrated landing chooses them as before; the
  * first landing of the game is written with its zones, its target and why.
  */
 public final class ForzaStabile {
@@ -74,6 +80,10 @@ public final class ForzaStabile {
       int roundPiena,
       int massimoTurno,
       List<String> truppe,
+      List<String> truppeCarri,
+      int passiFlotta,
+      int passiMinacciaPorto,
+      int guardiaMassima,
       List<String> casa,
       int truppePerTrasporto,
       double quotaPiano,
@@ -110,6 +120,10 @@ public final class ForzaStabile {
           v(p, "round_piena").getAsInt(),
           v(p, "massimo_turno").getAsInt(),
           strings(v(p, "truppe")),
+          strings(v(p, "truppe_carri")),
+          v(p, "passi_flotta").getAsInt(),
+          v(p, "passi_minaccia_porto").getAsInt(),
+          v(p, "guardia_massima").getAsInt(),
           strings(v(p, "casa")),
           v(p, "truppe_per_trasporto").getAsInt(),
           v(p, "quota_piano").getAsDouble(),
@@ -236,19 +250,43 @@ public final class ForzaStabile {
     final int pus = player.getResources().getQuantity("PUs");
     final Map<String, Integer> wanted = obiettivo(c, round);
     final Map<String, Integer> owned = posseduti(data, player, wanted.keySet());
-    final List<String> buy = daComprare(wanted, owned, costs, c.massimoTurno());
+    final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
+    // PORTO SICURO: the home port first, its guards are not part of the force
+    final int guards = guardiaPorto(data, player).size();
+    final int ordered =
+        Math.min(
+            Math.max(0, guardiaServe(data, player) - guards),
+            costs.getOrDefault("destroyer", 0) <= 0 ? 0 : pus / costs.get("destroyer"));
+    if (ordered > 0) {
+      mandatory.add(
+          new ProPurchaseOrders.Mandatory(
+              "guardia_porto", List.of("destroyer"), ordered, c.casa().get(0)));
+    }
+    final int guardPus = ordered * costs.getOrDefault("destroyer", 0);
+    owned.computeIfPresent(
+        "destroyer",
+        (k, n) ->
+            n
+                - (int)
+                    guardiaPorto(data, player).stream()
+                        .filter(u -> "destroyer".equals(u.getType().getName()))
+                        .count());
+    final List<String> buy =
+        daComprare(wanted, owned, costs, Math.min(c.massimoTurno(), pus - guardPus));
     final Map<String, Integer> byType = new LinkedHashMap<>();
     buy.forEach(t -> byType.merge(t, 1, Integer::sum));
-    final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
     byType.forEach(
         (t, n) ->
             mandatory.add(
                 new ProPurchaseOrders.Mandatory("forza_" + t, List.of(t), n, c.casa().get(0))));
-    int left = pus - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
-    final int forcePus = pus - left;
+    int left = pus - guardPus - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
+    final int forcePus = pus - guardPus - left;
+    final List<String> troops =
+        TrasportiUsa.acceso(data, player, StrategaInterruttori.FANTERIA_CARRI_USA)
+            ? c.truppeCarri()
+            : c.truppe();
     // troops at the own factories abroad: no transport needed
-    final List<Integer> troopCosts =
-        c.truppe().stream().map(t -> costs.getOrDefault(t, 0)).toList();
+    final List<Integer> troopCosts = troops.stream().map(t -> costs.getOrDefault(t, 0)).toList();
     final double troopCost = troopCosts.stream().mapToInt(Integer::intValue).average().orElse(0);
     final JsonObject abroad = new JsonObject();
     for (final Map.Entry<Territory, Integer> f : fabbricheFuori(data, player, c).entrySet()) {
@@ -256,14 +294,18 @@ public final class ForzaStabile {
       if (n > 0) {
         mandatory.add(
             new ProPurchaseOrders.Mandatory(
-                "truppe_" + f.getKey().getName(), c.truppe(), n, f.getKey().getName()));
+                "truppe_" + f.getKey().getName(), troops, n, f.getKey().getName()));
         left -= (int) Math.ceil(n * troopCost);
         abroad.addProperty(f.getKey().getName(), n);
       }
     }
     // the rest: troops and transports together
     final int waiting = truppeInCosta(data, player, c);
-    final int ships = trasportiVicini(data, player, c);
+    final int near = trasportiVicini(data, player, c);
+    final int ships =
+        TrasportiUsa.acceso(data, player, StrategaInterruttori.TRASPORTI_RITORNO_USA)
+            ? Math.max(near, trasportiVuoti(data, player, c))
+            : near;
     final Coppie pairs =
         coppie(
             Math.max(0, left),
@@ -287,7 +329,11 @@ public final class ForzaStabile {
     row.addProperty("forza_ordinata_pu", forcePus);
     row.add("truppe_fabbriche_fuori", abroad);
     row.addProperty("truppe_in_costa", waiting);
-    row.addProperty("trasporti_in_tempo", ships);
+    row.addProperty("guardia_porto", guards);
+    row.addProperty("guardia_porto_ordinata", ordered);
+    row.add("tipi_truppe", new Gson().toJsonTree(troops));
+    row.addProperty("trasporti_in_tempo", near);
+    row.addProperty("trasporti_contati", ships);
     row.addProperty("trasporti_ordinati", pairs.trasporti());
     row.addProperty("truppe_previste", pairs.truppe());
     synchronized (PENDENTI) {
@@ -295,7 +341,7 @@ public final class ForzaStabile {
     }
     return new ProPurchaseOrders(
         "forza_stabile_usa",
-        List.of(new ProPurchaseOrders.Category("truppe", 100, c.truppe())),
+        List.of(new ProPurchaseOrders.Category("truppe", 100, troops)),
         List.copyOf(mandatory),
         c.casa(),
         List.of(),
@@ -380,13 +426,27 @@ public final class ForzaStabile {
     return n;
   }
 
-  /** The empty transports that reach a home port with the movement of their next turn. */
-  static int trasportiVicini(final GameState data, final GamePlayer player, final Config c) {
-    return trasportiVicini(data, player, c.casa());
+  /** Every empty transport within {@code passi_flotta} sea zones of a home port. */
+  static int trasportiVuoti(final GameState data, final GamePlayer player, final Config c) {
+    final Set<Territory> ports = porti(data, c.casa());
+    final Set<Territory> zones =
+        new LinkedHashSet<>(
+            SbarcoConcentrato.distanze(
+                    data, ports, c.passiFlotta(), SbarcoConcentrato.libera(player))
+                .keySet());
+    zones.addAll(ports);
+    return zones.stream()
+        .mapToInt(
+            z ->
+                z.getMatches(
+                        Matches.unitIsOwnedBy(player)
+                            .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
+                            .and(u -> !u.isTransporting()))
+                    .size())
+        .sum();
   }
 
-  static int trasportiVicini(
-      final GameState data, final GamePlayer player, final List<String> casa) {
+  private static Set<Territory> porti(final GameState data, final List<String> casa) {
     final Set<Territory> ports = new LinkedHashSet<>();
     for (final String name : casa) {
       final Territory t = data.getMap().getTerritoryOrNull(name);
@@ -394,6 +454,17 @@ public final class ForzaStabile {
         ports.addAll(data.getMap().getNeighbors(t, Matches.territoryIsWater()));
       }
     }
+    return ports;
+  }
+
+  /** The empty transports that reach a home port with the movement of their next turn. */
+  static int trasportiVicini(final GameState data, final GamePlayer player, final Config c) {
+    return trasportiVicini(data, player, c.casa());
+  }
+
+  static int trasportiVicini(
+      final GameState data, final GamePlayer player, final List<String> casa) {
+    final Set<Territory> ports = porti(data, casa);
     final Map<Territory, Integer> near =
         new LinkedHashMap<>(
             SbarcoConcentrato.distanze(
@@ -415,9 +486,73 @@ public final class ForzaStabile {
 
   // ================================================================================= moves
 
-  /** The force: own warships that cover the transports and the planes at sea with them. */
+  // ---------------------------------------------------------------- the home port
+
+  /** The warships the home port needs (0: lever off or no enemy warship near). */
+  static int guardiaServe(final GameState data, final GamePlayer player) {
+    if (!attiva(data, player)
+        || !TrasportiUsa.acceso(data, player, StrategaInterruttori.PORTO_SICURO_USA)) {
+      return 0;
+    }
+    final Config c = Config.get();
+    final Set<Territory> near = new LinkedHashSet<>(porti(data, c.casa()));
+    near.addAll(
+        SbarcoConcentrato.distanze(
+                data, porti(data, c.casa()), c.passiMinacciaPorto(), Territory::isWater)
+            .keySet());
+    final int enemies =
+        near.stream()
+            .mapToInt(
+                z ->
+                    z.getMatches(
+                            Matches.unitIsSea()
+                                .and(Matches.unitIsSeaTransportButNotCombatSeaTransport().negate())
+                                .and(u -> player.isAtWar(u.getOwner())))
+                        .size())
+            .sum();
+    return guardia(enemies, c.guardiaMassima());
+  }
+
+  /** One warship more than the enemy's, up to {@code max}; none without enemies (pure). */
+  static int guardia(final int enemies, final int max) {
+    return enemies <= 0 ? 0 : Math.min(max, enemies + 1);
+  }
+
+  /** The own warships in the home port that stay as its guard, destroyers first. */
+  static List<Unit> guardiaPorto(final GameState data, final GamePlayer player) {
+    final int needed = guardiaServe(data, player);
+    if (needed == 0) {
+      return List.of();
+    }
+    return porti(data, Config.get().casa()).stream()
+        .flatMap(z -> z.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsSea())).stream())
+        .filter(Matches.unitIsSeaTransportButNotCombatSeaTransport().negate())
+        .filter(u -> ForzaSbarco.copre(u.getUnitAttachment()))
+        .filter(u -> !Matches.unitIsCarrier().test(u))
+        .sorted(
+            Comparator.comparing((Unit u) -> !"destroyer".equals(u.getType().getName()))
+                .thenComparing(PER_ID))
+        .limit(needed)
+        .toList();
+  }
+
+  /** An enemy warship is in a home port. */
+  static boolean portoOccupato(final GameState data, final GamePlayer player) {
+    return porti(data, Config.get().casa()).stream()
+        .anyMatch(z -> z.anyUnitsMatch(Matches.unitIsSea().and(u -> player.isAtWar(u.getOwner()))));
+  }
+
+  /**
+   * The force: own warships that cover the transports and the planes at sea with them. The guards
+   * of an occupied home port are not in it: they fight there.
+   */
   static List<Unit> forza(final GameState data, final GamePlayer player) {
+    final List<Unit> guards =
+        guardiaServe(data, player) > 0 && portoOccupato(data, player)
+            ? guardiaPorto(data, player)
+            : List.of();
     return ForzaSbarco.flotta(data, player).stream()
+        .filter(u -> !guards.contains(u))
         .filter(u -> !Matches.unitIsSea().test(u) || ForzaSbarco.copre(u.getUnitAttachment()))
         .toList();
   }
