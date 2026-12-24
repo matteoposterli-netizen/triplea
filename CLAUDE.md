@@ -8412,3 +8412,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   quando e' accesa. Gli USA contano le navi UK che arrivano (`scortaInglese`), mai contro lo scramble. Registro `SBARCO_COMUNE_*`.
   Trappola: `populateEnemyAttackOptionsOfEveryEnemy(cleared, check)` toglie dagli attaccanti le unita' nemiche ferme nelle zone `cleared`:
   passare come sgombre solo zone senza nemici. Misura: SB contro QU (run 51522920238), stessi 30 semi.
+- ESITO SB (run 51553683079, 30 partite; FV / QU / SB): truppe UK contate dagli USA e arrivate 15 / 19 / 60%; sbarchi USA rinforzati nello stesso round
+  25 / 38 / 54%; rinforzi UK R1-12 16 / 17 / 30 (provato), ma sbarchi UK propri 25 / 33 / 23 (contro QU provato); USA+UK in Europa occ. R8 9,4 / 13,1 / 14,1
+  (SB-QU +1,0 ± 6,2, non provato); sbarchi USA ancora alleati il round dopo 90 / 84 / 85%; trasporti USA persi 2,8 / 6,7 / 4,1; vittorie 10 / 6 / 7
+  (non provato); Egitto Asse R10 10 / 36 / 37% (costo del 50% UK, SB-FV provato). Dei 125 convogli USA esposti gli UK ne coprono 68.
+  Il limite e' dopo lo sbarco: Normandia presa con gli UK, alleata al 91% dopo 1 round, 66% dopo 2, 46% dopo 3; truppe USA+UK in Europa 35 -> 20.
+  Leva spenta. Proposto a Matteo: tenere e alimentare la testa di ponte (truppe unite, convogli successivi li'), prima di altre leve.
