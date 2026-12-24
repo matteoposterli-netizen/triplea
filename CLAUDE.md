@@ -8439,3 +8439,7 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   `fanteria_carri_usa`: truppe solo fanteria e carri (prima 5,4 fanti, 2,6 artiglierie, 1,3 carri a turno). `trasporti_ritorno_usa`: l'acquisto conta tutti i
   trasporti vuoti entro 6 zone (47% degli ordini in TS partiva con meno di 5 navi vicine e 9 vuote in viaggio). `trasporti_inattivi` = vuoti a fine turno, anche
   in viaggio: fermi davvero tutto il turno 0,2-0,4 USA, 1 UK. Giro completo USA circa 5 turni. Misura: TP, TC, TR contro TS.
+- ESITO TP/TC/TR (run 51637548848, 90 partite): porto sicuro: partite bloccate 6 -> 1 / 0 / 0 (1 su 90 contro 30 su 180), truppe e vittorie invariate (7 -> 7). Fanteria e carri: carri a
+  bordo 16 -> 37%, truppe in Europa e vittorie senza differenze provate (7 -> 5). `trasporti_ritorno_usa` PEGGIORA: trasporti R10 23 -> 19, truppe in patria 12,5 -> 16,3, USA+UK in Europa
+  R4-10 -3,6 ± 3,2, Parigi 33 -> 13% (provati), vittorie 5 -> 2 (non provato): scartata, le navi in piu' servono a coprire le ondate dei convogli.
+  Prossimo: avanzata in massa (approvata da Matteo il 24/12), con porto sicuro, con e senza fanteria_carri_usa.
