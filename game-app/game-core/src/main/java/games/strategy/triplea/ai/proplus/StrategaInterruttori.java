@@ -116,6 +116,8 @@ import java.util.Optional;
  *   <li>{@link #FORZA_STABILE_USA} (23/12: OFF, in no box): the USA keep a fixed air and naval
  *       force that sails with the transports, replace its losses only and spend the rest in troops
  *       and transports; landings only when the escort covers them ({@link ForzaStabile}).
+ *   <li>{@link #QUOTA_OVEST_UK} (24/12: OFF, in no box): half of the UK's PUs in troops at London
+ *       and the transports they need, the rest as before ({@link QuotaOvestUk}).
  *   <li>{@link #RINFORZO_A_TERRA} (step RINFORZO A TERRA, 22/12: OFF, in no box): the loaded US
  *       transports left on board unload on an allied bridgehead next to the targets if it holds and
  *       the unload zone is safe; the advance by land is Hard's ({@link RinforzoATerra}).
@@ -184,7 +186,8 @@ public enum StrategaInterruttori {
   TETTO_TRASPORTI_USA("tetto_trasporti_usa", false),
   PRECEDENZA_USA_PONTE("precedenza_usa_ponte", false),
   TETTO_TRUPPE_USA("tetto_truppe_usa", false),
-  FORZA_STABILE_USA("forza_stabile_usa", false);
+  FORZA_STABILE_USA("forza_stabile_usa", false),
+  QUOTA_OVEST_UK("quota_ovest_uk", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

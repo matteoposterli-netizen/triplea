@@ -149,7 +149,8 @@ public final class RegistroDecisioni {
           "rinforzo_a_terra",
           // step FRONTE COMUNE
           "fronte_comune",
-          "forza_stabile");
+          "forza_stabile",
+          "quota_ovest_uk");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
@@ -291,6 +292,8 @@ public final class RegistroDecisioni {
           "FRONTE_COMUNE_ACQUISTI_UK",
           "FRONTE_COMUNE_SCORTA",
           "FRONTE_COMUNE_SCORTA_NESSUNA",
+          // QUOTA OVEST UK
+          "QUOTA_OVEST_ACQUISTI",
           // FORZA STABILE USA
           "FORZA_STABILE_ACQUISTI",
           "FORZA_STABILE_SCORTA",

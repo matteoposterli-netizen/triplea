@@ -8387,3 +8387,16 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
     `nonCombattimento` manda la scorta dove i trasporti sono davvero.
   - Attacchi anfibi di Hard: `ProTuning.checksLandingScramble(ProData)` (default = versione con beta, Hard invariata), vero per gli USA con la leva.
   - `riepilogo.json`: `battaglie_usa` = tutte le battaglie con gli USA (TUV, stima, unita' prima/dopo), per dividere attacchi e contrattacchi.
+- ESITO FV (run 51489666436, 30 partite, stessi semi, K3 -> FT -> FV): trasporti USA persi 10,8 -> 6,0 -> 2,8 (FV-K3 -8,0 ± 3,5); sbarchi
+  annullati 12 -> 25 -> 4; unita' sbarcate nette 42,1 -> 54,9 -> 61,3 (+19,2 ± 10,2); USA in Europa occ. R10 8,9 -> 7,0 -> 12; vittorie 7 -> 4 -> 10.
+  Matteo (24/12): la leva USA e' buona e finita; resta spenta finche' non dice di metterla nella casella.
+  - Perdite USA a terra R4-12 (valore PU a partita): attacchi propri 64 (Asse 95), contrattacchi 78 (Asse 39). 102 difese su 158 sono di 1-3 unita';
+    circa meta' delle perdite in difesa in territori senza sbarco in forza (Olanda, Francia del Sud). Proposta NON scritta, decide Matteo: dopo lo
+    sbarco le truppe restano unite e prendono un vicino solo se lo tengono o se fa parte di un attacco piu' grande.
+- QUOTA OVEST UK (24/12, Matteo: "per gli inglesi ok al 50%"), leva `quota_ovest_uk` spenta, in nessuna casella: `QuotaOvestUk` +
+  `quota-ovest-uk.json`. Meta' dei PU inglesi, prima degli altri ordini, in truppe a Londra e trasporti (`ForzaStabile.coppie`: trasporto solo se
+  le truppe in attesa, tolta la guarnigione di 5, superano i posti sulle navi che tornano in tempo). L'altra meta' resta alle regole di prima.
+  Prima (FV): terra 5-7 PU su 33 nei R3-6, il resto navi (spesso una portaerei a turno) e bombardieri. Registro `QUOTA_OVEST_ACQUISTI`.
+  Misura: QK (solo inglesi) e QU (inglesi + USA) contro K3 e FV, stessi 30 semi: Matteo vuole sapere se insieme rendono piu' della somma.
+  Prova locale (5530, 5536, R8, con la leva USA): inglesi in Europa occ. 16 e 24 (media FV 4,2). Effetto collaterale: i bombardieri obbligatori
+  di bombardamento_germania saltano spesso, perche' l'altra meta' la spende prima la difesa di Hard.

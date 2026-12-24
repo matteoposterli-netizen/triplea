@@ -355,11 +355,16 @@ public final class ForzaStabile {
    * surplus walks to the ports nearby and the shuttle loads it there too).
    */
   static int truppeInCosta(final GameState data, final GamePlayer player, final Config c) {
+    return truppeInCosta(data, player, c.casa(), c.distanzaCasa());
+  }
+
+  static int truppeInCosta(
+      final GameState data, final GamePlayer player, final List<String> casa, final int distance) {
     final Set<Territory> home = new LinkedHashSet<>();
-    for (final String name : c.casa()) {
+    for (final String name : casa) {
       final Territory t = data.getMap().getTerritoryOrNull(name);
       if (t != null) {
-        home.addAll(ReteSbarchi.distanzeTerra(data, t, c.distanzaCasa()).keySet());
+        home.addAll(ReteSbarchi.distanzeTerra(data, t, distance).keySet());
       }
     }
     int n = 0;
@@ -377,8 +382,13 @@ public final class ForzaStabile {
 
   /** The empty transports that reach a home port with the movement of their next turn. */
   static int trasportiVicini(final GameState data, final GamePlayer player, final Config c) {
+    return trasportiVicini(data, player, c.casa());
+  }
+
+  static int trasportiVicini(
+      final GameState data, final GamePlayer player, final List<String> casa) {
     final Set<Territory> ports = new LinkedHashSet<>();
-    for (final String name : c.casa()) {
+    for (final String name : casa) {
       final Territory t = data.getMap().getTerritoryOrNull(name);
       if (t != null) {
         ports.addAll(data.getMap().getNeighbors(t, Matches.territoryIsWater()));

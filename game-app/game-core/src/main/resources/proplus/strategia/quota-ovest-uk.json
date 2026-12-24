@@ -1,0 +1,47 @@
+{
+  "descrizione": "Quota ovest UK (24/12, Matteo: 'per gli inglesi ok al 50%'). Interruttore quota_ovest_uk, spento, in nessuna casella. Meta' dei PU inglesi va in truppe a Londra e nei trasporti che servono a portarle; l'altra meta' resta alle regole di prima (Egitto, Mediterraneo, India, bombardieri, navi). Ne' la base ne' il bersaglio sono fissi.",
+  "nazione": {
+    "valore": "British",
+    "perche": "la prova riguarda solo gli inglesi"
+  },
+  "parametri": {
+    "quota": {
+      "valore": 50,
+      "perche": "Matteo (23/12). Nella run 51489666436 la terra prende 5-7 PU su 33 nei round 3-6 e 13-16 dopo"
+    },
+    "truppe": {
+      "valore": [
+        "infantry",
+        "artillery",
+        "infantry",
+        "armour"
+      ],
+      "perche": "come gli USA: un trasporto porta un fante e un pezzo pesante"
+    },
+    "casa": {
+      "valore": [
+        "United Kingdom"
+      ],
+      "perche": "la fabbrica di Londra"
+    },
+    "distanza_casa": {
+      "valore": 1,
+      "perche": "la Scozia: la spola carica anche li'"
+    },
+    "guarnigione": {
+      "valore": 5,
+      "perche": "truppe che la spola lascia di guardia: al round 4 in patria ce ne sono 9-10 e circa 4 restano libere dopo il carico (run 51489666436). Non contano come truppe in attesa"
+    },
+    "truppe_per_trasporto": {
+      "valore": 2,
+      "perche": "fante (2) + pezzo pesante (3) = capacita' 5"
+    },
+    "piazzamento": {
+      "valore": [
+        "United Kingdom",
+        "Quebec"
+      ],
+      "perche": "come fronte_comune: le navi a Londra se la zona non e' esposta, altrimenti in Canada"
+    }
+  }
+}

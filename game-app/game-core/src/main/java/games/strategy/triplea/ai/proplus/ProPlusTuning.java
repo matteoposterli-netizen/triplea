@@ -495,14 +495,18 @@ public final class ProPlusTuning implements ProTuning {
     // step FRONTE COMUNE: the US orders replace the others, the UK's come first (switch off:
     // nothing)
     // FORZA STABILE USA: the US orders replace all the others (switch off: nothing)
+    // QUOTA OVEST UK: half of the UK's PUs come before the others (switch off: nothing)
     return ForzaStabile.ordini(
         proData,
-        FronteComune.ordini(
+        QuotaOvestUk.ordini(
             proData,
-            CatenaSbarchi.ordini(
+            FronteComune.ordini(
                 proData,
-                DifesaAerea.ordini(
-                    proData, BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData))))));
+                CatenaSbarchi.ordini(
+                    proData,
+                    DifesaAerea.ordini(
+                        proData,
+                        BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData)))))));
   }
 
   private Optional<ProPurchaseOrders> purchaseOrdersBase(final ProData proData) {
