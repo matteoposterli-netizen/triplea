@@ -310,7 +310,8 @@ public final class AvanzataMassa {
 
   /**
    * The combat move: the mass attack of the turn, at most one. Returns the land units moved (their
-   * ids stay in {@code st} until the non-combat move). Empty with the switch off. Never throws.
+   * ids stay in {@code st} until the non-combat move) and those waiting to join the ally's force.
+   * Empty with the switch off. Never throws.
    */
   static Set<Unit> combattimento(
       final ProData proData,
@@ -320,19 +321,25 @@ public final class AvanzataMassa {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     final Set<Unit> moved = new LinkedHashSet<>();
+    // moved, or waiting to join the ally
+    final Set<Unit> kept = new LinkedHashSet<>();
     if (!attiva(data, player)) {
-      return moved;
+      return kept;
     }
     st.rete.avanzata.clear();
     try {
       final Config c = Config.get();
+      final Set<Unit> waiting = attese(proData, calc, st, c);
+      kept.addAll(waiting);
+      final Set<String> busy = new LinkedHashSet<>(st.comuni);
+      waiting.forEach(u -> busy.add(u.getId().toString()));
       final Map<Territory, Double> value = new LinkedHashMap<>();
       final Map<Territory, Map<Unit, Route>> forces = new LinkedHashMap<>();
       for (final Territory t : data.getMap().getTerritories()) {
         if (!SbarcoConcentrato.bersaglioValido(player, t)) {
           continue;
         }
-        final Map<Unit, Route> f = forza(proData, t, st.comuni, c);
+        final Map<Unit, Route> f = forza(proData, t, busy, c);
         if (f.size() < c.forzaMinima()) {
           continue;
         }
@@ -343,7 +350,7 @@ public final class AvanzataMassa {
         }
       }
       if (value.isEmpty()) {
-        return moved;
+        return kept;
       }
       final List<Territory> order = ordine(value);
       final JsonArray rows = new JsonArray();
@@ -352,7 +359,7 @@ public final class AvanzataMassa {
       for (final Territory t : order.subList(0, Math.min(c.massimo(), order.size()))) {
         final Map<Unit, Route> all = new LinkedHashMap<>(forces.get(t));
         final int land = all.size();
-        all.putAll(aerei(data, player, t, st.comuni));
+        all.putAll(aerei(data, player, t, busy));
         final List<Unit> defenders = t.getMatches(Matches.enemyUnit(player));
         final boolean empty = defenders.stream().noneMatch(Matches.unitIsNotInfrastructure());
         final ProBattleResult b =
@@ -423,7 +430,8 @@ public final class AvanzataMassa {
     } catch (final RuntimeException e) {
       ProLogger.warn("[Pro+] AVANZATA IN MASSA: " + e);
     }
-    return moved;
+    kept.addAll(moved);
+    return kept;
   }
 
   /**
@@ -439,49 +447,23 @@ public final class AvanzataMassa {
     final GamePlayer player = proData.getPlayer();
     final Config c = Config.get();
     final Set<Unit> held = new LinkedHashSet<>();
-    final Map<Territory, Double> value = new LinkedHashMap<>();
-    final Map<Territory, Double> values = new LinkedHashMap<>();
     for (final Territory t : data.getMap().getTerritories()) {
-      if (!partenza(player, t, c)) {
-        continue;
-      }
       t.getUnits().stream()
-          .filter(u -> st.rete.avanzata.contains(u.getId().toString()))
+          .filter(u -> !t.isWater() && st.rete.avanzata.contains(u.getId().toString()))
           .forEach(held::add);
-      final long there =
-          t.getUnits().stream()
-              .filter(
-                  Matches.unitIsLand()
-                      .and(Matches.unitIsNotInfrastructure())
-                      .and(u -> c.nazioni().contains(u.getOwner().getName())))
-              .count();
-      final double v = there == 0 ? 0 : valore(proData, t, c);
-      if (v > 0) {
-        values.put(t, v);
-      }
-      if (there >= c.forzaMinima() && v >= c.valoreMinimo()) {
-        value.put(t, v);
-      }
     }
+    final Map<Territory, Double> values = valori(proData, c);
     final Set<String> busy = new LinkedHashSet<>(st.comuni);
     busy.addAll(st.rete.avanzata);
-    final List<Territory> order = ordine(value);
-    for (final Territory t : order.subList(0, Math.min(c.massimo(), order.size()))) {
-      final Map<Unit, Route> f = forza(proData, t, busy, c);
-      // only forward: from a place that is worth less
-      f.values().removeIf(r -> values.getOrDefault(r.getStart(), 0.0) >= value.get(t));
-      if (f.isEmpty()) {
+    for (final Territory t : fronti(values, c, c.nazioni())) {
+      final Seguito q = seguito(proData, calc, t, values, busy, c);
+      if (q == null) {
         continue;
       }
-      final List<Unit> def =
-          new ArrayList<>(terra(t.getMatches(Matches.enemyUnit(player).negate())));
-      final Risposta alone = risposta(proData, calc, t, def);
-      if (alone.ripresa() <= c.sogliaTenuta()) {
-        continue;
-      }
-      def.addAll(f.keySet());
-      final Risposta with = risposta(proData, calc, t, def);
-      final boolean go = regge(with.ripresa(), with.costo(), c);
+      final Map<Unit, Route> f = q.forza();
+      final Risposta alone = q.sola();
+      final Risposta with = q.insieme();
+      final boolean go = q.regge();
       int n = 0;
       if (go) {
         for (final var e : f.entrySet()) {
@@ -515,6 +497,116 @@ public final class AvanzataMassa {
     }
     st.rete.avanzata.clear();
     return held;
+  }
+
+  /** The friendly territories outside home with troops of the two nations: their value. */
+  private static Map<Territory, Double> valori(final ProData proData, final Config c) {
+    final Map<Territory, Double> out = new LinkedHashMap<>();
+    for (final Territory t : proData.getData().getMap().getTerritories()) {
+      if (partenza(proData.getPlayer(), t, c) && truppe(t, c.nazioni()) > 0) {
+        final double v = valore(proData, t, c);
+        if (v > 0) {
+          out.put(t, v);
+        }
+      }
+    }
+    return out;
+  }
+
+  private static long truppe(final Territory t, final List<String> nations) {
+    return t.getUnits().stream()
+        .filter(
+            Matches.unitIsLand()
+                .and(Matches.unitIsNotInfrastructure())
+                .and(u -> nations.contains(u.getOwner().getName())))
+        .count();
+  }
+
+  /** Where a force of {@code nations} stands in front of important targets, best first. */
+  private static List<Territory> fronti(
+      final Map<Territory, Double> values, final Config c, final List<String> nations) {
+    final Map<Territory, Double> value = new LinkedHashMap<>();
+    values.forEach(
+        (t, v) -> {
+          if (v >= c.valoreMinimo() && truppe(t, nations) >= c.forzaMinima()) {
+            value.put(t, v);
+          }
+        });
+    final List<Territory> order = ordine(value);
+    return order.subList(0, Math.min(c.massimo(), order.size()));
+  }
+
+  /** The own troops that can join {@code t} and what the enemy's answer becomes. */
+  private record Seguito(Map<Unit, Route> forza, Risposta sola, Risposta insieme, boolean regge) {}
+
+  /** Null when nobody can join or the force there holds alone. */
+  private static @Nullable Seguito seguito(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Territory t,
+      final Map<Territory, Double> values,
+      final Set<String> busy,
+      final Config c) {
+    final Map<Unit, Route> f = forza(proData, t, busy, c);
+    // only forward: from a place that is worth less
+    f.values().removeIf(r -> values.getOrDefault(r.getStart(), 0.0) >= values.get(t));
+    if (f.isEmpty()) {
+      return null;
+    }
+    final List<Unit> def =
+        new ArrayList<>(terra(t.getMatches(Matches.enemyUnit(proData.getPlayer()).negate())));
+    final Risposta alone = risposta(proData, calc, t, def);
+    if (alone.ripresa() <= c.sogliaTenuta()) {
+      return null;
+    }
+    def.addAll(f.keySet());
+    final Risposta with = risposta(proData, calc, t, def);
+    return new Seguito(f, alone, with, regge(with.ripresa(), with.costo(), c));
+  }
+
+  /**
+   * The troops that the ally's force moved just before needs to hold: kept out of every attack of
+   * the turn (24/12: 8 of 12 places were lost when they attacked elsewhere, 0 of 14 when they
+   * joined). They move in the non-combat move.
+   */
+  private static Set<Unit> attese(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final SbarcoConcentrato.Stato st,
+      final Config c) {
+    final GamePlayer player = proData.getPlayer();
+    final List<String> before =
+        ReteSbarchi.Config.get().rinforzo().entrySet().stream()
+            .filter(e -> e.getValue().equals(player.getName()))
+            .map(Map.Entry::getKey)
+            .toList();
+    final Set<Unit> out = new LinkedHashSet<>();
+    if (before.isEmpty()) {
+      return out;
+    }
+    final Map<Territory, Double> values = valori(proData, c);
+    final Set<String> busy = new LinkedHashSet<>(st.comuni);
+    for (final Territory t : fronti(values, c, before)) {
+      final Seguito q = seguito(proData, calc, t, values, busy, c);
+      if (q == null || !q.regge()) {
+        continue;
+      }
+      out.addAll(q.forza().keySet());
+      q.forza().keySet().forEach(u -> busy.add(u.getId().toString()));
+      final JsonObject row = new JsonObject();
+      row.addProperty("territorio", t.getName());
+      row.addProperty("unita_tenute", q.forza().size());
+      row.addProperty("ripresa_asse_prima", AlleatiR5.round1(q.sola().ripresa()));
+      row.addProperty("ripresa_asse_dopo", AlleatiR5.round1(q.insieme().ripresa()));
+      IndicazioniP6.registra(
+          proData.getData(),
+          player,
+          TIPO,
+          "AVANZATA_ATTESA",
+          "queste truppe servono alla forza alleata avanzata: non attaccano altrove",
+          row);
+    }
+    return out;
   }
 
   private static List<Territory> ordine(final Map<Territory, Double> value) {

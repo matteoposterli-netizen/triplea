@@ -46,7 +46,12 @@ class AvanzataMassaTest extends AbstractClientSettingTestCase {
     assertThat(AvanzataMassa.attiva(data, player("Germans"))).isFalse();
     assertThat(RegistroDecisioni.TIPI).contains(AvanzataMassa.TIPO);
     assertThat(RegistroDecisioni.MOTIVI)
-        .contains("AVANZATA_ATTACCO", "AVANZATA_RINUNCIA", "AVANZATA_SEGUE", "AVANZATA_NON_SEGUE");
+        .contains(
+            "AVANZATA_ATTACCO",
+            "AVANZATA_ATTESA",
+            "AVANZATA_RINUNCIA",
+            "AVANZATA_SEGUE",
+            "AVANZATA_NON_SEGUE");
   }
 
   @Test

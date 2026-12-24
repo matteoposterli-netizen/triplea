@@ -302,6 +302,7 @@ public final class RegistroDecisioni {
           // AVANZATA IN MASSA
           "AVANZATA_ATTACCO",
           "AVANZATA_RINUNCIA",
+          "AVANZATA_ATTESA",
           "AVANZATA_SEGUE",
           "AVANZATA_NON_SEGUE",
           // SBARCO COMUNE

@@ -8450,4 +8450,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - AVANZATA IN MASSA (24/12, approvata da Matteo), leva `avanzata_massa`, spenta, in nessuna casella (`AvanzataMassa`, `avanzata-massa.json`), USA e UK. Combattimento, prima di
   TIENI TESTA e di Hard: tutte le truppe che arrivano via terra su un bersaglio (valore >= 20, almeno 8 unita', 2 di guardia in ogni territorio lasciato) piu' gli aerei che possono
   tornare, se vittoria >= 75% e poi la ripresa e' <= 50% o costa al nemico >= 50%. Non combattimento: chi e' rimasto dietro raggiunge la forza avanzata, anche dell'alleato,
-  se cosi' regge. Nella tenuta degli USA contano anche le truppe inglesi che possono seguire (muovono prima dell'Asse). Al massimo un attacco a turno. Registro AVANZATA_ATTACCO / RINUNCIA / SEGUE / NON_SEGUE. Misura: MA contro TC.
+  se cosi' regge. Nella tenuta degli USA contano anche le truppe inglesi che possono seguire (muovono prima dell'Asse). Al massimo un attacco a turno. Registro AVANZATA_ATTACCO / RINUNCIA / SEGUE / NON_SEGUE.
+- ESITO MA/TN (run 51661699242, 60 partite, contro TC): AVANZATA: attacca in 24 partite su 30, Parigi alleata a R10 0 -> 24% (±17, provato), liberata 33 -> 57% (al limite), vittorie
+  5 -> 7 (non provato). Difetto: gli USA contano gli inglesi che possono seguire, ma se quelli attaccano altrove il posto si perde (8 su 12 con dato, contro 0 su 14 quando seguono).
+  Corretto: AVANZATA_ATTESA, gli inglesi tengono fuori dagli attacchi le truppe che servono alla forza USA e la raggiungono dopo; misura MB contro MA e TC.
+  `trasporti_ritorno_usa` corretta (TN): coda in costa 7,5 -> 5,6 (provato), caricate e truppe in Europa uguali, vittorie 5 -> 6: resta spenta.
+  Con tutte le leve le vittorie alleate (5-7 su 30) non superano quelle della sola leva USA (10 su 30, FV).

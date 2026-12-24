@@ -320,9 +320,9 @@ jobs:
                   # MA = TC + avanzata_massa (24/12, Matteo): porto_sicuro_usa e fanteria_carri_usa ora sono nei
                   # consigliati, quindi si confronta con TC della run 51637548848, stessi semi
                   t = "+spola,Allies=quota_ovest_uk+sbarco_comune+tieni_testa+avanzata_massa"
-                  # TN = TC + trasporti_ritorno_usa corretta (ogni nave nel turno in cui torna)
-                  catena = [("MA", t, "Tutte le leve + avanzata in massa"),
-                            ("TN", t.replace("avanzata_massa", "trasporti_ritorno_usa"), "Tutte le leve + trasporti in ritorno contati nel turno di arrivo")]
+                  # MB = MA con gli inglesi che tengono libere le truppe per raggiungere la forza USA; si confronta
+                  # con MA della run 51661699242 e TC della run 51637548848, stessi semi
+                  catena = [("MB", t, "Tutte le leve + avanzata in massa, inglesi che seguono")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
