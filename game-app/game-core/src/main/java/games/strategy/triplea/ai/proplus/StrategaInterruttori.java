@@ -116,12 +116,14 @@ import java.util.Optional;
  *   <li>{@link #FORZA_STABILE_USA} (23/12: OFF; 24/12 in the Allies box): the USA keep a fixed air
  *       and naval force that sails with the transports, replace its losses only and spend the rest
  *       in troops and transports; landings only when the escort covers them ({@link ForzaStabile}).
- *   <li>{@link #FANTERIA_CARRI_USA} (24/12, Matteo: OFF, in no box): with the stable force the USA
- *       buy only infantry and armour as troops, no artillery ({@link ForzaStabile});
+ *   <li>{@link #FANTERIA_CARRI_USA} (24/12, Matteo: in the Allies box): with the stable force the
+ *       USA buy only infantry and armour as troops, no artillery ({@link ForzaStabile});
  *   <li>{@link #TRASPORTI_RITORNO_USA} (24/12: OFF, in no box): with the stable force the purchase
- *       counts every empty transport on its way home, not only those in port next turn;
- *   <li>{@link #PORTO_SICURO_USA} (24/12: OFF, in no box): with the stable force, warships guard
- *       the home port against the enemy ships near it ({@link ForzaStabile});
+ *       counts the returning empty transport on its way home, in the turn it arrives;
+ *   <li>{@link #PORTO_SICURO_USA} (24/12, Matteo: in the Allies box): with the stable force,
+ *       warships guard the home port against the enemy ships near it ({@link ForzaStabile});
+ *   <li>{@link #AVANZATA_MASSA} (24/12: OFF, in no box): the landed force moves on all together
+ *       where it wins and then holds ({@link AvanzataMassa}).
  *   <li>{@link #TIENI_TESTA} (24/12: OFF, in no box): USA and UK hold and feed the bridgeheads they
  *       took ({@link TieniTesta}).
  *   <li>{@link #SBARCO_COMUNE} (24/12: OFF, in no box): the UK keeps troops and ships for the USA's
@@ -202,7 +204,8 @@ public enum StrategaInterruttori {
   TIENI_TESTA("tieni_testa", false),
   FANTERIA_CARRI_USA("fanteria_carri_usa", false),
   TRASPORTI_RITORNO_USA("trasporti_ritorno_usa", false),
-  PORTO_SICURO_USA("porto_sicuro_usa", false);
+  PORTO_SICURO_USA("porto_sicuro_usa", false),
+  AVANZATA_MASSA("avanzata_massa", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

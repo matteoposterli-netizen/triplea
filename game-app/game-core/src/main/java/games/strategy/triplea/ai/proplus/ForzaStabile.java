@@ -205,6 +205,25 @@ public final class ForzaStabile {
       final int perTransport,
       final int transportCost,
       final List<Integer> troopCosts) {
+    return coppie(
+        pus, troopsWaiting, new int[] {places}, 0, 0, perTransport, transportCost, troopCosts);
+  }
+
+  /**
+   * As above with the ships in the turn they are in port (trasporti_ritorno_usa, corrected 24/12):
+   * {@code places[k]} = the places on the ships back within {@code k + 1} turns, {@code perTurn} =
+   * the troops bought in each turn meanwhile. A transport when, from the turn {@code from} on, the
+   * troops are at least the places: a wait shorter than that is accepted.
+   */
+  static Coppie coppie(
+      final int pus,
+      final int troopsWaiting,
+      final int[] places,
+      final int perTurn,
+      final int from,
+      final int perTransport,
+      final int transportCost,
+      final List<Integer> troopCosts) {
     int left = pus;
     int transports = 0;
     int troops = 0;
@@ -212,7 +231,10 @@ public final class ForzaStabile {
       return new Coppie(0, 0);
     }
     while (true) {
-      final boolean ship = troopsWaiting + troops >= places + transports * perTransport;
+      boolean ship = false;
+      for (int k = from; k < places.length; k++) {
+        ship |= troopsWaiting + troops + k * perTurn >= places[k] + transports * perTransport;
+      }
       final int cost = ship ? transportCost : troopCosts.get(troops % troopCosts.size());
       if (cost <= left) {
         left -= cost;
@@ -302,17 +324,23 @@ public final class ForzaStabile {
     // the rest: troops and transports together
     final int waiting = truppeInCosta(data, player, c);
     final int near = trasportiVicini(data, player, c);
-    final int ships =
-        TrasportiUsa.acceso(data, player, StrategaInterruttori.TRASPORTI_RITORNO_USA)
-            ? Math.max(near, trasportiVuoti(data, player, c))
-            : near;
+    final int transportCost = costs.getOrDefault("transport", 0);
+    final int per = c.truppePerTrasporto();
+    final boolean byTurn =
+        TrasportiUsa.acceso(data, player, StrategaInterruttori.TRASPORTI_RITORNO_USA);
+    final int[] back = byTurn ? trasportiPerTurno(data, player, c) : new int[] {near};
+    // the troops of a turn that also buys their ships
+    final double each = troopCost + (double) transportCost / per;
+    final int perTurn = byTurn && each > 0 ? (int) Math.round(Math.max(0, left) / each) : 0;
     final Coppie pairs =
         coppie(
             Math.max(0, left),
             waiting,
-            ships * c.truppePerTrasporto(),
-            c.truppePerTrasporto(),
-            costs.getOrDefault("transport", 0),
+            java.util.Arrays.stream(back).map(n -> n * per).toArray(),
+            perTurn,
+            byTurn ? 1 : 0,
+            per,
+            transportCost,
             troopCosts);
     if (pairs.trasporti() > 0) {
       mandatory.add(
@@ -333,7 +361,9 @@ public final class ForzaStabile {
     row.addProperty("guardia_porto_ordinata", ordered);
     row.add("tipi_truppe", new Gson().toJsonTree(troops));
     row.addProperty("trasporti_in_tempo", near);
-    row.addProperty("trasporti_contati", ships);
+    row.addProperty("trasporti_contati", back[back.length - 1]);
+    row.add("trasporti_per_turno", new Gson().toJsonTree(back));
+    row.addProperty("truppe_a_turno", perTurn);
     row.addProperty("trasporti_ordinati", pairs.trasporti());
     row.addProperty("truppe_previste", pairs.truppe());
     synchronized (PENDENTI) {
@@ -426,24 +456,39 @@ public final class ForzaStabile {
     return n;
   }
 
-  /** Every empty transport within {@code passi_flotta} sea zones of a home port. */
-  static int trasportiVuoti(final GameState data, final GamePlayer player, final Config c) {
+  /**
+   * The empty transports within {@code passi_flotta} sea zones of a home port, by the turn they are
+   * back: element {@code k} = those in port within {@code k + 1} turns.
+   */
+  static int[] trasportiPerTurno(final GameState data, final GamePlayer player, final Config c) {
+    final int[] out = new int[TURNI_RITORNO];
     final Set<Territory> ports = porti(data, c.casa());
-    final Set<Territory> zones =
-        new LinkedHashSet<>(
+    final Map<Territory, Integer> steps =
+        new LinkedHashMap<>(
             SbarcoConcentrato.distanze(
-                    data, ports, c.passiFlotta(), SbarcoConcentrato.libera(player))
-                .keySet());
-    zones.addAll(ports);
-    return zones.stream()
-        .mapToInt(
-            z ->
-                z.getMatches(
-                        Matches.unitIsOwnedBy(player)
-                            .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
-                            .and(u -> !u.isTransporting()))
-                    .size())
-        .sum();
+                data, ports, c.passiFlotta(), SbarcoConcentrato.libera(player)));
+    ports.forEach(z -> steps.put(z, 0));
+    for (final Map.Entry<Territory, Integer> z : steps.entrySet()) {
+      for (final Unit u :
+          z.getKey()
+              .getMatches(
+                  Matches.unitIsOwnedBy(player)
+                      .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
+                      .and(t -> !t.isTransporting()))) {
+        final int turn = turno(z.getValue(), Portata.movimento(data, u, z.getKey()));
+        for (int k = turn - 1; k < out.length; k++) {
+          out[k]++;
+        }
+      }
+    }
+    return out;
+  }
+
+  static final int TURNI_RITORNO = 3;
+
+  /** The turns to cover {@code steps} zones (pure), at least 1. */
+  static int turno(final int steps, final int movement) {
+    return movement <= 0 ? Integer.MAX_VALUE : Math.max(1, (steps + movement - 1) / movement);
   }
 
   private static Set<Territory> porti(final GameState data, final List<String> casa) {

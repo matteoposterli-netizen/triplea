@@ -846,6 +846,19 @@ public class ProPlusAi extends ProAi {
         ProLogger.warn(LOG_PREFIX + "sbarco comune failed: " + e);
       }
     }
+    // AVANZATA IN MASSA: the troops left behind join the force that has advanced (switch off:
+    // nothing)
+    if (AvanzataMassa.attiva(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(AvanzataMassa.nonCombattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "avanzata in massa failed: " + e);
+      }
+    }
     // TIENI TESTA: the bridgeheads are fed and their garrisons stay (switch off: nothing)
     if (TieniTesta.attiva(data, player)) {
       try {
@@ -1168,6 +1181,14 @@ public class ProPlusAi extends ProAi {
       final java.util.Set<games.strategy.engine.data.Unit> joint =
           new java.util.LinkedHashSet<>(
               SbarcoComune.riserva(getProData(), getCalc(), tuning.p6a()));
+      // AVANZATA IN MASSA: the landed force attacks together, before the garrisons are decided
+      // (switch off: nothing)
+      final java.util.Set<games.strategy.engine.data.Unit> mass =
+          AvanzataMassa.combattimento(getProData(), getCalc(), moveDel, tuning.p6a());
+      if (!mass.isEmpty()) {
+        initializeData();
+        joint.addAll(mass);
+      }
       // TIENI TESTA: the garrisons of the bridgeheads and what feeds them (switch off: nothing)
       joint.addAll(TieniTesta.riserva(getProData(), getCalc(), tuning.p6a()));
       final java.util.Set<games.strategy.engine.data.Unit> moved =

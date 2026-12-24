@@ -71,7 +71,11 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 23/12: step SCRAMBLE (a computing error corrected, no measured effect)
           "scramble_difesa",
           // 24/12: step FORZA STABILE USA (US transports lost 10.8 -> 2.8, landed units +19)
-          "forza_stabile_usa");
+          "forza_stabile_usa",
+          // 24/12, Matteo: the port no longer blocked (30 games of 180 -> 1 of 90); infantry +
+          // tanks
+          "porto_sicuro_usa",
+          "fanteria_carri_usa");
 
   private @TempDir Path profile;
 

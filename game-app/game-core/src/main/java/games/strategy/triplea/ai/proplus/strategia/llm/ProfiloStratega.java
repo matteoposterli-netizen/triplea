@@ -115,6 +115,13 @@ public final class ProfiloStratega {
         // forza_stabile_usa
         setForzaStabileUsa(true);
       }
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
+          && !values.containsKey(KEY_PORTO_TRUPPE_USA)) {
+        // 24/12: a PF1 profile with the Allies box saved on gets porto_sicuro_usa and
+        // fanteria_carri_usa
+        setPortoTruppeUsa(true);
+      }
       // 16/12 (step DIFESA AEREA): a PF1 profile with a box saved on gets the box's new switches
       if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
           && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
@@ -439,6 +446,17 @@ public final class ProfiloStratega {
     values.setProperty(KEY_FORZA_STABILE_USA, on ? "si" : "no");
   }
 
+  static final String KEY_PORTO_TRUPPE_USA = "porto_truppe_usa";
+
+  /** 24/12: porto_sicuro_usa and fanteria_carri_usa (part of "Alleati consigliati"). */
+  public boolean portoTruppeUsa() {
+    return si(KEY_PORTO_TRUPPE_USA);
+  }
+
+  public void setPortoTruppeUsa(final boolean on) {
+    values.setProperty(KEY_PORTO_TRUPPE_USA, on ? "si" : "no");
+  }
+
   static final String KEY_DIFESA_AEREA_ALLEATI = "difesa_aerea_alleati";
   static final String KEY_DIFESA_AEREA_ASSE = "difesa_aerea_asse";
 
@@ -597,6 +615,7 @@ public final class ProfiloStratega {
     setSpola(on);
     setScrambleDifesa(on);
     setForzaStabileUsa(on);
+    setPortoTruppeUsa(on);
     setDifesaAereaAlleati(on);
     setImpegno(false);
     setSquadraGibilterra(false);

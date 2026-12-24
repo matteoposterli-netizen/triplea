@@ -317,10 +317,12 @@ jobs:
                   # base = FV; si confronta con QU della run 51522920238, stessi semi
                   # TP / TC / TR (24/12, Matteo): TS della run 51585940398 (tutte le leve alleate) + porto di casa
                   # sicuro, poi + solo fanteria e carri, poi + acquisto che conta i trasporti in ritorno; stessi semi
-                  t = "+spola,Allies=quota_ovest_uk+sbarco_comune+tieni_testa+porto_sicuro_usa"
-                  catena = [("TP", t, "Tutte le leve + porto USA sicuro"),
-                            ("TC", t + "+fanteria_carri_usa", "Tutte le leve + porto USA sicuro + fanteria e carri"),
-                            ("TR", t + "+fanteria_carri_usa+trasporti_ritorno_usa", "Tutte le leve + porto USA sicuro + fanteria e carri + trasporti in ritorno")]
+                  # MA = TC + avanzata_massa (24/12, Matteo): porto_sicuro_usa e fanteria_carri_usa ora sono nei
+                  # consigliati, quindi si confronta con TC della run 51637548848, stessi semi
+                  t = "+spola,Allies=quota_ovest_uk+sbarco_comune+tieni_testa+avanzata_massa"
+                  # TN = TC + trasporti_ritorno_usa corretta (ogni nave nel turno in cui torna)
+                  catena = [("MA", t, "Tutte le leve + avanzata in massa"),
+                            ("TN", t.replace("avanzata_massa", "trasporti_ritorno_usa"), "Tutte le leve + trasporti in ritorno contati nel turno di arrivo")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,

@@ -8442,4 +8442,12 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - ESITO TP/TC/TR (run 51637548848, 90 partite): porto sicuro: partite bloccate 6 -> 1 / 0 / 0 (1 su 90 contro 30 su 180), truppe e vittorie invariate (7 -> 7). Fanteria e carri: carri a
   bordo 16 -> 37%, truppe in Europa e vittorie senza differenze provate (7 -> 5). `trasporti_ritorno_usa` PEGGIORA: trasporti R10 23 -> 19, truppe in patria 12,5 -> 16,3, USA+UK in Europa
   R4-10 -3,6 ± 3,2, Parigi 33 -> 13% (provati), vittorie 5 -> 2 (non provato): scartata, le navi in piu' servono a coprire le ondate dei convogli.
-  Prossimo: avanzata in massa (approvata da Matteo il 24/12), con porto sicuro, con e senza fanteria_carri_usa.
+  PERCHE' `trasporti_ritorno_usa` peggiora: conta come posti di oggi navi che arrivano in 1-3 turni. Dove cambiava l'acquisto: 23 unita' da portare, 23 posti contati,
+  caricate 6,6 / 9,0 / 6,8 nei tre turni dopo, mentre se ne comprano altre 8 a turno (coda in costa R6-12 7,5 -> 12,4, caricate 8,4 -> 7,4, provati). Giro completo circa 5 turni:
+  8 truppe a turno = circa 20 navi, quasi meta' sempre vuote in viaggio. CORRETTA (24/12, chiesto da Matteo), stessa leva: `trasportiPerTurno` conta ogni
+  nave nel turno in cui torna (1-3), contro truppe in attesa + quelle comprate intanto; nave nuova se dal secondo turno i posti non bastano. Misura: TN contro TC.
+- CASELLA (24/12, Matteo): `porto_sicuro_usa` e `fanteria_carri_usa` in "Alleati consigliati" (chiave di profilo `porto_truppe_usa`).
+- AVANZATA IN MASSA (24/12, approvata da Matteo), leva `avanzata_massa`, spenta, in nessuna casella (`AvanzataMassa`, `avanzata-massa.json`), USA e UK. Combattimento, prima di
+  TIENI TESTA e di Hard: tutte le truppe che arrivano via terra su un bersaglio (valore >= 20, almeno 8 unita', 2 di guardia in ogni territorio lasciato) piu' gli aerei che possono
+  tornare, se vittoria >= 75% e poi la ripresa e' <= 50% o costa al nemico >= 50%. Non combattimento: chi e' rimasto dietro raggiunge la forza avanzata, anche dell'alleato,
+  se cosi' regge. Nella tenuta degli USA contano anche le truppe inglesi che possono seguire (muovono prima dell'Asse). Al massimo un attacco a turno. Registro AVANZATA_ATTACCO / RINUNCIA / SEGUE / NON_SEGUE. Misura: MA contro TC.

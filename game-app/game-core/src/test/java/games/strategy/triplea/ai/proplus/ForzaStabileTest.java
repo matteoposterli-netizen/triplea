@@ -117,7 +117,8 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
     assertThat(s.predefinito()).isFalse();
     assertThat(StrategaInterruttori.TRASPORTI_RITORNO_USA.predefinito()).isFalse();
     assertThat(Stratega.ALLEATI_CONSIGLIATI)
-        .doesNotContain(s, StrategaInterruttori.TRASPORTI_RITORNO_USA);
+        .contains(s, StrategaInterruttori.PORTO_SICURO_USA)
+        .doesNotContain(StrategaInterruttori.TRASPORTI_RITORNO_USA);
     final GamePlayer us = player("Americans");
     assertThat(troops(us)).contains("artillery");
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "fanteria_carri_usa");
@@ -147,7 +148,9 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
         games.strategy.engine.data.changefactory.ChangeFactory.addUnits(
             map.getTerritoryOrThrow("110 Sea Zone"), type.create(2, us)));
     // with trasporti_ritorno_usa those on their way home count too
-    assertThat(ForzaStabile.trasportiVuoti(data, us, c)).isGreaterThanOrEqualTo(before + 4);
+    final int[] back = ForzaStabile.trasportiPerTurno(data, us, c);
+    assertThat(back[0]).isEqualTo(before + 2);
+    assertThat(back[2]).isGreaterThanOrEqualTo(before + 4);
     assertThat(ForzaStabile.trasportiVicini(data, us, c)).isEqualTo(before + 2);
   }
 
@@ -205,6 +208,21 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
     assertThat(guards).hasSizeGreaterThanOrEqualTo(2);
     // the port is occupied: they are free to attack, not held with the force
     assertThat(ForzaStabile.forza(data, us)).doesNotContainAnyElementsOf(guards);
+  }
+
+  @Test
+  void theShipsCountInTheTurnTheyAreBack() {
+    assertThat(ForzaStabile.turno(0, 2)).isEqualTo(1);
+    assertThat(ForzaStabile.turno(2, 2)).isEqualTo(1);
+    assertThat(ForzaStabile.turno(4, 2)).isEqualTo(2);
+    assertThat(ForzaStabile.turno(5, 2)).isEqualTo(3);
+    final List<Integer> troops = List.of(3, 6);
+    // 4 places next turn, 40 the turn after: the troops wait one turn, no ship
+    assertThat(ForzaStabile.coppie(27, 8, new int[] {4, 40, 40}, 8, 1, 2, 7, troops).trasporti())
+        .isZero();
+    // the troops bought meanwhile need places too: 8 + 2 turns of 8 against 20 places
+    assertThat(ForzaStabile.coppie(27, 8, new int[] {4, 20, 20}, 8, 1, 2, 7, troops).trasporti())
+        .isPositive();
   }
 
   @Test

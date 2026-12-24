@@ -152,7 +152,8 @@ public final class RegistroDecisioni {
           "forza_stabile",
           "quota_ovest_uk",
           "sbarco_comune",
-          "tieni_testa");
+          "tieni_testa",
+          "avanzata_massa");
 
   /** The closed list of reason codes. */
   public static final Set<String> MOTIVI =
@@ -298,6 +299,11 @@ public final class RegistroDecisioni {
           "TIENI_TESTA_RISERVA",
           "TIENI_TESTA_ALIMENTATA",
           "TIENI_TESTA_GUARNIGIONE",
+          // AVANZATA IN MASSA
+          "AVANZATA_ATTACCO",
+          "AVANZATA_RINUNCIA",
+          "AVANZATA_SEGUE",
+          "AVANZATA_NON_SEGUE",
           // SBARCO COMUNE
           "SBARCO_COMUNE_RISERVA",
           "SBARCO_COMUNE_ESEGUITO",

@@ -280,6 +280,9 @@ public final class ReteSbarchi {
     /** TIENI TESTA: the garrisons and reinforcements of the bridgeheads this round (ids). */
     final Set<String> tenuta = new HashSet<>();
 
+    /** AVANZATA IN MASSA: the ids of the units of the turn's mass attack. */
+    final Set<String> avanzata = new HashSet<>();
+
     boolean stallo(final int rounds) {
       return massimo > 0 && senzaCrescita >= rounds;
     }

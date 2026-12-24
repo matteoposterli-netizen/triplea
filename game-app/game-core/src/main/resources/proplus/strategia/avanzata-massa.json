@@ -1,0 +1,41 @@
+{
+  "descrizione": "Avanzata in massa (24/12, Matteo). Interruttore avanzata_massa, spento, in nessuna casella. Quando la forza sbarcata vince contro un territorio vicino di valore e poi lo regge (o riprenderlo costa caro al nemico), ci va tutta insieme lasciando una piccola guardia; nelle mosse di non combattimento le truppe rimaste dietro raggiungono la forza avanzata, anche quella dell'alleato. Il posto lo sceglie l'AI (valore dei bersagli).",
+  "nazioni": {
+    "valore": ["Americans", "British"],
+    "perche": "le due nazioni che sbarcano"
+  },
+  "parametri": {
+    "soglia_vittoria": {
+      "valore": 75,
+      "perche": "Hard attacca dal 95%; una forza unita puo' accettare di piu', ma non un azzardo"
+    },
+    "soglia_tenuta": {
+      "valore": 50,
+      "perche": "come tieni_testa: regge se l'Asse riprende al massimo il 50% delle volte"
+    },
+    "costo_minimo_pct": {
+      "valore": 50,
+      "perche": "come tieni_testa: la stima conta tutte le unita' nemiche in portata, quindi basta che riprendere costi almeno meta' di quanto distrugge"
+    },
+    "forza_minima": {
+      "valore": 8,
+      "perche": "e' una regola per la massa: i gruppi piccoli restano a Hard"
+    },
+    "guardia": {
+      "valore": 2,
+      "perche": "le unita' meno care che restano in ogni territorio lasciato"
+    },
+    "passi_obiettivo": {
+      "valore": 2,
+      "perche": "come tieni_testa: contano anche i bersagli entro due territori dal posto preso"
+    },
+    "valore_minimo": {
+      "valore": 20,
+      "perche": "come tieni_testa: solo verso territori importanti"
+    },
+    "bersagli_massimi": {
+      "valore": 4,
+      "perche": "tempo di calcolo; gli altri valgono meno"
+    }
+  }
+}
