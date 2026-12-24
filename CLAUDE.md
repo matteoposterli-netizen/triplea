@@ -8400,3 +8400,8 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Misura: QK (solo inglesi) e QU (inglesi + USA) contro K3 e FV, stessi 30 semi: Matteo vuole sapere se insieme rendono piu' della somma.
   Prova locale (5530, 5536, R8, con la leva USA): inglesi in Europa occ. 16 e 24 (media FV 4,2). Effetto collaterale: i bombardieri obbligatori
   di bombardamento_germania saltano spesso, perche' l'altra meta' la spende prima la difesa di Hard.
+- ESITO QK/QU (run 51522920238, 60 partite; K3 / FV / QK / QU): sbarcate nette USA+UK R1-12 65 / 86 / 79 / 92; USA+UK in Europa occ. R8 5,5 / 9,4 /
+  8,6 / 13,1 (interazione +0,7 ± 6,1: circa la somma, non di piu'); trasporti USA persi 10,8 / 2,8 / 7,7 / 6,7; Egitto Asse R8 30 / 27 / 23 / 53%;
+  vittorie 7 / 10 / 6 / 6 (non provato). In QU nessuno sbarco USA e UK sullo stesso bersaglio nello stesso round; trasporti UK R8 8,4, fermi 4,7;
+  sbarchi UK 5,6 unita' di media, 55% tenuti. Proposto a Matteo: leva USA nella casella Alleati; 50% UK spento finche' non c'e' uno sbarco comune
+  (gli USA scelgono contando le truppe UK che arrivano, gli UK sbarcano li' nello stesso round). Decide Matteo.
