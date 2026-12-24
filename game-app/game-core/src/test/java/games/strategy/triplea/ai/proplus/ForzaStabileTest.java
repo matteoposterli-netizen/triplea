@@ -117,8 +117,8 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
     assertThat(s.predefinito()).isFalse();
     assertThat(StrategaInterruttori.TRASPORTI_RITORNO_USA.predefinito()).isFalse();
     assertThat(Stratega.ALLEATI_CONSIGLIATI)
-        .contains(s, StrategaInterruttori.PORTO_SICURO_USA)
-        .doesNotContain(StrategaInterruttori.TRASPORTI_RITORNO_USA);
+        .contains(
+            s, StrategaInterruttori.PORTO_SICURO_USA, StrategaInterruttori.TRASPORTI_RITORNO_USA);
     final GamePlayer us = player("Americans");
     assertThat(troops(us)).contains("artillery");
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "fanteria_carri_usa");

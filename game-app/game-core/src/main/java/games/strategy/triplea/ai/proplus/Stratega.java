@@ -198,7 +198,8 @@ public final class Stratega {
           StrategaInterruttori.SCRAMBLE_DIFESA,
           StrategaInterruttori.FORZA_STABILE_USA,
           StrategaInterruttori.PORTO_SICURO_USA,
-          StrategaInterruttori.FANTERIA_CARRI_USA);
+          StrategaInterruttori.FANTERIA_CARRI_USA,
+          StrategaInterruttori.TRASPORTI_RITORNO_USA);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
@@ -414,10 +415,12 @@ public final class Stratega {
     if ("Allies".equals(alliance.get()) && profile.forzaStabileUsa()) {
       wanted.add(StrategaInterruttori.FORZA_STABILE_USA);
     }
-    // 24/12: "Alleati consigliati" also has porto_sicuro_usa and fanteria_carri_usa (Matteo)
+    // 24/12: "Alleati consigliati" also has porto_sicuro_usa, fanteria_carri_usa and
+    // trasporti_ritorno_usa (Matteo)
     if ("Allies".equals(alliance.get()) && profile.portoTruppeUsa()) {
       wanted.add(StrategaInterruttori.PORTO_SICURO_USA);
       wanted.add(StrategaInterruttori.FANTERIA_CARRI_USA);
+      wanted.add(StrategaInterruttori.TRASPORTI_RITORNO_USA);
     }
     // 16/12: both boxes also have the air defence (step DIFESA AEREA); the Axis with
     // niente_neutrali

@@ -118,8 +118,8 @@ import java.util.Optional;
  *       in troops and transports; landings only when the escort covers them ({@link ForzaStabile}).
  *   <li>{@link #FANTERIA_CARRI_USA} (24/12, Matteo: in the Allies box): with the stable force the
  *       USA buy only infantry and armour as troops, no artillery ({@link ForzaStabile});
- *   <li>{@link #TRASPORTI_RITORNO_USA} (24/12: OFF, in no box): with the stable force the purchase
- *       counts the returning empty transport on its way home, in the turn it arrives;
+ *   <li>{@link #TRASPORTI_RITORNO_USA} (24/12, Matteo: in the Allies box): with the stable force
+ *       the purchase counts the returning empty transport on its way home, in the turn it arrives;
  *   <li>{@link #PORTO_SICURO_USA} (24/12, Matteo: in the Allies box): with the stable force,
  *       warships guard the home port against the enemy ships near it ({@link ForzaStabile});
  *   <li>{@link #AVANZATA_MASSA} (24/12: OFF, in no box): the landed force moves on all together

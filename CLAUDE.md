@@ -8454,5 +8454,8 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - ESITO MA/TN (run 51661699242, 60 partite, contro TC): AVANZATA: attacca in 24 partite su 30, Parigi alleata a R10 0 -> 24% (±17, provato), liberata 33 -> 57% (al limite), vittorie
   5 -> 7 (non provato). Difetto: gli USA contano gli inglesi che possono seguire, ma se quelli attaccano altrove il posto si perde (8 su 12 con dato, contro 0 su 14 quando seguono).
   Corretto: AVANZATA_ATTESA, gli inglesi tengono fuori dagli attacchi le truppe che servono alla forza USA e la raggiungono dopo; misura MB contro MA e TC.
-  `trasporti_ritorno_usa` corretta (TN): coda in costa 7,5 -> 5,6 (provato), caricate e truppe in Europa uguali, vittorie 5 -> 6: resta spenta.
+  ESITO MB (30 partite, commit b2d9784): posti persi al turno dopo l'avanzata, sui casi con dato: 19 su 85 (MA) -> 8 su 93 (MB); inglesi che attaccano altrove 8 su 12 -> 0 su 7.
+  Parigi alleata a R10 24% -> 21% (TC 0%, provato), liberata 57% -> 53%, truppe in Europa uguali, vittorie 7 -> 6: la coordinazione funziona, le vittorie non cambiano.
+  `trasporti_ritorno_usa` corretta (TN): coda in costa 7,5 -> 5,6 (provato), caricate e truppe in Europa uguali, vittorie 5 -> 6: nessun effetto
+  misurato; Matteo la vuole nella casella (24/12, conto esatto): dentro `porto_truppe_usa`. MB (run di b2d9784) gira ancora senza.
   Con tutte le leve le vittorie alleate (5-7 su 30) non superano quelle della sola leva USA (10 su 30, FV).

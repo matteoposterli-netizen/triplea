@@ -75,7 +75,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 24/12, Matteo: the port no longer blocked (30 games of 180 -> 1 of 90); infantry +
           // tanks
           "porto_sicuro_usa",
-          "fanteria_carri_usa");
+          "fanteria_carri_usa",
+          // 24/12, Matteo: each ship in the turn it is back (no measured effect, exact count)
+          "trasporti_ritorno_usa");
 
   private @TempDir Path profile;
 
