@@ -8366,3 +8366,12 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   - Sbarchi: con ripresa prevista oltre `soglia_ripresa` 50 il nodo e la presa per stallo diventano `RIPRESA` (riga FORZA_STABILE_RIPRESA) e non si
     fanno, neppure dopo un round di attesa; restano l'uscita dopo 3 round (`attesa_massima`) e le capitali. Parigi non ha costa: uno sbarco
     vicino che viene ripreso subito non serve a liberarla, quindi non e' un'eccezione. Dati FS: ripresa oltre 85% tenuti 18 su 63, fino a 30% 47 su 51.
+- ESITO FT (run 51470796187, 30 partite, stessi semi, media K3 -> FS -> FT; ± 95% sulle coppie K3-FT):
+  unita' USA sbarcate R1-12 47,8 -> 56,1 -> 68,8 (+21,0 ± 12,1); trasporti persi 10,8 -> 4,5 -> 6,0 (-4,8 ± 3,1); sbarchi tenuti il turno dopo
+  61% -> 56% -> 77%, unita' per sbarco 12,5 -> 10,8 -> 16,3; Olanda 12 -> 58 -> 7 sbarchi; truppe USA in patria a R8 10 -> 21 -> 14.
+  Vittorie 7 -> 3 -> 4 e presenza USA in Europa occidentale R4-10 5,0 -> 5,1 -> 4,9 (± 1,2): nessun miglioramento. La leva resta spenta.
+  - Le truppe si consumano: dopo uno sbarco in Normandia (56, 16 unita' di media) gli USA in Europa occidentale sono 15,1 a fine round e 9,1 a
+    quello dopo, anche se la Normandia resta alleata. Non ancora misurato quanto sia attacco USA e quanto contrattacco tedesco.
+  - Convogli lasciati soli: tra le 5 battaglie piu' grandi di ogni partita, 8 (7 partite) distruggono navi USA nelle zone 113 (Baltico) e 125
+    (Norvegia) senza perdite dell'Asse, con la forza a 104, 91 o 105. Da correggere: la forza deve coprire anche chi ha appena sbarcato la'.
+  - Primo bersaglio: Normandia 22, Nord Africa 6, Norvegia 1, Italia del Sud 1; raduno prima del primo sbarco 104 24 su 30.
