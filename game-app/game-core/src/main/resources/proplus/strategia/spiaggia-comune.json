@@ -12,7 +12,8 @@
     "valore": {
       "spiaggia_r5": 5,
       "spiaggia_r6": 6,
-      "sbarco_uk_r4": 4
+      "sbarco_uk_r4": 4,
+      "sbarco_insieme_r5": 5
     },
     "perche": "le due prove chieste da Matteo; sbarco_uk_r4 usa solo la preparazione inglese, poi decide sbarco-uk.json"
   },

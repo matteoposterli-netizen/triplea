@@ -199,6 +199,56 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
         .allMatch(n -> data.getMap().getTerritoryOrNull(n) != null);
   }
 
+  @Test
+  void togetherInRoundFiveWithOneMoreTurnOfTransports() {
+    assertThat(StrategaInterruttori.SBARCO_INSIEME_R5.predefinito()).isFalse();
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.SBARCO_INSIEME_R5);
+    on("sbarco_insieme_r5");
+    final GamePlayer uk = player("British");
+    round(4);
+    assertThat(SpiaggiaComune.aspettaUsa(data, player("Americans"))).isTrue();
+    assertThat(SbarcoUk.turno(data, uk)).get().extracting(SbarcoUk.Turno::trasporti).isEqualTo(6);
+    round(5);
+    assertThat(SpiaggiaComune.aspettaUsa(data, player("Americans"))).isFalse();
+    assertThat(SbarcoUk.turno(data, uk)).isEmpty();
+    assertThat(SbarcoInsieme.inTempo(4)).isFalse();
+    assertThat(SbarcoInsieme.inTempo(6)).isTrue();
+    assertThat(SbarcoInsieme.inTempo(7)).isFalse();
+    // the UK does not land alone
+    atWar();
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    assertThat(SbarcoUk.combattimento(proData(uk, 5), calc(), del, new SbarcoConcentrato.Stato()))
+        .isEmpty();
+  }
+
+  @Test
+  void theUsaLandOnlyWhereTheBeachHoldsWithTheUk() {
+    on("sbarco_insieme_r5");
+    atWar();
+    clearAxis();
+    final Territory beach = territory("Normandy Bordeaux");
+    data.performChange(ChangeFactory.changeOwner(beach, player("Germans")));
+    data.performChange(ChangeFactory.removeUnits(beach, List.copyOf(beach.getUnits())));
+    final GamePlayer us = player("Americans");
+    final List<Unit> cargo = create("infantry", 6, us);
+    final var s = new SbarcoConcentrato.Stima(beach.getName(), List.of(), 6, 100, 12, 0, 0);
+    final var africa = new SbarcoConcentrato.Stima("Morocco", List.of(), 6, 100, 12, 0, 0);
+    final List<SbarcoConcentrato.Stima> est = new java.util.ArrayList<>(List.of(s, africa));
+    new SbarcoInsieme(proData(us, 5), calc(), new SbarcoConcentrato.Stato())
+        .filtra(est, t -> cargo);
+    assertThat(est).containsExactly(s);
+    data.performChange(
+        ChangeFactory.addUnits(
+            territory("Western Germany"), create("armour", 30, player("Germans"))));
+    data.performChange(
+        ChangeFactory.addUnits(
+            territory("Holland Belgium"), create("armour", 30, player("Germans"))));
+    data.performChange(ChangeFactory.changeOwner(territory("Holland Belgium"), player("Germans")));
+    new SbarcoInsieme(proData(us, 5), calc(), new SbarcoConcentrato.Stato())
+        .filtra(est, t -> cargo);
+    assertThat(est).isEmpty();
+  }
+
   private void clearAxis() {
     for (final Territory t : data.getMap().getTerritories()) {
       final List<Unit> us =

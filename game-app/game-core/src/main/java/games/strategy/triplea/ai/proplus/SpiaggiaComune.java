@@ -108,7 +108,8 @@ public final class SpiaggiaComune {
           List.of(
               StrategaInterruttori.SPIAGGIA_R5,
               StrategaInterruttori.SPIAGGIA_R6,
-              StrategaInterruttori.SBARCO_UK_R4)) {
+              StrategaInterruttori.SBARCO_UK_R4,
+              StrategaInterruttori.SBARCO_INSIEME_R5)) {
         if (TrasportiUsa.acceso(data, player, s)) {
           out = Math.max(out, Config.get().round().getOrDefault(s.id(), 0));
         }
@@ -287,12 +288,22 @@ public final class SpiaggiaComune {
                           risk.computeIfAbsent(z, x -> rischio(proData, calc, tm, enemies, x))
                               <= Config.get().sogliaRischio())
                   .findFirst();
-          if (to.isEmpty()) {
+          final Optional<Territory> least =
+              to.isPresent() || !SbarcoUk.acceso(data, player)
+                  ? to
+                  // SBARCO UK: no safe zone, the least exposed one, far from home if all alike
+                  : reach.keySet().stream()
+                      .filter(z -> free.test(z) && steps.containsKey(z))
+                      .min(
+                          Comparator.<Territory>comparingDouble(z -> risk.getOrDefault(z, 100.0))
+                              .thenComparingInt(z -> -steps.get(z))
+                              .thenComparing(Territory::getName));
+          if (least.isEmpty()) {
             // no safe zone: the other rules and Hard decide
             ships.remove(tr);
-          } else if (!to.get().equals(from)) {
-            SbarcoConcentrato.muovi(data, player, del, List.of(tr), to.get());
-            ships.put(tr, to.get());
+          } else if (!least.get().equals(from)) {
+            SbarcoConcentrato.muovi(data, player, del, List.of(tr), least.get());
+            ships.put(tr, least.get());
           }
         });
   }

@@ -225,6 +225,8 @@ public enum StrategaInterruttori {
   SPIAGGIA_R6("spiaggia_r6", false),
   AEREI_SPIAGGIA("aerei_spiaggia", false),
   SBARCO_UK_R4("sbarco_uk_r4", false),
+  /** 25/12 (Matteo): USA and UK on the same beach in round 5 ({@link SbarcoInsieme}); off. */
+  SBARCO_INSIEME_R5("sbarco_insieme_r5", false),
   FRONTE_RUSSO_USA("fronte_russo_usa", false),
   EGITTO_UK("egitto_uk", false);
 

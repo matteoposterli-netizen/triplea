@@ -67,10 +67,13 @@ public final class SbarcoUk {
       double sogliaScramble,
       String casa,
       Map<Integer, Turno> acquisti,
+      Map<Integer, Turno> acquistiInsieme,
       int truppeSpiaggia,
       Set<String> escluse,
       String nave,
-      int trasportiDaCoprire) {
+      int trasportiDaCoprire,
+      int attesaInsieme,
+      double tenutaInsieme) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -84,13 +87,6 @@ public final class SbarcoUk {
                   .getAsJsonObject();
           final JsonObject p = root.getAsJsonObject("parametri");
           final JsonObject a = root.getAsJsonObject("acquisti");
-          final Map<Integer, Turno> turns = new HashMap<>();
-          a.getAsJsonObject("round")
-              .entrySet()
-              .forEach(
-                  e ->
-                      turns.put(
-                          Integer.valueOf(e.getKey()), turno(e.getValue().getAsJsonObject())));
           cache =
               new Config(
                   (int) v(p, "passi_mare"),
@@ -99,16 +95,27 @@ public final class SbarcoUk {
                   v(p, "soglia_rischio"),
                   v(p, "soglia_scramble"),
                   a.get("casa").getAsString(),
-                  Map.copyOf(turns),
+                  turni(a.getAsJsonObject("round")),
+                  turni(a.getAsJsonObject("round_insieme")),
                   a.get("truppe_spiaggia").getAsInt(),
                   Set.copyOf(strings(root.getAsJsonObject("spiagge_escluse").get("valore"))),
                   root.getAsJsonObject("copertura").get("nave").getAsString(),
-                  root.getAsJsonObject("copertura").get("trasporti_da_coprire").getAsInt());
+                  root.getAsJsonObject("copertura").get("trasporti_da_coprire").getAsInt(),
+                  root.getAsJsonObject("insieme").get("round_di_attesa").getAsInt(),
+                  root.getAsJsonObject("insieme").get("soglia_tenuta").getAsDouble());
         } catch (final IOException e) {
           throw new IllegalStateException("File dello sbarco UK non valido: " + e, e);
         }
       }
       return cache;
+    }
+
+    private static Map<Integer, Turno> turni(final JsonObject o) {
+      final Map<Integer, Turno> out = new HashMap<>();
+      o.entrySet()
+          .forEach(
+              e -> out.put(Integer.valueOf(e.getKey()), turno(e.getValue().getAsJsonObject())));
+      return Map.copyOf(out);
     }
 
     private static Turno turno(final JsonObject o) {
@@ -193,9 +200,16 @@ public final class SbarcoUk {
 
   /** The round's purchase of the UK; empty with the switch off or in the other rounds. */
   static Optional<Turno> turno(final GameState data, final GamePlayer player) {
-    return acceso(data, player) && player.getName().equals(SpiaggiaComune.Config.get().regnoUnito())
-        ? Optional.ofNullable(Config.get().acquisti().get(data.getSequence().getRound()))
-        : Optional.empty();
+    if (!acceso(data, player)
+        || !player.getName().equals(SpiaggiaComune.Config.get().regnoUnito())) {
+      return Optional.empty();
+    }
+    final int round = data.getSequence().getRound();
+    final Turno own = Config.get().acquisti().get(round);
+    return Optional.ofNullable(
+        SbarcoInsieme.attiva(data, player)
+            ? Config.get().acquistiInsieme().getOrDefault(round, own)
+            : own);
   }
 
   /** The orders of the round, by factory. */
@@ -235,7 +249,7 @@ public final class SbarcoUk {
     final List<ProPurchaseOrders.Mandatory> out = new ArrayList<>();
     if (!acceso(data, player)
         || !player.getName().equals(SpiaggiaComune.Config.get().regnoUnito())
-        || data.getSequence().getRound() <= round()) {
+        || data.getSequence().getRound() <= round(data, player)) {
       return out;
     }
     for (final Territory t : data.getMap().getTerritories()) {
@@ -258,19 +272,23 @@ public final class SbarcoUk {
   static boolean acceso(@Nullable final GameState data, @Nullable final GamePlayer player) {
     return data != null
         && player != null
-        && TrasportiUsa.acceso(data, player, StrategaInterruttori.SBARCO_UK_R4);
+        && (TrasportiUsa.acceso(data, player, StrategaInterruttori.SBARCO_UK_R4)
+            // SBARCO INSIEME: the same preparation and purchases, then the UK joins the USA
+            || SbarcoInsieme.attiva(data, player));
   }
 
   /** The round of the landing. */
-  static int round() {
-    return SpiaggiaComune.Config.get().round().get(StrategaInterruttori.SBARCO_UK_R4.id());
+  static int round(final GameState data, final GamePlayer player) {
+    return SbarcoInsieme.attiva(data, player)
+        ? SbarcoInsieme.round() - 1
+        : SpiaggiaComune.Config.get().round().get(StrategaInterruttori.SBARCO_UK_R4.id());
   }
 
   /** The round the UK lands in: the USA do not land yet, they gather. */
   static boolean aspettaUsa(final GameState data, final GamePlayer player) {
     return acceso(data, player)
         && player.getName().equals(SpiaggiaComune.Config.get().usa())
-        && data.getSequence().getRound() <= round();
+        && data.getSequence().getRound() <= round(data, player);
   }
 
   // ======================================================================== pure rule
@@ -443,8 +461,9 @@ public final class SbarcoUk {
     final Set<Unit> moved = new LinkedHashSet<>();
     try {
       if (!acceso(data, player)
+          || SbarcoInsieme.attiva(data, player)
           || !SpiaggiaComune.preparaInglesi(data, player)
-          || data.getSequence().getRound() < round()) {
+          || data.getSequence().getRound() < round(data, player)) {
         return moved;
       }
       st.inizio(data.getSequence().getRound());

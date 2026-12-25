@@ -405,6 +405,7 @@ public final class SbarcoConcentrato {
     }
     // FRONTE RUSSO: the coasts of the first landing (switch off: empty, every target)
     final Set<String> east = FronteRusso.spiagge(data, player);
+    final SbarcoInsieme insieme = new SbarcoInsieme(proData, calc, st);
     final Set<Unit> remaining = new LinkedHashSet<>(inReach);
     final JsonArray targets = new JsonArray();
     boolean first = true;
@@ -424,6 +425,8 @@ public final class SbarcoConcentrato {
       if (!east.isEmpty() && st.sbarchi.isEmpty()) {
         est.removeIf(s -> !east.contains(s.bersaglio()));
       }
+      // SBARCO INSIEME: only where the beach holds with the ally that follows (off: nothing)
+      insieme.filtra(est, s -> carico(gruppo(reach.get(s), remaining), f));
       // step CATENA DI SBARCHI: only the sector's targets
       if (catena) {
         est.removeIf(s -> !CatenaSbarchi.nelSettore(data, player, s.bersaglio()));
@@ -551,6 +554,7 @@ public final class SbarcoConcentrato {
         if (!east.isEmpty() && st.sbarchi.isEmpty()) {
           est.removeIf(s -> !east.contains(s.bersaglio()));
         }
+        insieme.filtra(est, s -> carico(gruppo(reach.get(s), remaining), f));
         if (catena) {
           est.removeIf(s -> !CatenaSbarchi.nelSettore(data, player, s.bersaglio()));
         }
