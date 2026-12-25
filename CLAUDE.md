@@ -8481,3 +8481,7 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   aerei; gli inglesi ne hanno 2-3, nei round 2-3 in Canada, Islanda, Congo. Ora: gli USA contano caccia e tattici alleati che arrivano (`previsti`, solo se le truppe non bastano); nel combattimento il
   minimo che fa reggere la testa resta fuori da Hard (`riserva`); nel non combattimento atterrano; con la spiaggia comune in preparazione aspettano a casa e il UK compra 1 caccia per turno fino a 4.
   Monitor: `round[].aerei` (posizioni e attacchi di USA, UK, Francia). Prove S5 / S6 / SA contro SP (run 51753098885), semi 5529-5558.
+  ESITO (90 partite, commit dfe64b2, run 51784043809; SP / S5 / S6 / SA): sbarco USA nel round della data 24, 23, 29 partite su 30 (S5, S6, SA), 10,6 / 11,7 / 11,9 unita'; inglesi (>= 6 unita') nello stesso
+  round 7 / 16 / 14. Truppe USA+UK a ovest a R7 14,8 / 15,0 / 23,4 / 22,6 (S6 e SA provati), a R8 21,3 / 18,6 / 24,8 / 30,8 (SA provato). Mosca caduta entro R8 9 / 9 / 10 / 9, entro R10 13 / 14 / 16 / 12,
+  prima o poi 21 / 23 / 26 / 25; vittorie 9 / 8 / 6 / 6: nessuna differenza provata, nessun miglioramento. Parigi alleata entro R8 1 / 0 / 6 / 1. Aerei (SA, R6-8): 105 stime di spiagge che non reggono, 41 reggono con gli aerei.
+  Mosca si decide prima dello sbarco: dove cade entro R8 i tedeschi a est a R5 sono 66-73 (53-67 altrove) e i russi scendono da 57-65 a 38-50 tra R5 e R6. S5 da scartare (a R5 gli inglesi hanno 3,4 trasporti vicini in media).
