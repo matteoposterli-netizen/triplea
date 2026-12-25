@@ -56,7 +56,8 @@ public final class FronteRusso {
       int forzaMinima,
       int guardia,
       double sogliaTenuta,
-      double sogliaTrasporti) {
+      double sogliaTrasporti,
+      double sogliaRipresa) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -80,7 +81,8 @@ public final class FronteRusso {
                   (int) v(p, "forza_minima"),
                   (int) v(p, "guardia"),
                   v(p, "soglia_tenuta"),
-                  v(p, "soglia_trasporti"));
+                  v(p, "soglia_trasporti"),
+                  v(p, "soglia_ripresa"));
         } catch (final IOException e) {
           throw new IllegalStateException("File del fronte russo non valido: " + e, e);
         }
@@ -144,6 +146,14 @@ public final class FronteRusso {
         : soglia;
   }
 
+  /** The retake accepted in the first landing (switch off: {@code soglia}). */
+  static double sogliaRipresa(
+      final GameState data, final GamePlayer player, final Territory t, final double soglia) {
+    return attiva(data, player) && spiagge(data, player).contains(t.getName())
+        ? Math.max(soglia, Config.get().sogliaRipresa())
+        : soglia;
+  }
+
   /** Writes why no landing passed the network rule (switch off or no candidate: no row). */
   static void nessunoSbarco(
       final GameState data, final GamePlayer player, final JsonArray candidates) {
@@ -204,19 +214,38 @@ public final class FronteRusso {
         }
       }
     }
-    final Set<Territory> sea =
+    final Map<Territory, Integer> sea =
         SbarcoConcentrato.distanze(
-                data,
-                ForzaStabile.porti(data, ForzaStabile.Config.get().casa()),
-                RAGGIO,
-                // enemy ships do not count: the way is cleared later, a submarine must not hide a
-                // coast
-                Territory::isWater)
-            .keySet();
+            data,
+            ForzaStabile.porti(data, ForzaStabile.Config.get().casa()),
+            RAGGIO,
+            // enemy ships do not count: the way is cleared later, a submarine must not hide a
+            // coast
+            Territory::isWater);
+    // only the coast nearest to home: a far one takes the fleet into an inner sea. An allied coast
+    // counts for the distance: when it is the nearest, the way is open and the other rules decide
+    int nearest = Integer.MAX_VALUE;
     for (final Territory t : near.keySet()) {
-      if (SbarcoConcentrato.bersaglioValido(player, t)
-          && data.getMap().getNeighbors(t, Matches.territoryIsWater()).stream()
-              .anyMatch(sea::contains)) {
+      // an empty coast on the way, not a city: those are the goal of the march
+      if (ReteSbarchi.importante(t)) {
+        continue;
+      }
+      final boolean target = SbarcoConcentrato.bersaglioValido(player, t);
+      final int d =
+          data.getMap().getNeighbors(t, Matches.territoryIsWater()).stream()
+              .mapToInt(z -> sea.getOrDefault(z, Integer.MAX_VALUE))
+              .min()
+              .orElse(Integer.MAX_VALUE);
+      if (d > nearest
+          || d == Integer.MAX_VALUE
+          || (!target && !Matches.isTerritoryAllied(player).test(t))) {
+        continue;
+      }
+      if (d < nearest) {
+        nearest = d;
+        out.clear();
+      }
+      if (target) {
         out.add(t.getName());
       }
     }

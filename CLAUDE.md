@@ -8488,10 +8488,12 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - SBARCO INGLESE AL ROUND 4 (25/12, Matteo), leva `sbarco_uk_r4`, spenta, in nessuna casella (`SbarcoUk`, `sbarco-uk.json`), base SP. Acquisti UK per round (quota e unita' nel JSON), R4 sbarca solo il Regno Unito
   dove la spiaggia regge il contrattacco (truppe + caccia francesi: gli aerei inglesi NON atterrano su cio' che hanno appena conquistato); gli USA si radunano un turno e dal R5 rinforzano. Trasporti del R2 in Canada e, se
   il porto e' chiuso, a Londra (`Mandatory.factory` accetta ora "prima|seconda"): senza indicazione l'AI li metteva in Sudafrica. Prove sul PC, 8 round, semi 5529/5530/5546: sbarco a R4 in 2 su 3 con 12-13 unita'.
+  ESITO UK (30 partite, run 51823925387, commit fea991b) contro SP: nessuna differenza provata. Vittorie 7 / 9, Mosca caduta entro R10 13 / 13, USA+UK a ovest a R6 15,7 / 11,8, a R8 21,0 / 21,3; tedeschi a ovest a R8 42,6 / 35,0 (provato).
+  Al R4 sbarca in Europa (>= 5 unita') solo in 9 su 30, in 5 va in Marocco o Algeria (difetto: vanno escluse), in 16 no: quasi sempre 0-6 truppe caricabili e la spiaggia non regge.
 - ALLA MATTEO (25/12, dalla partita vinta il 12/12), due leve spente, in nessuna casella, provate insieme:
   `fronte_russo_usa` (`FronteRusso`, `fronte-russo.json`): il primo sbarco USA va su una costa a <= 3 passi dalle citta' originarie dell'alleato a est; premio per vicinanza in `ReteSbarchi` e `AvanzataMassa`; poi la forza
-  prosegue unita nella mossa non di combattimento; trasporti esposti accettati fino al 60% solo per quello sbarco. Riga FRONTE_RUSSO_NESSUNO_SBARCO = perche' ogni costa e' stata scartata.
+  prosegue unita nella mossa non di combattimento; trasporti esposti accettati fino al 60% e ripresa stimata fino all'80% solo per quello sbarco. Conta solo la costa piu' vicina a casa per mare (senza: meta' delle partite finiva nel Mediterraneo verso Romania e Jugoslavia); se e' gia' alleata o dopo il round 5 gli USA sono liberi. Riga FRONTE_RUSSO_NESSUNO_SBARCO = perche' ogni costa e' stata scartata.
   `egitto_uk` (`EgittoUk`, `egitto-uk.json`): R1 le truppe vicine in Egitto e fabbrica li' (sempre), poi 3 fanti a turno finche' non ci sono truppe di terra dell'Asse entro 2 passi, con guarnigione minima. Gancio
   `ProTuning.orderedFactory` (vuoto = Hard). ATTENZIONE: l'acquisto di Hard e' pianificato su una copia dopo un turno simulato, dove le truppe si sono gia' mosse: le stime vanno preparate prima (`EgittoUk.prepara`).
   Attenzione anche: Neutral_Axis risulta in guerra con gli Alleati ma non attacca: filtrare con `ProPlusSettings.allianceOf`.
-  Prove 30 partite: UK e AM contro SP (run 51753098885), semi 5529-5558.
+  Prove 30 partite: UK (run 51823925387) e AM (run successiva) contro SP (run 51753098885), semi 5529-5558.

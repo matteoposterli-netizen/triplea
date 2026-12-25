@@ -4,12 +4,13 @@
   "alleato": {"valore": "Russians", "perche": "le sue citta' sono la meta: se cade la capitale entro il round 10 gli Alleati non vincono"},
   "parametri": {
     "passi": {"valore": 3, "perche": "nella partita del 12/12 dalla costa alla citta' ci sono 3 passi (round 5-8)"},
-    "round_massimo": {"valore": 7, "perche": "senza uno sbarco entro il round 7 gli USA tornano liberi"},
+    "round_massimo": {"valore": 5, "perche": "si sbarca al round 5 come nella partita del 12/12, altrimenti dal round 6 gli USA tornano liberi: nella prova del 25/12 (seme 5546) la costa era ripresa al 95% e aspettare teneva fermo tutto"},
     "unita_minime": {"valore": 4, "perche": "uno sbarco vero, come nelle altre regole"},
     "peso": {"valore": 40, "perche": "premio di un territorio, che cala con la distanza dalla meta: a 2 passi vale 20, il minimo di avanzata_massa"},
     "forza_minima": {"valore": 3, "perche": "la prima ondata e' di circa 9 unita' e la massa minima di 8 piu' la guardia la fermerebbe"},
     "guardia": {"valore": 0, "perche": "Matteo ha mosso tutta la forza e il territorio lasciato non e' stato ripreso"},
     "soglia_trasporti": {"valore": 60, "perche": "lo sbarco decisivo accetta trasporti piu' esposti del 40% di forza_stabile: nella prova del 25/12 (seme 5530) la costa reggeva ma i 7 trasporti con la scorta erano a rischio al 52,7%"},
+    "soglia_ripresa": {"valore": 80, "perche": "solo per il primo sbarco: nella prova del 25/12 (seme 5529) la stima di ripresa era 72,5% contro 11 unita', con 7 aerei e solo 2 unita' di terra tedesche; nella prova prima, stesso seme, 2 inglesi hanno tenuto la stessa costa"},
     "soglia_tenuta": {"valore": 50, "perche": "come avanzata_massa e tieni_testa"}
   }
 }

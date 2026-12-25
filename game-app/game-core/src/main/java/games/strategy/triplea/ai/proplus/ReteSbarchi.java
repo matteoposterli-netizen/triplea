@@ -644,10 +644,21 @@ public final class ReteSbarchi {
       // FORZA STABILE: no landing the Axis retakes at once, but for a capital; every landing, the
       // stall's too, only if the escort covers it
       final boolean coperti = ForzaStabile.attiva(data, player);
-      final Esito e1 = valuta(imp, win, sogliaVittoria, back, holdMax, stalled, net, minori, swing);
+      final Esito e1 =
+          valuta(
+              imp,
+              win,
+              sogliaVittoria,
+              back,
+              holdMax,
+              stalled,
+              net,
+              FronteRusso.sogliaRipresa(data, player, t, minori),
+              swing);
       final boolean capital =
           TerritoryAttachment.get(t).map(TerritoryAttachment::isCapital).orElse(false);
-      final double maxBack = ForzaStabile.Config.get().sogliaRipresa();
+      final double maxBack =
+          FronteRusso.sogliaRipresa(data, player, t, ForzaStabile.Config.get().sogliaRipresa());
       final Esito e0 = coperti ? ripresa(e1, back, maxBack, capital) : e1;
       // also the ones the rule drops by itself: they must not come back after the wait
       if (coperti && !capital && back > maxBack && win >= sogliaVittoria && (imp || net > 0)) {

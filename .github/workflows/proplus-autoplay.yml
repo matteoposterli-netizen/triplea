@@ -326,10 +326,10 @@ jobs:
                   # S5 / S6 / SA (25/12, Matteo): SP della run 51753098885 + sbarco USA e inglesi nello stesso
                   # round, 5 o 6; SA = S6 + aerei inglesi e francesi sulla spiaggia; stessi semi
                   # UK / AM (25/12, Matteo): UK = SP + sbarco inglese al round 4 (sbarco_uk_r4); AM = SP + "alla
-                  # Matteo" (primo sbarco USA verso i russi, fabbrica inglese in Egitto al round 1), nella run dopo. Si confrontano
+                  # Matteo" (primo sbarco USA verso i russi, fabbrica inglese in Egitto al round 1), nella run dopo la 51823925387 (UK). Si confrontano
                   # tra loro e con SP della run 51753098885, stessi semi
                   sp = t + "+sbarco_presto"
-                  catena = [("UK", sp + "+sbarco_uk_r4", "Sbarco inglese al round 4")]
+                  catena = [("AM", sp + "+fronte_russo_usa+egitto_uk", "Alla Matteo")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,

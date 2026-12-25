@@ -88,14 +88,16 @@ class AllaMatteoTest extends AbstractClientSettingTestCase {
     originalOwners();
     data.performChange(ChangeFactory.changeOwner(territory("Finland"), player("Germans")));
     final GamePlayer usa = player("Americans");
-    assertThat(FronteRusso.spiagge(data, usa))
-        .contains("Norway")
-        .doesNotContain("Normandy Bordeaux", "Southern Italy");
+    assertThat(FronteRusso.spiagge(data, usa)).containsExactly("Norway");
+    // the first landing accepts more risk, only there
+    assertThat(FronteRusso.sogliaRipresa(data, usa, territory("Norway"), 50)).isEqualTo(80);
+    assertThat(FronteRusso.sogliaRipresa(data, usa, territory("Normandy Bordeaux"), 50))
+        .isEqualTo(50);
     assertThat(FronteRusso.spiagge(data, player("British"))).isEmpty();
     // nearer to the ally's city, higher prize
     assertThat(FronteRusso.premio(data, usa, territory("Novgorod")))
         .isGreaterThan(FronteRusso.premio(data, usa, territory("Norway")));
-    round(8);
+    round(6);
     assertThat(FronteRusso.spiagge(data, usa)).isEmpty();
   }
 
