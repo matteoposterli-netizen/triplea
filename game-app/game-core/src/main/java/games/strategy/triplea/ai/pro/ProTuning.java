@@ -248,6 +248,14 @@ public interface ProTuning {
   }
 
   /**
+   * A territory without a factory where the cheapest factory is bought after the urgent defense and
+   * before the plan's orders (Pro+, step EGITTO UK). Empty by default: Hard decides by itself.
+   */
+  default Optional<Territory> orderedFactory(final ProData proData, final ProOddsCalculator calc) {
+    return Optional.empty();
+  }
+
+  /**
    * Cap of the purchase orders in percent of the turn's PUs, applied after the Pro AI has bought
    * its own defense of threatened land with every PU it needs (Pro+ step C2-bis, only the "Pro+
    * Stratega LLM" player). Empty by default: Hard and Hard Beta buy as always.

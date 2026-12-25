@@ -403,6 +403,8 @@ public final class SbarcoConcentrato {
           "si raccoglie la forza a bordo fino al round dello sbarco con gli inglesi",
           ctx.deepCopy());
     }
+    // FRONTE RUSSO: the coasts of the first landing (switch off: empty, every target)
+    final Set<String> east = FronteRusso.spiagge(data, player);
     final Set<Unit> remaining = new LinkedHashSet<>(inReach);
     final JsonArray targets = new JsonArray();
     boolean first = true;
@@ -418,6 +420,9 @@ public final class SbarcoConcentrato {
       if (first) {
         est.forEach(s -> targets.add(json(s)));
         ctx.add("bersagli", targets);
+      }
+      if (!east.isEmpty() && st.sbarchi.isEmpty()) {
+        est.removeIf(s -> !east.contains(s.bersaglio()));
       }
       // step CATENA DI SBARCHI: only the sector's targets
       if (catena) {
@@ -543,6 +548,9 @@ public final class SbarcoConcentrato {
             est.add(stima(proData, calc, player, e.getKey(), group, risk, f));
           }
         }
+        if (!east.isEmpty() && st.sbarchi.isEmpty()) {
+          est.removeIf(s -> !east.contains(s.bersaglio()));
+        }
         if (catena) {
           est.removeIf(s -> !CatenaSbarchi.nelSettore(data, player, s.bersaglio()));
         }
@@ -598,7 +606,10 @@ public final class SbarcoConcentrato {
                 s -> {
                   final Territory tt = data.getMap().getTerritoryOrNull(s.bersaglio());
                   return tt == null
-                      || (!ReteSbarchi.importante(tt) && ReteSbarchi.valoreRete(proData, tt) <= 0);
+                      || (!ReteSbarchi.importante(tt)
+                          && ReteSbarchi.valoreRete(proData, tt)
+                                  + FronteRusso.premio(data, player, tt)
+                              <= 0);
                 });
           }
           if (est.isEmpty()) {
@@ -1781,8 +1792,15 @@ public final class SbarcoConcentrato {
                     t ->
                         bersaglioValido(player, t)
                             && CatenaSbarchi.nelSettore(data, player, t.getName()));
+    // SBARCO UK: while the UK lands, only toward the beaches it reaches (all if there is none)
+    final Set<String> beaches =
+        SbarcoUk.aspettaUsa(data, player)
+            ? SbarcoUk.spiagge(data)
+            // FRONTE RUSSO: the first landing only toward its coasts (switch off: all)
+            : FronteRusso.spiagge(data, player);
     for (final Territory t : data.getMap().getTerritories()) {
       if (!bersaglioValido(player, t)
+          || (!beaches.isEmpty() && !beaches.contains(t.getName()))
           || (catena && !CatenaSbarchi.nelSettore(data, player, t.getName()))) {
         continue;
       }

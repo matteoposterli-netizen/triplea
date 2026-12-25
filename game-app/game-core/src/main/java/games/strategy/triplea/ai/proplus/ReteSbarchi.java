@@ -440,7 +440,8 @@ public final class ReteSbarchi {
   /** The value of a target for the gathering: its own value + its network value. */
   static double valoreRaduno(final ProData proData, final Territory t) {
     return SbarcoConcentrato.valore(proData, proData.getPlayer(), t) * pesoProprio(proData, t)
-        + valoreRete(proData, t);
+        + valoreRete(proData, t)
+        + FronteRusso.premio(proData.getData(), proData.getPlayer(), t);
   }
 
   /**
@@ -607,7 +608,8 @@ public final class ReteSbarchi {
         swing = r.getTuvSwing();
         survivors = r.getAverageAttackersRemaining().stream().filter(Matches.unitIsLand()).toList();
       }
-      final double net = imp ? 0 : valoreRete(proData, t);
+      // FRONTE RUSSO: and the way to the eastern ally (switch off: 0)
+      final double net = imp ? 0 : valoreRete(proData, t) + FronteRusso.premio(data, player, t);
       double back = 100;
       final JsonObject row = new JsonObject();
       List<Unit> booked = List.of();
@@ -663,7 +665,11 @@ public final class ReteSbarchi {
       final boolean ignore = (catena || esposti) && holds && !coperti;
       final Esito e =
           coperti
-              ? (exposed > ForzaStabile.Config.get().sogliaSbarco() ? Esito.ESPOSTA : e0)
+              ? (exposed
+                      > FronteRusso.sogliaTrasporti(
+                          data, player, t, ForzaStabile.Config.get().sogliaSbarco())
+                  ? Esito.ESPOSTA
+                  : e0)
               : ignore ? e0 : esposta(e0, exposed, cfg.sogliaEsposizione());
       row.addProperty(
           "esposizione_ignorata", ignore && e0 != esposta(e0, exposed, cfg.sogliaEsposizione()));
@@ -682,6 +688,9 @@ public final class ReteSbarchi {
       if (e == Esito.PRESA_STABILE || e == Esito.PRESA_STALLO || e == Esito.NODO) {
         ok.add(new Scelta(s, e, win, back, net, join, row, booked));
       }
+    }
+    if (ok.isEmpty()) {
+      FronteRusso.nessunoSbarco(data, player, all);
     }
     final JsonObject base = ctx.deepCopy();
     base.add("candidati_rete", all);

@@ -102,6 +102,8 @@ public class ProPlusAi extends ProAi {
       }
     }
     if (!purchaseForBid) {
+      // EGITTO UK: the troops around the base before Hard's simulated turn (switch off: nothing)
+      EgittoUk.prepara(data, player);
       // step PROVA DI VALORE: the joint operation's start, state and outcome (switch off: nothing)
       try {
         initializeData();
@@ -835,6 +837,21 @@ public class ProPlusAi extends ProAi {
     }
     ForzaStabile.scriviAcquisto(data, player);
     QuotaOvestUk.scriviAcquisto(data, player);
+    // EGITTO UK: the garrison of the base stays (switch off: nothing)
+    EgittoUk.scriviAcquisto(data, player);
+    held.addAll(EgittoUk.ferme(data, player));
+    // FRONTE RUSSO: the landed force goes on toward the eastern ally (switch off: nothing)
+    if (FronteRusso.attiva(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(FronteRusso.nonCombattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "fronte russo failed: " + e);
+      }
+    }
     // SBARCO COMUNE: the UK's troops and ships join the USA's landing first (switch off: nothing)
     if (SbarcoComune.inglese(data, player)) {
       try {
@@ -1241,6 +1258,17 @@ public class ProPlusAi extends ProAi {
       final java.util.Set<games.strategy.engine.data.Unit> joint =
           new java.util.LinkedHashSet<>(
               SbarcoComune.riserva(getProData(), getCalc(), tuning.p6a()));
+      // SBARCO UK: the UK lands first where the beach holds (switch off: nothing)
+      final java.util.Set<games.strategy.engine.data.Unit> first =
+          tuning.p6a().sbarcoComune == null
+              ? SbarcoUk.combattimento(getProData(), getCalc(), moveDel, tuning.p6a())
+              : java.util.Set.of();
+      if (!first.isEmpty()) {
+        initializeData();
+        joint.addAll(first);
+      }
+      // EGITTO UK: the troops near gather in the African base (switch off: nothing)
+      joint.addAll(EgittoUk.combattimento(getProData(), getCalc(), moveDel));
       // SPIAGGIA COMUNE: the troops and transports getting ready stay at home (off: nothing)
       joint.addAll(SpiaggiaComune.tenute(getProData(), getCalc(), tuning.p6a(), null));
       // AVANZATA IN MASSA: the landed force attacks together, before the garrisons are decided

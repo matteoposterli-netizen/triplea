@@ -1,0 +1,36 @@
+{
+  "descrizione": "Sbarco inglese al round 4 (25/12, Matteo). Interruttore sbarco_uk_r4, spento, in nessuna casella. Dal round 2 gli inglesi si preparano (spiaggia-comune.json, round 4); dal round 4 sbarcano da soli dove la spiaggia regge il contrattacco dell'Asse. Nello stesso round gli USA restano in mare a un turno dalle spiagge che gli inglesi raggiungono e dal round dopo rinforzano. Il posto lo sceglie l'AI.",
+  "acquisti": {
+    "perche": "Matteo, 25/12: prima le truppe, poi i trasporti. Nella run dello sbarco comune al round 5 al round 4 c'erano 12 truppe in patria e 3-4 trasporti vicini. quota = percento minimo dei PU per questi ordini; trasporti = quanti devono essercene vicino a casa dopo l'acquisto; truppe = in ordine, poi si ripetono con i PU che restano; altrove = le fabbriche lontane. I trasporti del round 2 in Canada (porto): senza indicazione finivano in Sudafrica, il mare meno minacciato, in 2 prove su 3 del 25/12. Quelli del round 3 solo a casa: dal Canada non arrivano in tempo",
+    "casa": "United Kingdom",
+    "round": {
+      "1": {"quota": 70, "trasporti": 0, "truppe": ["infantry", "artillery", "infantry", "infantry", "artillery", "infantry"], "altrove": {"Union of South Africa": 3}, "solo_casa": false},
+      "2": {"quota": 90, "trasporti": 4, "truppe": ["infantry", "artillery", "infantry"], "altrove": {"Union of South Africa": 1}, "solo_casa": false, "porto": "Quebec"},
+      "3": {"quota": 100, "trasporti": 6, "truppe": ["artillery", "armour", "artillery"], "altrove": {}, "solo_casa": true},
+      "4": {"quota": 100, "trasporti": 0, "truppe": ["infantry", "artillery", "infantry", "armour"], "altrove": {}, "solo_casa": true}
+    },
+    "truppe_spiaggia": 3
+  },
+  "parametri": {
+    "passi_mare": {
+      "valore": 3,
+      "perche": "due passi piu' il porto di casa: le spiagge che un trasporto carico raggiunge in un turno"
+    },
+    "unita_minime": {
+      "valore": 4,
+      "perche": "nelle 275 partite guardate il 25/12 contano gli sbarchi di almeno 4 unita' entro il round 4"
+    },
+    "soglia_tenuta": {
+      "valore": 50,
+      "perche": "come sbarco_comune e tieni_testa: l'Asse riprende la spiaggia al massimo una volta su due"
+    },
+    "soglia_rischio": {
+      "valore": 40,
+      "perche": "come sbarco_comune: i trasporti restano nella zona di scarico solo se il nemico li batte al massimo il 40%"
+    },
+    "soglia_scramble": {
+      "valore": 80,
+      "perche": "contro gli aerei che decollano dalle basi vicine: sotto, il carico si perde con le navi"
+    }
+  }
+}

@@ -100,12 +100,15 @@ public final class SpiaggiaComune {
     }
   }
 
-  /** The round of the landing for {@code player}'s alliance (0: both switches off). */
+  /** The round of the landing for {@code player}'s alliance (0: the switches off). */
   static int appuntamento(@Nullable final GameState data, @Nullable final GamePlayer player) {
     int out = 0;
     if (data != null && player != null) {
       for (final StrategaInterruttori s :
-          List.of(StrategaInterruttori.SPIAGGIA_R5, StrategaInterruttori.SPIAGGIA_R6)) {
+          List.of(
+              StrategaInterruttori.SPIAGGIA_R5,
+              StrategaInterruttori.SPIAGGIA_R6,
+              StrategaInterruttori.SBARCO_UK_R4)) {
         if (TrasportiUsa.acceso(data, player, s)) {
           out = Math.max(out, Config.get().round().getOrDefault(s.id(), 0));
         }
@@ -140,7 +143,8 @@ public final class SpiaggiaComune {
   /** The USA stay on board this turn. */
   static boolean aspettaUsa(final GameState data, final GamePlayer player) {
     return player.getName().equals(Config.get().usa())
-        && aspetta(data.getSequence().getRound(), appuntamento(data, player));
+        && (aspetta(data.getSequence().getRound(), appuntamento(data, player))
+            || SbarcoUk.aspettaUsa(data, player));
   }
 
   /** The UK is getting ready for the ally's landing. */
@@ -161,6 +165,12 @@ public final class SpiaggiaComune {
       landed |=
           !IndicazioniP7.sbarchi(RegistroDecisioni.righe(data), c.usa(), r, c.unitaMinime())
               .isEmpty();
+      // SBARCO UK: the UK's own landing too
+      landed |=
+          SbarcoUk.acceso(data, player)
+              && !IndicazioniP7.sbarchi(
+                      RegistroDecisioni.righe(data), c.regnoUnito(), r, c.unitaMinime())
+                  .isEmpty();
     }
     return prepara(round, date, landed, c);
   }
@@ -299,6 +309,11 @@ public final class SpiaggiaComune {
             z.getMatches(
                 Matches.isUnitAllied(proData.getPlayer())
                     .and(Matches.unitIsSea().or(Matches.unitIsAir())))));
+  }
+
+  /** The transports near home, loaded or not. */
+  static int vicini(final GameState data, final GamePlayer player) {
+    return trasporti(data, player).size();
   }
 
   /** The empty transports near home or on their way (0 when the UK does not prepare). */

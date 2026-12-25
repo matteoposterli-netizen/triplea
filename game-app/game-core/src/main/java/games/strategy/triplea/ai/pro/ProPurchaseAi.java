@@ -530,6 +530,16 @@ class ProPurchaseAi {
       }
     }
 
+    // Pro+ step EGITTO UK: a variant may order a factory first (Hard: none)
+    final Map<Territory, ProPurchaseTerritory> factoryPurchaseTerritories = new HashMap<>();
+    proData
+        .getTuning()
+        .orderedFactory(proData, calc)
+        .ifPresent(
+            t ->
+                purchaseOrderedFactory(
+                    t, factoryPurchaseTerritories, purchaseTerritories, purchaseOptions));
+
     // A strategy plan's purchase orders (Pro+): after urgent defense, the PUs left follow its mix
     // Pro+ step C2-bis: the PUs over the cap of the orders are kept for the Pro AI's own purchases
     final int afterDefense = resourceTracker.getRemaining(pusResource);
@@ -607,7 +617,6 @@ class ProPurchaseAi {
     }
 
     // Determine whether to purchase new land factory
-    final Map<Territory, ProPurchaseTerritory> factoryPurchaseTerritories = new HashMap<>();
     purchaseFactory(
         factoryPurchaseTerritories,
         purchaseTerritories,
@@ -1701,6 +1710,43 @@ class ProPurchaseAi {
       // Add units to place territory
       addUnitsToPlace(placeTerritory, unitsToPlace);
     }
+  }
+
+  /** Pro+ step EGITTO UK: buys the cheapest factory that can be placed in {@code t}. */
+  private void purchaseOrderedFactory(
+      final Territory t,
+      final Map<Territory, ProPurchaseTerritory> factoryPurchaseTerritories,
+      final Map<Territory, ProPurchaseTerritory> purchaseTerritories,
+      final ProPurchaseOptionMap purchaseOptions) {
+    final List<ProPurchaseOption> options =
+        ProPurchaseValidationUtils.findPurchaseOptionsForTerritory(
+            proData, player, purchaseOptions.getFactoryOptions(), t, isBid);
+    ProPurchaseValidationUtils.removeInvalidPurchaseOptions(
+        proData,
+        player,
+        startOfTurnData,
+        options,
+        resourceTracker,
+        0,
+        List.of(),
+        purchaseTerritories,
+        1,
+        t);
+    options.stream()
+        .filter(o -> o.getMovement() == 0 && resourceTracker.hasEnough(o))
+        .min(Comparator.comparingInt(ProPurchaseOption::getCost))
+        .ifPresent(
+            o -> {
+              final ProPurchaseTerritory place = new ProPurchaseTerritory(t, data, player, 0);
+              for (final ProPlaceTerritory ppt : place.getCanPlaceTerritories()) {
+                if (ppt.getTerritory().equals(t)) {
+                  addUnitsToPlace(ppt, o.createTempUnits());
+                  resourceTracker.purchase(o);
+                  factoryPurchaseTerritories.put(t, place);
+                  ProLogger.info("[Pro+] Ordered factory in " + t.getName());
+                }
+              }
+            });
   }
 
   private void purchaseFactory(

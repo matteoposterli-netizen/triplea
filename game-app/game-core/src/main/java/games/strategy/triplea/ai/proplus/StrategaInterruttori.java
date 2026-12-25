@@ -131,6 +131,13 @@ import java.util.Optional;
  *       same round, 5 or 6; before it they get ready ({@link SpiaggiaComune});
  *   <li>{@link #AEREI_SPIAGGIA} (25/12: OFF, in no box): British and French planes land on the
  *       beachheads and the USA count them ({@link AereiSpiaggia}).
+ *   <li>{@link #SBARCO_UK_R4} (25/12: OFF, in no box): the UK lands alone in round 4 where the
+ *       beach holds, the USA wait one turn away and reinforce it in the next round ({@link
+ *       SbarcoUk}).
+ *   <li>{@link #FRONTE_RUSSO_USA} (25/12: OFF, in no box): the first landing of the USA goes where
+ *       the eastern ally's cities are reached on foot ({@link FronteRusso});
+ *   <li>{@link #EGITTO_UK} (25/12: OFF, in no box): the UK gathers in its African base, builds a
+ *       factory there in the first turn and infantry until it is safe ({@link EgittoUk}).
  *   <li>{@link #TIENI_TESTA} (24/12: OFF, in no box): USA and UK hold and feed the bridgeheads they
  *       took ({@link TieniTesta}).
  *   <li>{@link #SBARCO_COMUNE} (24/12: OFF, in no box): the UK keeps troops and ships for the USA's
@@ -216,7 +223,10 @@ public enum StrategaInterruttori {
   SBARCO_PRESTO("sbarco_presto", false),
   SPIAGGIA_R5("spiaggia_r5", false),
   SPIAGGIA_R6("spiaggia_r6", false),
-  AEREI_SPIAGGIA("aerei_spiaggia", false);
+  AEREI_SPIAGGIA("aerei_spiaggia", false),
+  SBARCO_UK_R4("sbarco_uk_r4", false),
+  FRONTE_RUSSO_USA("fronte_russo_usa", false),
+  EGITTO_UK("egitto_uk", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

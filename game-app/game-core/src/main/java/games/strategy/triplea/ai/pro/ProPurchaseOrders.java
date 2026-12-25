@@ -37,7 +37,7 @@ public record ProPurchaseOrders(
   /**
    * At least {@code minimum} units of category {@code category} (a name in {@code unitTypes});
    * {@code factory} (Pro+ step R4, may be null) = the factory these units are placed in first,
-   * before the order's preferred placement.
+   * before the order's preferred placement; more factories in order of choice: "first|second".
    */
   public record Mandatory(
       String category, List<String> unitTypes, int minimum, @Nullable String factory) {

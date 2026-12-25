@@ -140,7 +140,7 @@ public final class SbarcoComune {
   // ======================================================================== escort
 
   /** The groups of {@code uk}'s ships free to reach {@code z} (own transports are not left). */
-  private static List<List<Unit>> navi(
+  static List<List<Unit>> navi(
       final GameState data, final GamePlayer uk, final Territory z, final Set<Unit> busy) {
     return ScortaSbarco.candidati(data, uk, z, busy, Set.of()).stream()
         .filter(
@@ -272,24 +272,8 @@ public final class SbarcoComune {
       o.addProperty("unita_usa", landed.get(t.getName()));
       cj.add(o);
       final Map<Territory, List<Unit>> mine = new LinkedHashMap<>(escort);
-      List<PonteRegnoUnito.Viaggio> go =
-          PonteConcentrato.piano(proData, calc, t, o, mine, c.sogliaRischio());
-      if (go != null && go.isEmpty()) {
-        // every trip exposed: the ships that cover the zones tried, then once more
-        final Set<Unit> used = new HashSet<>(busy);
-        final List<Unit> own = ForzaSbarco.trasporti(data, player);
-        boolean covered = false;
-        for (final JsonElement e : o.getAsJsonArray("zone").deepCopy()) {
-          final JsonObject x = e.getAsJsonObject();
-          final Territory z = data.getMap().getTerritoryOrNull(x.get("zona").getAsString());
-          final int n = Math.min(own.size(), x.get("trasporti").getAsInt());
-          covered |=
-              copri(proData, calc, tm, enemies, z, own.subList(0, n), mine, used, new JsonObject());
-        }
-        if (covered) {
-          go = PonteConcentrato.piano(proData, calc, t, o, mine, c.sogliaRischio());
-        }
-      }
+      final List<PonteRegnoUnito.Viaggio> go =
+          viaggi(proData, calc, tm, enemies, t, o, mine, busy, c.sogliaRischio());
       if (go == null) {
         o.addProperty("stato", "non_raggiunto");
         continue;
@@ -329,6 +313,39 @@ public final class SbarcoComune {
     row.addProperty("unita_previste", best.get().unita());
     return new Piano(
         escorts.get(name), data.getMap().getTerritoryOrNull(name), trips.get(name), row);
+  }
+
+  /**
+   * The trips to {@code t} (null: none reaches); if every one is exposed, the ships that cover the
+   * zones tried are added to {@code escort} and the trips are planned once more.
+   */
+  static @Nullable List<PonteRegnoUnito.Viaggio> viaggi(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final ProTerritoryManager tm,
+      final Set<GamePlayer> enemies,
+      final Territory t,
+      final JsonObject o,
+      final Map<Territory, List<Unit>> escort,
+      final Set<Unit> busy,
+      final double sogliaRischio) {
+    final GameData data = proData.getData();
+    final List<PonteRegnoUnito.Viaggio> go =
+        PonteConcentrato.piano(proData, calc, t, o, escort, sogliaRischio);
+    if (go == null || !go.isEmpty()) {
+      return go;
+    }
+    final Set<Unit> used = new HashSet<>(busy);
+    final List<Unit> own = ForzaSbarco.trasporti(data, proData.getPlayer());
+    boolean covered = false;
+    for (final JsonElement e : o.getAsJsonArray("zone").deepCopy()) {
+      final JsonObject x = e.getAsJsonObject();
+      final Territory z = data.getMap().getTerritoryOrNull(x.get("zona").getAsString());
+      final int n = Math.min(own.size(), x.get("trasporti").getAsInt());
+      covered |=
+          copri(proData, calc, tm, enemies, z, own.subList(0, n), escort, used, new JsonObject());
+    }
+    return covered ? PonteConcentrato.piano(proData, calc, t, o, escort, sogliaRischio) : go;
   }
 
   /**

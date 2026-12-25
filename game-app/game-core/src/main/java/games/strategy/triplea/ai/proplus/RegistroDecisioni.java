@@ -154,6 +154,9 @@ public final class RegistroDecisioni {
           "sbarco_comune",
           "tieni_testa",
           "spiaggia_comune",
+          "sbarco_uk",
+          "fronte_russo",
+          "egitto_uk",
           "aerei_spiaggia",
           "avanzata_massa");
 
@@ -300,6 +303,14 @@ public final class RegistroDecisioni {
           // SPIAGGIA COMUNE, AEREI SULLA SPIAGGIA
           "SPIAGGIA_COMUNE_ATTESA",
           "SPIAGGIA_COMUNE_PREPARA",
+          "SBARCO_UK_ATTESA",
+          "SBARCO_UK_ESEGUITO",
+          "FRONTE_RUSSO_AVANZA",
+          "FRONTE_RUSSO_NESSUNO_SBARCO",
+          "EGITTO_RIUNIONE",
+          "EGITTO_GUARNIGIONE",
+          "EGITTO_FABBRICA",
+          "EGITTO_NIENTE_FABBRICA",
           "AEREI_SPIAGGIA_RISERVA",
           "AEREI_SPIAGGIA_ATTERRATI",
           "AEREI_SPIAGGIA_NESSUNO",

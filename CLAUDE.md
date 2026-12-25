@@ -8485,3 +8485,13 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   round 7 / 16 / 14. Truppe USA+UK a ovest a R7 14,8 / 15,0 / 23,4 / 22,6 (S6 e SA provati), a R8 21,3 / 18,6 / 24,8 / 30,8 (SA provato). Mosca caduta entro R8 9 / 9 / 10 / 9, entro R10 13 / 14 / 16 / 12,
   prima o poi 21 / 23 / 26 / 25; vittorie 9 / 8 / 6 / 6: nessuna differenza provata, nessun miglioramento. Parigi alleata entro R8 1 / 0 / 6 / 1. Aerei (SA, R6-8): 105 stime di spiagge che non reggono, 41 reggono con gli aerei.
   Mosca si decide prima dello sbarco: dove cade entro R8 i tedeschi a est a R5 sono 66-73 (53-67 altrove) e i russi scendono da 57-65 a 38-50 tra R5 e R6. S5 da scartare (a R5 gli inglesi hanno 3,4 trasporti vicini in media).
+- SBARCO INGLESE AL ROUND 4 (25/12, Matteo), leva `sbarco_uk_r4`, spenta, in nessuna casella (`SbarcoUk`, `sbarco-uk.json`), base SP. Acquisti UK per round (quota e unita' nel JSON), R4 sbarca solo il Regno Unito
+  dove la spiaggia regge il contrattacco (truppe + caccia francesi: gli aerei inglesi NON atterrano su cio' che hanno appena conquistato); gli USA si radunano un turno e dal R5 rinforzano. Trasporti del R2 in Canada e, se
+  il porto e' chiuso, a Londra (`Mandatory.factory` accetta ora "prima|seconda"): senza indicazione l'AI li metteva in Sudafrica. Prove sul PC, 8 round, semi 5529/5530/5546: sbarco a R4 in 2 su 3 con 12-13 unita'.
+- ALLA MATTEO (25/12, dalla partita vinta il 12/12), due leve spente, in nessuna casella, provate insieme:
+  `fronte_russo_usa` (`FronteRusso`, `fronte-russo.json`): il primo sbarco USA va su una costa a <= 3 passi dalle citta' originarie dell'alleato a est; premio per vicinanza in `ReteSbarchi` e `AvanzataMassa`; poi la forza
+  prosegue unita nella mossa non di combattimento; trasporti esposti accettati fino al 60% solo per quello sbarco. Riga FRONTE_RUSSO_NESSUNO_SBARCO = perche' ogni costa e' stata scartata.
+  `egitto_uk` (`EgittoUk`, `egitto-uk.json`): R1 le truppe vicine in Egitto e fabbrica li' (sempre), poi 3 fanti a turno finche' non ci sono truppe di terra dell'Asse entro 2 passi, con guarnigione minima. Gancio
+  `ProTuning.orderedFactory` (vuoto = Hard). ATTENZIONE: l'acquisto di Hard e' pianificato su una copia dopo un turno simulato, dove le truppe si sono gia' mosse: le stime vanno preparate prima (`EgittoUk.prepara`).
+  Attenzione anche: Neutral_Axis risulta in guerra con gli Alleati ma non attacca: filtrare con `ProPlusSettings.allianceOf`.
+  Prove 30 partite: UK e AM contro SP (run 51753098885), semi 5529-5558.

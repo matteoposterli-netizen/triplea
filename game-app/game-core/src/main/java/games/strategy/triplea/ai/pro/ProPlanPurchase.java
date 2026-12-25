@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 
 /**
  * Buys what a strategy plan's {@link ProPurchaseOrders} ask for, with the PUs left after urgent
@@ -258,14 +259,23 @@ class ProPlanPurchase {
   private Comparator<Candidate> candidateOrder() {
     final List<String> preferred = orders.preferredPlacement();
     final String first = factoryFirst;
-    return Comparator.comparing(
-            (Candidate c) -> first != null && !first.equals(c.factory().getName()))
+    return Comparator.comparingInt((Candidate c) -> factoryRank(first, c.factory().getName()))
         .thenComparing((Candidate c) -> exposure(c.place()) > 0)
         .thenComparingDouble(c -> exposure(c.place()))
         .thenComparingInt(c -> preferenceIndex(preferred, c))
         .thenComparingInt(c -> stagingDistance(c.place().getTerritory()))
         .thenComparing(c -> -c.place().getStrategicValue())
         .thenComparing(c -> c.place().getTerritory().getName());
+  }
+
+  /** The place of a factory in the order's "first|second" list; the ones not listed come last. */
+  private static int factoryRank(final @Nullable String ordered, final String factory) {
+    if (ordered == null) {
+      return 0;
+    }
+    final List<String> names = List.of(ordered.split("\\|"));
+    final int index = names.indexOf(factory);
+    return index < 0 ? names.size() : index;
   }
 
   private static int preferenceIndex(final List<String> preferred, final Candidate c) {

@@ -509,6 +509,12 @@ public final class ProPlusTuning implements ProTuning {
                         BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData)))))));
   }
 
+  /** EGITTO UK: the factory of the African base (switch off: nothing). */
+  @Override
+  public Optional<Territory> orderedFactory(final ProData proData, final ProOddsCalculator calc) {
+    return EgittoUk.nuovaFabbrica(proData, calc);
+  }
+
   private Optional<ProPurchaseOrders> purchaseOrdersBase(final ProData proData) {
     // step P12: Italy's balance (sea task, capital's minimum; with only the capital's lever its
     // units are added to the commitment's orders)

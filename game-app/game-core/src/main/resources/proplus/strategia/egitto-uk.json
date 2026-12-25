@@ -1,0 +1,15 @@
+{
+  "descrizione": "Inglesi in Egitto (25/12, Matteo). Interruttore egitto_uk, spento, in nessuna casella. Nel primo turno le truppe vicine si riuniscono nella base e li' si costruisce subito una fabbrica; poi la fabbrica produce tre fanti a turno finche' la base non e' sicura. Quello che resta segue le altre regole (quota_ovest_uk).",
+  "nazione": {"valore":"British","perche":"chi difende la base"},
+  "base": {"valore":"Egypt","perche":"citta' della vittoria e canale; nelle 120 partite guardate il 25/12 cade entro il round 2 circa 9 volte su 10"},
+  "parametri": {
+    "round_riunione": {"valore":2,"perche":"fino al round 2 le truppe riunite restano ferme nella base"},
+    "round_fabbrica": {"valore":1,"perche":"Matteo 25/12: ha senso solo se comprata e piazzata al primo turno inglese"},
+    "soglia_fabbrica": {"valore":100,"perche":"si costruisce sempre: la stima resta scritta nel registro. Nelle 3 prove del 25/12 la base riunita ha retto il round 1 tre volte su tre"},
+    "round_acquisti": {"valore":7,"perche":"nella partita del 12/12 l'Africa e' ripulita al round 7"},
+    "unita_turno": {"valore":3,"perche":"la capacita' di una fabbrica minore"},
+    "truppe": {"valore":["infantry"],"perche":"Matteo 25/12: tre fanterie a turno finche' la base non e' sicura"},
+    "soglia_guarnigione": {"valore":30,"perche":"con la fabbrica resta la guarnigione con cui l'Asse prende la base al massimo il 30% delle volte"},
+    "passi_sicurezza": {"valore":2,"perche":"sicura = nessuna truppa di terra dell'Asse entro 2 territori (la portata di carri e meccanizzate)"}
+  }
+}

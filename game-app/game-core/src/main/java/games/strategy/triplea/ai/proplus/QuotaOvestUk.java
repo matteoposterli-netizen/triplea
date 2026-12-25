@@ -113,7 +113,36 @@ public final class QuotaOvestUk {
       final GameData data, final GamePlayer player, final Optional<ProPurchaseOrders> base) {
     final Config c = Config.get();
     final Map<String, Integer> costs = Impegno.costiAcquisto(data, player);
-    final int pus = player.getResources().getQuantity("PUs");
+    // EGITTO UK: first the troops for the factory of the African base (switch off: nothing)
+    final List<ProPurchaseOrders.Mandatory> africa = EgittoUk.ordini(data, player);
+    final int pus =
+        Math.max(0, player.getResources().getQuantity("PUs") - EgittoUk.spesa(africa, costs));
+    // SBARCO UK: the purchase of the rounds before the landing, factory by factory
+    final Optional<SbarcoUk.Turno> turn = SbarcoUk.turno(data, player);
+    if (turn.isPresent()) {
+      final int near = SpiaggiaComune.vicini(data, player);
+      final SbarcoUk.Spesa s = SbarcoUk.spesa(pus, near, turn.get(), costs);
+      final List<ProPurchaseOrders.Mandatory> all = new ArrayList<>(africa);
+      all.addAll(SbarcoUk.ordini(turn.get(), s));
+      base.ifPresent(b -> all.addAll(b.mandatory()));
+      final JsonObject r = new JsonObject();
+      r.addProperty("pu", pus);
+      r.addProperty("quota_pct", turn.get().quota());
+      r.addProperty("trasporti_in_tempo", near);
+      r.addProperty("truppe_londra", s.truppe());
+      r.addProperty("trasporti_ordinati", s.trasporti());
+      turn.get().altrove().forEach((f, n) -> r.addProperty("fanti_" + f, n));
+      synchronized (PENDENTI) {
+        PENDENTI.put(player.getName(), r);
+      }
+      return new ProPurchaseOrders(
+          base.map(b -> "sbarco_uk + " + b.label()).orElse("sbarco_uk"),
+          base.map(ProPurchaseOrders::mix).orElse(List.of()),
+          List.copyOf(all),
+          c.piazzamento(),
+          base.map(ProPurchaseOrders::stagingTerritories).orElse(List.of()),
+          Math.max(turn.get().quota(), base.map(ProPurchaseOrders::minimumShare).orElse(0.0)));
+    }
     // SPIAGGIA COMUNE: more until the force for the joint landing is ready
     final double quota = SpiaggiaComune.quotaInglese(data, player, c.quota());
     // AEREI SULLA SPIAGGIA: and the fighters that will land on the beach
@@ -122,7 +151,7 @@ public final class QuotaOvestUk {
     final int west = (int) Math.floor(pus * quota / 100);
     final int fighters =
         home != null
-                && AereiSpiaggia.attiva(data, player)
+                && AereiSpiaggia.compra(data, player)
                 && SpiaggiaComune.preparaInglesi(data, player)
             ? AereiSpiaggia.daComprare(
                 AereiSpiaggia.vicini(data, player, home),
@@ -148,7 +177,9 @@ public final class QuotaOvestUk {
             c.truppePerTrasporto(),
             costs.getOrDefault("transport", 0),
             c.truppe().stream().map(t -> costs.getOrDefault(t, 0)).toList());
-    final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
+    // SBARCO UK: first the troops in the factory of the beach (switch off: nothing)
+    final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>(africa);
+    mandatory.addAll(SbarcoUk.allaSpiaggia(data, player));
     if (fighters > 0) {
       mandatory.add(
           new ProPurchaseOrders.Mandatory(

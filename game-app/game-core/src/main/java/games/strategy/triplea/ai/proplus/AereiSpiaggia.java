@@ -18,6 +18,7 @@ import games.strategy.triplea.ai.pro.logging.ProLogger;
 import games.strategy.triplea.ai.pro.util.ProMatches;
 import games.strategy.triplea.ai.pro.util.ProOddsCalculator;
 import games.strategy.triplea.attachments.TerritoryAttachment;
+import games.strategy.triplea.delegate.AbstractMoveDelegate;
 import games.strategy.triplea.delegate.Matches;
 import games.strategy.triplea.delegate.remote.IMoveDelegate;
 import java.io.IOException;
@@ -115,8 +116,35 @@ public final class AereiSpiaggia {
   static boolean attiva(@Nullable final GameState data, @Nullable final GamePlayer player) {
     return data != null
         && player != null
-        && Config.get().nazioni().contains(player.getName())
+        && (compra(data, player)
+            // SBARCO UK: the USA's planes too, on the beach the UK took the round before
+            || (SbarcoUk.acceso(data, player)
+                && (Config.get().nazioni().contains(player.getName())
+                    || player.getName().equals(Config.get().usa()))));
+  }
+
+  /** The switch of this rule is on: the nation also buys the fighters. */
+  static boolean compra(final GameState data, final GamePlayer player) {
+    return Config.get().nazioni().contains(player.getName())
         && TrasportiUsa.acceso(data, player, StrategaInterruttori.AEREI_SPIAGGIA);
+  }
+
+  /** {@code nation} moves after {@code player} in the round. */
+  private static boolean dopo(
+      final GameState data, final GamePlayer player, final GamePlayer nation) {
+    int mine = -1;
+    int theirs = -1;
+    int i = 0;
+    for (final var step : data.getSequence().getSteps()) {
+      if (mine < 0 && player.equals(step.getPlayerId())) {
+        mine = i;
+      }
+      if (theirs < 0 && nation.equals(step.getPlayerId())) {
+        theirs = i;
+      }
+      i++;
+    }
+    return theirs > mine;
   }
 
   // ======================================================================== planes
@@ -187,6 +215,7 @@ public final class AereiSpiaggia {
     final Territory home =
         data.getMap().getTerritoryOrNull(QuotaOvestUk.Config.get().casa().get(0));
     if (home == null
+        || player.getName().equals(Config.get().usa())
         || !SpiaggiaComune.inPreparazione(data, player)
         || !(home.isOwnedBy(player) || player.isAllied(home.getOwner()))) {
       return Set.of();
@@ -240,13 +269,20 @@ public final class AereiSpiaggia {
       final ProData proData, final ProOddsCalculator calc, final Territory t) {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
-    if (!player.getName().equals(Config.get().usa())) {
+    final boolean uk =
+        SbarcoUk.acceso(data, player)
+            && player.getName().equals(SpiaggiaComune.Config.get().regnoUnito());
+    if (!player.getName().equals(Config.get().usa()) && !uk) {
       return List.of();
     }
     final List<Unit> out = new ArrayList<>();
     for (final String n : Config.get().nazioni()) {
       final GamePlayer nation = data.getPlayerList().getPlayerId(n);
-      if (nation == null || !player.isAllied(nation) || !attiva(data, nation)) {
+      if (nation == null
+          || nation.equals(player)
+          || !player.isAllied(nation)
+          || !attiva(data, nation)
+          || (uk && !dopo(data, player, nation))) {
         continue;
       }
       final Set<Unit> reach = inPortata(data, nation, t, true).keySet();
@@ -331,6 +367,8 @@ public final class AereiSpiaggia {
         Comparator.<Territory>comparingDouble(value::get)
             .reversed()
             .thenComparing(Territory::getName));
+    // no plane lands where its own nation conquered this turn
+    order.removeIf(t -> AbstractMoveDelegate.getBattleTracker(data).wasConquered(t));
     final Set<Unit> used = new LinkedHashSet<>();
     if (!order.isEmpty()) {
       used.addAll(perLaCapitale(proData, calc, player));

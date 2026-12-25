@@ -243,6 +243,8 @@ public final class AvanzataMassa {
         SbarcoConcentrato.bersaglioValido(player, t)
             ? SbarcoConcentrato.valore(proData, player, t)
             : 0;
+    // FRONTE RUSSO: the way to the eastern ally (switch off: 0)
+    v += FronteRusso.premio(proData.getData(), player, t);
     for (final var e : RinforzoATerra.vicini(proData.getData(), t, c.passiObiettivo()).entrySet()) {
       if (SbarcoConcentrato.bersaglioValido(player, e.getKey())) {
         v +=
@@ -254,9 +256,9 @@ public final class AvanzataMassa {
   }
 
   /** The enemy's answer on {@code t} against {@code def}: retake % and its price %. */
-  private record Risposta(double ripresa, double costo, int unita) {}
+  record Risposta(double ripresa, double costo, int unita) {}
 
-  private static Risposta risposta(
+  static Risposta risposta(
       final ProData proData,
       final ProOddsCalculator calc,
       final Territory t,
@@ -339,8 +341,10 @@ public final class AvanzataMassa {
         if (!SbarcoConcentrato.bersaglioValido(player, t)) {
           continue;
         }
-        final Map<Unit, Route> f = forza(proData, t, busy, c);
-        if (f.size() < c.forzaMinima()) {
+        // FRONTE RUSSO: a smaller force without a guard (switch off: the same)
+        final Config ct = FronteRusso.adatta(data, player, t, c);
+        final Map<Unit, Route> f = forza(proData, t, busy, ct);
+        if (f.size() < ct.forzaMinima()) {
           continue;
         }
         final double v = valore(proData, t, c);
