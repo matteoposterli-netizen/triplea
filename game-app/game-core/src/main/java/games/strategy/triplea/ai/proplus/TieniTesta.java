@@ -155,7 +155,7 @@ public final class TieniTesta {
   }
 
   /** The bridgeheads with own or allied landed troops, with the value of the targets near them. */
-  private static Map<Territory, Double> teste(final ProData proData, final Config c) {
+  static Map<Territory, Double> teste(final ProData proData, final Config c) {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     final Map<Territory, Double> value = new LinkedHashMap<>();

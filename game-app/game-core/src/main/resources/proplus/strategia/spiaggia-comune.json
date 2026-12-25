@@ -1,0 +1,52 @@
+{
+  "descrizione": "Spiaggia comune (25/12, Matteo). Interruttori spiaggia_r5 e spiaggia_r6, spenti, in nessuna casella (se accesi insieme vale il round piu' alto). Appuntamento tra USA e Regno Unito: fino al round indicato gli USA non sbarcano e raccolgono le truppe a bordo, gli inglesi comprano di piu' per l'ovest e tengono a casa truppe e trasporti. Dal round indicato gli USA sbarcano quando la spiaggia tiene, contando chi arriva dopo di loro, e gli inglesi li raggiungono nello stesso round (sbarco_comune). Il posto lo sceglie l'AI.",
+  "usa": {
+    "valore": "Americans",
+    "perche": "chi sbarca per primo"
+  },
+  "regno_unito": {
+    "valore": "British",
+    "perche": "chi raggiunge lo sbarco nello stesso round"
+  },
+  "round": {
+    "valore": {
+      "spiaggia_r5": 5,
+      "spiaggia_r6": 6
+    },
+    "perche": "le due prove chieste da Matteo"
+  },
+  "parametri": {
+    "dal_round": {
+      "valore": 2,
+      "perche": "nel primo turno gli inglesi pensano alla capitale e alla flotta"
+    },
+    "attesa_dopo": {
+      "valore": 2,
+      "perche": "se gli USA non sbarcano entro 2 round dall'appuntamento gli inglesi tornano liberi"
+    },
+    "quota_preparazione": {
+      "valore": 80,
+      "perche": "percento dei PU inglesi per l'ovest finche' mancano truppe o trasporti; poi la quota di quota_ovest_uk"
+    },
+    "truppe_obiettivo": {
+      "valore": 12,
+      "perche": "stima del 25/12: con 8 inglesi oltre ai 9-11 USA regge circa meta' delle spiagge, con 12 quasi tutte"
+    },
+    "trasporti_obiettivo": {
+      "valore": 6,
+      "perche": "due truppe per trasporto"
+    },
+    "passi_mare": {
+      "valore": 4,
+      "perche": "i trasporti a due turni da casa: il Canada si', il Mediterraneo orientale e l'India no. Con 2 (prova sul PC del 25/12) i trasporti nuovi piazzati in Canada non contavano: 6 trasporti e nessuna truppa comprati in due round"
+    },
+    "unita_minime_sbarco": {
+      "valore": 4,
+      "perche": "uno sbarco USA vero, non un'isola"
+    },
+    "soglia_rischio": {
+      "valore": 40,
+      "perche": "come la spola: i trasporti restano fermi solo dove il nemico li batte al massimo il 40%"
+    }
+  }
+}

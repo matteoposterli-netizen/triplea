@@ -153,6 +153,8 @@ public final class RegistroDecisioni {
           "quota_ovest_uk",
           "sbarco_comune",
           "tieni_testa",
+          "spiaggia_comune",
+          "aerei_spiaggia",
           "avanzata_massa");
 
   /** The closed list of reason codes. */
@@ -295,6 +297,12 @@ public final class RegistroDecisioni {
           "FRONTE_COMUNE_ACQUISTI_UK",
           "FRONTE_COMUNE_SCORTA",
           "FRONTE_COMUNE_SCORTA_NESSUNA",
+          // SPIAGGIA COMUNE, AEREI SULLA SPIAGGIA
+          "SPIAGGIA_COMUNE_ATTESA",
+          "SPIAGGIA_COMUNE_PREPARA",
+          "AEREI_SPIAGGIA_RISERVA",
+          "AEREI_SPIAGGIA_ATTERRATI",
+          "AEREI_SPIAGGIA_NESSUNO",
           // TIENI TESTA
           "TIENI_TESTA_RISERVA",
           "TIENI_TESTA_ALIMENTATA",

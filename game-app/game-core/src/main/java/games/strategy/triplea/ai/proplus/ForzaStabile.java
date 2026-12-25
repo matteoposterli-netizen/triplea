@@ -491,7 +491,7 @@ public final class ForzaStabile {
     return movement <= 0 ? Integer.MAX_VALUE : Math.max(1, (steps + movement - 1) / movement);
   }
 
-  private static Set<Territory> porti(final GameState data, final List<String> casa) {
+  static Set<Territory> porti(final GameState data, final List<String> casa) {
     final Set<Territory> ports = new LinkedHashSet<>();
     for (final String name : casa) {
       final Territory t = data.getMap().getTerritoryOrNull(name);

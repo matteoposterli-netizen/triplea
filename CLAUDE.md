@@ -8473,3 +8473,11 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   `trasporti_ritorno_usa` corretta (TN): coda in costa 7,5 -> 5,6 (provato), caricate e truppe in Europa uguali, vittorie 5 -> 6: nessun effetto
   misurato; Matteo la vuole nella casella (24/12, conto esatto): dentro `porto_truppe_usa`. MB (run di b2d9784) gira ancora senza.
   Con tutte le leve le vittorie alleate (5-7 su 30) non superano quelle della sola leva USA (10 su 30, FV).
+- SPIAGGIA COMUNE (25/12, Matteo), leve `spiaggia_r5` e `spiaggia_r6`, spente, in nessuna casella (`SpiaggiaComune`, `spiaggia-comune.json`; accese insieme vale il round piu' alto). Prima del round
+  dell'appuntamento gli USA non sbarcano (`SbarcoConcentrato.combattimento`: niente sbarchi in forza ne' dopo l'attesa, resta il raduno); gli inglesi dal round 2 portano la quota ovest dal 50 all'80%
+  finche' non hanno 12 truppe e 6 trasporti e tengono a casa truppe e trasporti entro 4 zone (`tenute`, ids in `st.comuni`; `versoCasa`: tornano per zone sicure, i vuoti accanto a truppe oltremare restano alla spola, che li carica). La preparazione finisce quando gli USA
+  sbarcano almeno 4 unita' o 2 round dopo la data. Richiede `quota_ovest_uk` e `sbarco_comune`. Righe `SPIAGGIA_COMUNE_ATTESA` / `_PREPARA`.
+- AEREI SULLA SPIAGGIA (25/12, Matteo), leva `aerei_spiaggia`, spenta, in nessuna casella (`AereiSpiaggia`, `aerei-spiaggia.json`), UK e Francia. Prima: `ReteSbarchi.rinforzi` e `TieniTesta` non contano
+  aerei; gli inglesi ne hanno 2-3, nei round 2-3 in Canada, Islanda, Congo. Ora: gli USA contano caccia e tattici alleati che arrivano (`previsti`, solo se le truppe non bastano); nel combattimento il
+  minimo che fa reggere la testa resta fuori da Hard (`riserva`); nel non combattimento atterrano; con la spiaggia comune in preparazione aspettano a casa e il UK compra 1 caccia per turno fino a 4.
+  Monitor: `round[].aerei` (posizioni e attacchi di USA, UK, Francia). Prove S5 / S6 / SA contro SP (run 51753098885), semi 5529-5558.

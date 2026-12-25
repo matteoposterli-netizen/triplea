@@ -516,6 +516,8 @@ public final class PonteConcentrato {
     final double after = win(proData, calc, t, att, defAfter, bombard);
     row.addProperty("contrattacco_nazione", att.isEmpty() ? "-" : att.get(0).getOwner().getName());
     row.addProperty("unita_asse_in_portata", att.size());
+    row.add("asse_per_tipo", TrasportiProtetti.perTipo(att));
+    row.add("arrivi_per_tipo", TrasportiProtetti.perTipo(cargo));
     row.addProperty("difensori_alleati", def.size());
     row.addProperty("unita_proprie_che_possono_arrivare", cargo.size());
     row.addProperty("vittoria_asse_prima", AlleatiR5.round1(before));

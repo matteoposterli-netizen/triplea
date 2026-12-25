@@ -141,6 +141,7 @@ final class Monitor {
   private final MonitorForti forti;
   private final MonitorPv1 pv1;
   private final MonitorUsaPorto usaPorto;
+  private final MonitorAerei aerei;
 
   private int lastRound;
 
@@ -233,6 +234,7 @@ final class Monitor {
     this.forti = new MonitorForti(data);
     this.pv1 = new MonitorPv1(data);
     this.usaPorto = new MonitorUsaPorto(data, this::costs);
+    this.aerei = new MonitorAerei(data);
     // reverse name order: Axis before Allies, as in the plans (Asse / Alleati)
     final List<String> names = new ArrayList<>(ProPlusSettings.configurableAlliances(data));
     names.sort(Comparator.reverseOrder());
@@ -275,6 +277,7 @@ final class Monitor {
     p2.beforeStep(runningStep, runningPlayer);
     p5.beforeStep(runningStep, runningPlayer);
     usaPorto.beforeStep(runningStep, runningPlayer);
+    aerei.beforeStep(runningStep, runningPlayer);
     p7.beforeStep(runningStep, runningPlayer, data.getSequence().getRound());
     p13.beforeStep(runningStep, runningPlayer);
     if (GameStep.isBattleStepName(runningStep)) {
@@ -348,6 +351,7 @@ final class Monitor {
     p4.afterStep(runningStep, runningPlayer, lastRound);
     p5.afterStep(runningStep, runningPlayer, lastRound);
     usaPorto.afterStep(runningStep, runningPlayer, lastRound);
+    aerei.afterStep(runningStep, runningPlayer, lastRound);
     p6.afterStep(runningStep, runningPlayer, lastRound);
     p7.afterStep(runningStep, runningPlayer, lastRound);
     p12.afterStep(lastRound);
@@ -1201,6 +1205,8 @@ final class Monitor {
       json.add("pv1", pv1.snapshot());
       // step P15 (1.3): the US port at the end of the US place step, the fleet zones bought
       json.add("p15usa", usaPorto.snapshot(round));
+      // SPIAGGIA COMUNE: where the planes of the western Allies are and where they attacked
+      json.add("aerei", aerei.snapshot(round));
       // step P16: Germans in the east (fast ones), Russians, the West, the wars on Russia
       json.add("p16", p16.snapshot());
       // step ALLEATI FORTI: Novgorod, Norway, Allied raids on Germany, bombers, factory damage

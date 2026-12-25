@@ -340,7 +340,7 @@ public final class ReteSbarchi {
     return out;
   }
 
-  private static boolean combattente(final Unit u) {
+  static boolean combattente(final Unit u) {
     return Matches.unitIsLand().test(u)
         && Matches.unitIsNotInfrastructure().test(u)
         && u.getUnitAttachment().getAttack(u.getOwner()) > 0;
@@ -626,6 +626,17 @@ public final class ReteSbarchi {
           hold.addAll(uk);
           back = PonteConcentrato.contrattacco(proData, calc, t, hold, axis, row)[1];
           row.addProperty("rinforzi", uk.size());
+          // AEREI SULLA SPIAGGIA: the allied planes that land there before the enemy moves, only
+          // where the troops alone do not hold
+          if (back > (imp ? holdMax : minori)) {
+            final List<Unit> planes = AereiSpiaggia.previsti(proData, calc, t);
+            if (!planes.isEmpty()) {
+              row.addProperty("ripresa_senza_aerei_pct", AlleatiR5.round1(back));
+              row.add("aerei_alleati", TrasportiProtetti.perTipo(planes));
+              hold.addAll(planes);
+              back = PonteConcentrato.contrattacco(proData, calc, t, hold, axis, row)[1];
+            }
+          }
         }
       }
       // FORZA STABILE: no landing the Axis retakes at once, but for a capital; every landing, the

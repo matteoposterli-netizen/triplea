@@ -127,6 +127,10 @@ import java.util.Optional;
  *   <li>{@link #SBARCO_PRESTO} (25/12: OFF, in no box): the loaded force gathers in a zone it
  *       reaches this turn with its escort, and after the wait does not land far from the important
  *       targets ({@link SbarcoPresto}).
+ *   <li>{@link #SPIAGGIA_R5}, {@link #SPIAGGIA_R6} (25/12: OFF, in no box): USA and UK land in the
+ *       same round, 5 or 6; before it they get ready ({@link SpiaggiaComune});
+ *   <li>{@link #AEREI_SPIAGGIA} (25/12: OFF, in no box): British and French planes land on the
+ *       beachheads and the USA count them ({@link AereiSpiaggia}).
  *   <li>{@link #TIENI_TESTA} (24/12: OFF, in no box): USA and UK hold and feed the bridgeheads they
  *       took ({@link TieniTesta}).
  *   <li>{@link #SBARCO_COMUNE} (24/12: OFF, in no box): the UK keeps troops and ships for the USA's
@@ -209,7 +213,10 @@ public enum StrategaInterruttori {
   TRASPORTI_RITORNO_USA("trasporti_ritorno_usa", false),
   PORTO_SICURO_USA("porto_sicuro_usa", false),
   AVANZATA_MASSA("avanzata_massa", false),
-  SBARCO_PRESTO("sbarco_presto", false);
+  SBARCO_PRESTO("sbarco_presto", false),
+  SPIAGGIA_R5("spiaggia_r5", false),
+  SPIAGGIA_R6("spiaggia_r6", false),
+  AEREI_SPIAGGIA("aerei_spiaggia", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

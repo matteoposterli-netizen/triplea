@@ -3,8 +3,10 @@ package games.strategy.triplea.ai.proplus;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.GameState;
+import games.strategy.engine.data.Territory;
 import games.strategy.triplea.ai.pro.ProData;
 import games.strategy.triplea.ai.pro.ProPurchaseOrders;
 import games.strategy.triplea.ai.pro.logging.ProLogger;
@@ -97,7 +99,7 @@ public final class QuotaOvestUk {
   /** The western share first, then {@code base}'s orders; {@code base} unchanged when off. */
   public static Optional<ProPurchaseOrders> ordini(
       final ProData proData, final Optional<ProPurchaseOrders> base) {
-    final GameState data = proData.getData();
+    final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     try {
       return attiva(data, player) ? Optional.of(ordini(data, player, base)) : base;
@@ -108,16 +110,36 @@ public final class QuotaOvestUk {
   }
 
   static ProPurchaseOrders ordini(
-      final GameState data, final GamePlayer player, final Optional<ProPurchaseOrders> base) {
+      final GameData data, final GamePlayer player, final Optional<ProPurchaseOrders> base) {
     final Config c = Config.get();
     final Map<String, Integer> costs = Impegno.costiAcquisto(data, player);
     final int pus = player.getResources().getQuantity("PUs");
-    final int share = (int) Math.floor(pus * c.quota() / 100);
+    // SPIAGGIA COMUNE: more until the force for the joint landing is ready
+    final double quota = SpiaggiaComune.quotaInglese(data, player, c.quota());
+    // AEREI SULLA SPIAGGIA: and the fighters that will land on the beach
+    final Territory home = data.getMap().getTerritoryOrNull(c.casa().get(0));
+    final int fighterCost = costs.getOrDefault("fighter", 0);
+    final int west = (int) Math.floor(pus * quota / 100);
+    final int fighters =
+        home != null
+                && AereiSpiaggia.attiva(data, player)
+                && SpiaggiaComune.preparaInglesi(data, player)
+            ? AereiSpiaggia.daComprare(
+                AereiSpiaggia.vicini(data, player, home),
+                west,
+                fighterCost,
+                AereiSpiaggia.Config.get())
+            : 0;
+    final int share = west - fighters * fighterCost;
     final int waiting =
         Math.max(
             0,
             ForzaStabile.truppeInCosta(data, player, c.casa(), c.distanzaCasa()) - c.guarnigione());
-    final int ships = ForzaStabile.trasportiVicini(data, player, c.casa());
+    // SPIAGGIA COMUNE: with those on their way home, or it would buy ships and no troops
+    final int ships =
+        Math.max(
+            ForzaStabile.trasportiVicini(data, player, c.casa()),
+            SpiaggiaComune.inArrivo(data, player));
     final ForzaStabile.Coppie pairs =
         ForzaStabile.coppie(
             share,
@@ -127,6 +149,11 @@ public final class QuotaOvestUk {
             costs.getOrDefault("transport", 0),
             c.truppe().stream().map(t -> costs.getOrDefault(t, 0)).toList());
     final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
+    if (fighters > 0) {
+      mandatory.add(
+          new ProPurchaseOrders.Mandatory(
+              "aerei_spiaggia", List.of("fighter"), fighters, c.casa().get(0)));
+    }
     if (pairs.truppe() > 0) {
       mandatory.add(
           new ProPurchaseOrders.Mandatory(
@@ -140,7 +167,9 @@ public final class QuotaOvestUk {
     base.ifPresent(b -> mandatory.addAll(b.mandatory()));
     final JsonObject row = new JsonObject();
     row.addProperty("pu", pus);
-    row.addProperty("pu_ovest", share);
+    row.addProperty("pu_ovest", west);
+    row.addProperty("quota_pct", quota);
+    row.addProperty("caccia_ordinati", fighters);
     row.addProperty("truppe_in_attesa", waiting);
     row.addProperty("trasporti_in_tempo", ships);
     row.addProperty("truppe_londra", pairs.truppe());
@@ -154,7 +183,7 @@ public final class QuotaOvestUk {
         List.copyOf(mandatory),
         c.piazzamento(),
         base.map(ProPurchaseOrders::stagingTerritories).orElse(List.of()),
-        Math.max(c.quota(), base.map(ProPurchaseOrders::minimumShare).orElse(0.0)));
+        Math.max(quota, base.map(ProPurchaseOrders::minimumShare).orElse(0.0)));
   }
 
   /** Writes the turn's purchase row on the real game. */

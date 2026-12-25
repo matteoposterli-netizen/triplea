@@ -1,0 +1,43 @@
+{
+  "descrizione": "Aerei sulla spiaggia (25/12, Matteo). Interruttore aerei_spiaggia, spento, in nessuna casella. Regno Unito e Francia muovono dopo gli USA e prima della Germania: i loro caccia e bombardieri tattici possono atterrare su un territorio che gli USA hanno appena preso. Gli USA li contano quando stimano se la spiaggia tiene; nel loro turno le due nazioni li tengono da parte e li fanno atterrare li', il minor numero che basta. A casa restano gli aerei che servono alla capitale. Mentre si prepara lo sbarco comune gli aerei aspettano a casa e gli inglesi comprano caccia fino all'obiettivo.",
+  "usa": {
+    "valore": "Americans",
+    "perche": "chi sbarca per primo"
+  },
+  "nazioni": {
+    "valore": [
+      "British",
+      "French"
+    ],
+    "perche": "le nazioni che muovono dopo gli USA e prima dell'Asse"
+  },
+  "parametri": {
+    "tipi": {
+      "valore": [
+        "fighter",
+        "tactical_bomber"
+      ],
+      "perche": "difendono a 4 e a 3; il bombardiere difende a 1 e resta fuori"
+    },
+    "soglia_tenuta": {
+      "valore": 50,
+      "perche": "come la rete di sbarchi e tieni_testa"
+    },
+    "soglia_capitale": {
+      "valore": 20,
+      "perche": "gli aerei nella capitale partono solo se senza di loro l'Asse la prende al massimo il 20% delle volte"
+    },
+    "teste_massime": {
+      "valore": 3,
+      "perche": "tempo di calcolo; le altre valgono meno"
+    },
+    "aerei_obiettivo": {
+      "valore": 4,
+      "perche": "stima del 25/12: 4 caccia su una spiaggia valgono circa 6-7 truppe; con 18 unita' dell'Asse in portata e 18 truppe alleate la ripresa scende dal 64% al 2%. Oggi gli inglesi ne hanno 2-3, spesso in Canada o in Islanda"
+    },
+    "acquisti_per_turno": {
+      "valore": 1,
+      "perche": "un caccia costa 10 PU su circa 30: il resto serve per truppe e trasporti"
+    }
+  }
+}

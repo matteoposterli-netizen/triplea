@@ -519,6 +519,11 @@ public final class DifesaAerea {
    * first, never from another threatened factory's share). Returns the units to hold.
    */
   public static Set<Unit> posiziona(final ProData proData, final IMoveDelegate del) {
+    return posiziona(proData, del, Set.of());
+  }
+
+  /** {@code busy}: planes with another task this turn. */
+  static Set<Unit> posiziona(final ProData proData, final IMoveDelegate del, final Set<Unit> busy) {
     final Set<Unit> held = new LinkedHashSet<>();
     final GameState data = proData.getData();
     final GamePlayer player = proData.getPlayer();
@@ -551,7 +556,7 @@ public final class DifesaAerea {
             continue;
           }
           for (final Unit u : propri(x, player, c)) {
-            if (!held.contains(u) && u.getMovementLeft().signum() > 0) {
+            if (!held.contains(u) && !busy.contains(u) && u.getMovementLeft().signum() > 0) {
               candidates.add(u);
               at.put(u, x);
             }

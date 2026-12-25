@@ -269,6 +269,7 @@ public class ProPlusAi extends ProAi {
       playConcentratedLanding(moveDel, data, player);
       playItalyLanding(moveDel, data, player);
       playTaranto(moveDel, data, player);
+      reserveBeachPlanes(data, player);
     }
     if (nonCombat) {
       playLevers(moveDel, data, player);
@@ -846,6 +847,18 @@ public class ProPlusAi extends ProAi {
         ProLogger.warn(LOG_PREFIX + "sbarco comune failed: " + e);
       }
     }
+    // SPIAGGIA COMUNE: what waits for the joint landing stays at home (switches off: nothing)
+    if (SpiaggiaComune.preparaInglesi(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(SpiaggiaComune.tenute(getProData(), getCalc(), tuning.p6a(), moveDel));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "spiaggia comune failed: " + e);
+      }
+    }
     // AVANZATA IN MASSA: the troops left behind join the force that has advanced (switch off:
     // nothing)
     if (AvanzataMassa.attiva(data, player)) {
@@ -1029,13 +1042,28 @@ public class ProPlusAi extends ProAi {
         ProLogger.warn(LOG_PREFIX + "Alleati forti, fortress failed: " + e);
       }
     }
+    // AEREI SULLA SPIAGGIA: the planes land on the beachheads that hold with them, after the troops
+    // (switch off: nothing)
+    final java.util.Set<games.strategy.engine.data.Unit> beach = new java.util.LinkedHashSet<>();
+    if (AereiSpiaggia.attiva(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        beach.addAll(AereiSpiaggia.nonCombattimento(getProData(), getCalc(), moveDel));
+        held.addAll(beach);
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "aerei spiaggia failed: " + e);
+      }
+    }
     // step DIFESA AEREA: the interceptors at the threatened factories. Switch off: nothing
     if (DifesaAerea.caccia(data, player)) {
       try {
         initializeData();
         prepareData(data);
         initializeData();
-        held.addAll(DifesaAerea.posiziona(getProData(), moveDel));
+        held.addAll(DifesaAerea.posiziona(getProData(), moveDel, beach));
       } catch (final RuntimeException e) {
         ProLogger.warn(LOG_PREFIX + "Difesa aerea, fighters failed: " + e);
       }
@@ -1077,6 +1105,38 @@ public class ProPlusAi extends ProAi {
       CittaPonte.dopoNonCombattimento(getProData(), getCalc(), player);
     } catch (final RuntimeException e) {
       ProLogger.warn(LOG_PREFIX + "P3 register failed: " + e);
+    }
+  }
+
+  /**
+   * AEREI SULLA SPIAGGIA: the planes the beachheads need stay out of Hard's attacks. Nothing with
+   * the switch off.
+   */
+  private void reserveBeachPlanes(final GameData data, final GamePlayer player) {
+    if (!AereiSpiaggia.attiva(data, player)
+        || !(ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning tuning)) {
+      return;
+    }
+    try {
+      initializeData();
+      prepareData(data);
+      attendiCalcolatore(data, player);
+      initializeData();
+      final java.util.Set<games.strategy.engine.data.Unit> keep =
+          new java.util.LinkedHashSet<>(tuning.combatHeldUnits(getProData()));
+      keep.removeIf(u -> !u.isOwnedBy(player) || !data.getUnits().getUnits().contains(u));
+      final java.util.Set<games.strategy.engine.data.Unit> planes =
+          AereiSpiaggia.riserva(
+              getProData(), getCalc(), SbarcoComune.arrivi(data, player, tuning.p6a()));
+      if (!keep.addAll(planes)) {
+        return;
+      }
+      tuning.holdCombat(data, player, keep);
+      if (hasStoredCombatMove()) {
+        forgetStoredCombatMove();
+      }
+    } catch (final RuntimeException e) {
+      ProLogger.warn(LOG_PREFIX + "aerei spiaggia, reserve failed: " + e);
     }
   }
 
@@ -1181,6 +1241,8 @@ public class ProPlusAi extends ProAi {
       final java.util.Set<games.strategy.engine.data.Unit> joint =
           new java.util.LinkedHashSet<>(
               SbarcoComune.riserva(getProData(), getCalc(), tuning.p6a()));
+      // SPIAGGIA COMUNE: the troops and transports getting ready stay at home (off: nothing)
+      joint.addAll(SpiaggiaComune.tenute(getProData(), getCalc(), tuning.p6a(), null));
       // AVANZATA IN MASSA: the landed force attacks together, before the garrisons are decided
       // (switch off: nothing)
       final java.util.Set<games.strategy.engine.data.Unit> mass =

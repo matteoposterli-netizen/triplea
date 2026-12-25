@@ -427,6 +427,27 @@ public final class SbarcoComune {
     }
   }
 
+  /** The troops kept in the combat move for the ally's landing, by place. */
+  static Map<Territory, List<Unit>> arrivi(
+      final GameData data, final GamePlayer player, final SbarcoConcentrato.Stato st) {
+    if (st.sbarcoComune == null || st.round != data.getSequence().getRound()) {
+      return Map.of();
+    }
+    final Territory t = data.getMap().getTerritoryOrNull(st.sbarcoComune);
+    final List<Unit> out = new ArrayList<>();
+    for (final Territory x : data.getMap().getTerritories()) {
+      if (!x.equals(t)) {
+        out.addAll(
+            x.getMatches(
+                u ->
+                    u.isOwnedBy(player)
+                        && Matches.unitIsLand().test(u)
+                        && st.comuni.contains(u.getId().toString())));
+      }
+    }
+    return Map.of(t, out);
+  }
+
   /** The UK's non-combat move: the escort, then the troops. Returns the units moved. */
   static Set<Unit> nonCombattimento(
       final ProData proData,

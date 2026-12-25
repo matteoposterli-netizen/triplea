@@ -392,11 +392,22 @@ public final class SbarcoConcentrato {
       ctx.addProperty("settore_catena", CatenaSbarchi.settore(data, player).orElse(""));
     }
 
+    // SPIAGGIA COMUNE: before the round of the joint landing the force waits on board
+    final boolean aspetta = SpiaggiaComune.aspettaUsa(data, player);
+    if (aspetta) {
+      IndicazioniP6.registra(
+          data,
+          player,
+          SpiaggiaComune.TIPO,
+          "SPIAGGIA_COMUNE_ATTESA",
+          "si raccoglie la forza a bordo fino al round dello sbarco con gli inglesi",
+          ctx.deepCopy());
+    }
     final Set<Unit> remaining = new LinkedHashSet<>(inReach);
     final JsonArray targets = new JsonArray();
     boolean first = true;
     // 1. landings in force (repeated for the transports left)
-    while (!remaining.isEmpty()) {
+    while (!aspetta && !remaining.isEmpty()) {
       final List<Stima> est = new ArrayList<>();
       for (final var e : ordinati(reach)) {
         final List<Unit> group = gruppo(e.getValue(), remaining);
@@ -506,8 +517,9 @@ public final class SbarcoConcentrato {
     // 2. landings after the wait: the best exchange, exposure included
     final Set<Unit> forced = new LinkedHashSet<>();
     for (final Unit tr : remaining) {
-      if (decisione(true, st.attese.get(f.chiave(tr)), round, cfg.roundDiAttesa())
-          == Decisione.SBARCO_DOPO_ATTESA) {
+      if (!aspetta
+          && decisione(true, st.attese.get(f.chiave(tr)), round, cfg.roundDiAttesa())
+              == Decisione.SBARCO_DOPO_ATTESA) {
         forced.add(tr);
       }
     }

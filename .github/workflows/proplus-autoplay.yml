@@ -323,7 +323,12 @@ jobs:
                   # MB = MA con gli inglesi che raggiungono la forza USA (commit b2d9784)
                   # SP = MB + sbarco_presto (25/12, Matteo): si confronta con MB, stessi semi; in piu' SP ha
                   # trasporti_ritorno_usa, entrata nei consigliati dopo MB (TN: nessun effetto misurato)
-                  catena = [("SP", t + "+sbarco_presto", "Tutte le leve + sbarco presto")]
+                  # S5 / S6 / SA (25/12, Matteo): SP della run 51753098885 + sbarco USA e inglesi nello stesso
+                  # round, 5 o 6; SA = S6 + aerei inglesi e francesi sulla spiaggia; stessi semi
+                  sp = t + "+sbarco_presto"
+                  catena = [("S5", sp + "+spiaggia_r5", "Spiaggia comune al round 5"),
+                            ("S6", sp + "+spiaggia_r6", "Spiaggia comune al round 6"),
+                            ("SA", sp + "+spiaggia_r6+aerei_spiaggia", "Spiaggia comune al round 6 + aerei")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
