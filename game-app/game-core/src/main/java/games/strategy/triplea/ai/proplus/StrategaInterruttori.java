@@ -124,6 +124,9 @@ import java.util.Optional;
  *       warships guard the home port against the enemy ships near it ({@link ForzaStabile});
  *   <li>{@link #AVANZATA_MASSA} (24/12: OFF, in no box): the landed force moves on all together
  *       where it wins and then holds ({@link AvanzataMassa}).
+ *   <li>{@link #SBARCO_PRESTO} (25/12: OFF, in no box): the loaded force gathers in a zone it
+ *       reaches this turn with its escort, and after the wait does not land far from the important
+ *       targets ({@link SbarcoPresto}).
  *   <li>{@link #TIENI_TESTA} (24/12: OFF, in no box): USA and UK hold and feed the bridgeheads they
  *       took ({@link TieniTesta}).
  *   <li>{@link #SBARCO_COMUNE} (24/12: OFF, in no box): the UK keeps troops and ships for the USA's
@@ -205,7 +208,8 @@ public enum StrategaInterruttori {
   FANTERIA_CARRI_USA("fanteria_carri_usa", false),
   TRASPORTI_RITORNO_USA("trasporti_ritorno_usa", false),
   PORTO_SICURO_USA("porto_sicuro_usa", false),
-  AVANZATA_MASSA("avanzata_massa", false);
+  AVANZATA_MASSA("avanzata_massa", false),
+  SBARCO_PRESTO("sbarco_presto", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

@@ -1,0 +1,17 @@
+{
+  "descrizione": "Sbarco presto (25/12, Matteo). Interruttore sbarco_presto, spento, in nessuna casella. Toglie le due perdite di tempo prima del primo sbarco: la flotta carica ferma in porto perche' la zona di raduno scelta e' a due turni e le tappe, lette senza la scorta, sembrano tutte rischiose; lo sbarco dopo l'attesa lontano da ogni bersaglio importante (Nord Africa, Norvegia). Il posto lo sceglie sempre l'AI.",
+  "nazioni": {
+    "valore": ["Americans", "British"],
+    "perche": "le due nazioni che sbarcano"
+  },
+  "parametri": {
+    "quota_in_portata": {
+      "valore": 0.5,
+      "perche": "la tappa vale se almeno meta' dei trasporti carichi ci arriva in questo turno: la forza resta unita"
+    },
+    "zone_valutate": {
+      "valore": 8,
+      "perche": "tempo di calcolo: le zone in portata di cui si stima la minaccia, dalla piu' utile"
+    }
+  }
+}

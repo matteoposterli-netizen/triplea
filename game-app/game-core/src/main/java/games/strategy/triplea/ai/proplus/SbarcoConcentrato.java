@@ -579,7 +579,9 @@ public final class SbarcoConcentrato {
           }
           // step PRESSIONE A OVEST (rete_pesata): also after the longest wait only important
           // targets or territories with weighted network value (no landing far from every key)
-          if (PressioneOvest.pesata(data, player)) {
+          // SBARCO PRESTO: the same before the longest wait (no detour to Africa or Norway)
+          if (PressioneOvest.pesata(data, player)
+              || (!longWait && SbarcoPresto.attiva(data, player))) {
             est.removeIf(
                 s -> {
                   final Territory tt = data.getMap().getTerritoryOrNull(s.bersaglio());
@@ -1019,7 +1021,11 @@ public final class SbarcoConcentrato {
       }
     }
     final Set<Territory> threatened = new LinkedHashSet<>(unloadZones);
-    gather.ifPresent(r -> threatened.addAll(r.candidate()));
+    gather.ifPresent(
+        r -> {
+          threatened.addAll(r.candidate());
+          threatened.addAll(r.vicine());
+        });
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
     if (!threatened.isEmpty()) {
       tm.populateEnemyAttackOptionsOfEveryEnemy(threatened, threatened);
@@ -1081,6 +1087,10 @@ public final class SbarcoConcentrato {
       final JsonObject row = new JsonObject();
       row.addProperty("zona", z.getName());
       row.addProperty("bersaglio_vicino", r.bersaglio().getOrDefault(z, "-"));
+      if (!r.vicine().isEmpty() && !r.candidate().isEmpty()) {
+        row.addProperty("sbarco_presto_tappa", r.vicine().contains(z));
+        row.addProperty("zona_piu_utile", r.candidate().get(0).getName());
+      }
       if (atBase) {
         st.ovest.base = z.getName();
         row.addProperty("base_pressione", true);
@@ -1721,7 +1731,13 @@ public final class SbarcoConcentrato {
    * The gathering: the attack positions (sea zones without enemies from which an unload zone of a
    * valid target is reachable next turn) the force can reach, best first, with the nearest target.
    */
-  record Raduno(List<Territory> candidate, Map<Territory, String> bersaglio) {}
+  /** {@code vicine}: SBARCO PRESTO, the zones the force reaches this turn (empty: rule off). */
+  record Raduno(
+      List<Territory> candidate, Map<Territory, String> bersaglio, List<Territory> vicine) {
+    Raduno(final List<Territory> candidate, final Map<Territory, String> bersaglio) {
+      this(candidate, bersaglio, List.of());
+    }
+  }
 
   private static Optional<Raduno> raduno(
       final ProData proData,
@@ -1742,6 +1758,9 @@ public final class SbarcoConcentrato {
     // the attack positions and their best target (Hard's value)
     final Map<Territory, Double> value = new HashMap<>();
     final Map<Territory, String> target = new HashMap<>();
+    // SBARCO PRESTO: per zone, the best target the cargo beats today (TUV)
+    final Map<Territory, Double> beaten = new HashMap<>();
+    final int cargo = tuv(proData, carico(onBoard));
     // step CATENA DI SBARCHI: only toward the sector (all the targets if none is in reach)
     final boolean catena =
         CatenaSbarchi.attiva(data, player)
@@ -1762,10 +1781,18 @@ public final class SbarcoConcentrato {
       if (unload.isEmpty()) {
         continue;
       }
+      final boolean beats =
+          cargo
+              > tuv(
+                  proData,
+                  t.getMatches(Matches.enemyUnit(player).and(Matches.unitIsNotInfrastructure())));
       for (final var e : distanze(data, unload, move + 1, free).entrySet()) {
         // step PORTATA: one zone more from a zone next to a friendly harbour
         if (e.getValue() > move && bonusPorto(data, player, e.getKey(), sample) <= 0) {
           continue;
+        }
+        if (beats && v > 0) {
+          beaten.merge(e.getKey(), v, Math::max);
         }
         if (value.getOrDefault(e.getKey(), -1.0) < v) {
           value.put(e.getKey(), v);
@@ -1845,7 +1872,15 @@ public final class SbarcoConcentrato {
     }
     final List<Territory> top =
         List.copyOf(cands.subList(0, Math.min(cfg.zoneRaduno(), cands.size())));
-    return Optional.of(new Raduno(top, target));
+    final List<Territory> near =
+        SbarcoPresto.attiva(data, player)
+            ? SbarcoPresto.vicine(
+                SbarcoPresto.ordine(cands, beaten),
+                reachNow::get,
+                dist.size(),
+                SbarcoPresto.Config.get())
+            : List.of();
+    return Optional.of(new Raduno(top, target, near));
   }
 
   /**
@@ -1871,7 +1906,11 @@ public final class SbarcoConcentrato {
     final GamePlayer player = proData.getPlayer();
     Territory best = r.candidate().get(0);
     double bestWin = Double.MAX_VALUE;
-    for (final Territory q : r.candidate()) {
+    // SBARCO PRESTO: first the zones the force reaches this turn, if it holds there
+    final List<Territory> order = new ArrayList<>(r.vicine());
+    order.addAll(r.candidate());
+    for (int i = 0; i < order.size(); i++) {
+      final Territory q = order.get(i);
       final List<Unit> att = ForzaSbarco.minaccia(tm, q, enemies);
       final List<Unit> def = new ArrayList<>(onBoard);
       final Set<Unit> busy = new HashSet<>(held);
@@ -1886,7 +1925,7 @@ public final class SbarcoConcentrato {
       if (w <= cfg.sogliaScorta()) {
         return q;
       }
-      if (w < bestWin - 1e-9) {
+      if (i >= r.vicine().size() && w < bestWin - 1e-9) {
         bestWin = w;
         best = q;
       }

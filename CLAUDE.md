@@ -8456,6 +8456,15 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Corretto: AVANZATA_ATTESA, gli inglesi tengono fuori dagli attacchi le truppe che servono alla forza USA e la raggiungono dopo; misura MB contro MA e TC.
   ESITO MB (30 partite, commit b2d9784): posti persi al turno dopo l'avanzata, sui casi con dato: 19 su 85 (MA) -> 8 su 93 (MB); inglesi che attaccano altrove 8 su 12 -> 0 su 7.
   Parigi alleata a R10 24% -> 21% (TC 0%, provato), liberata 57% -> 53%, truppe in Europa uguali, vittorie 7 -> 6: la coordinazione funziona, le vittorie non cambiano.
+- MOSCA DECIDE (24/12, 180 partite FV-MB): Mosca dell'Asse a R10 = 1 vittoria alleata su 86, russa = 41 su 94. Con almeno 10 unita' USA+UK in Europa occidentale a fine R5
+  Mosca cade entro R10 nel 34% (31/90), con meno nel 61% (55/90); russi uguali a R5, tedeschi a est 56 contro 65. Il Cairo cade a R1-2 in 166 su 180 e non decide.
+- SBARCO PRESTO (25/12, Matteo), leva `sbarco_presto`, spenta, in nessuna casella (`SbarcoPresto`, `sbarco-presto.json`), USA e UK. Causa del ritardo (90 partite TC/MA/MB, 41 sotto le
+  10 unita' a R5): in 19 la flotta USA carica e' ferma in porto a R4, perche' `raduno` con la rete ordina le zone per valore e sceglie una zona a due turni (109, 92), e le tappe
+  (`Spola.rischi`) sono lette senza la scorta: tutte rischiose; in 11 la Normandia si prende ma non si tiene e in 8 di queste lo sbarco dopo l'attesa va in Africa o Norvegia.
+  La leva: (1) `Raduno.vicine`: prima le zone che almeno meta' dei carichi raggiunge nel turno, se con la scorta reggono (soglia_scorta), ordinate per il miglior
+  bersaglio che il carico batte oggi (TUV; senza, la flotta andava a 123 e 118, da cui si vede solo la Germania Ovest); se nessuna regge, come prima;
+  (2) prima dell'attesa massima della rete niente sbarco dopo l'attesa su territori senza valore di rete. Nel RADUNO: `sbarco_presto_tappa`, `zona_piu_utile`.
+  Nota: `sbarchi_esposti` (19/12, nei consigliati) per gli USA non ha piu' effetto con `forza_stabile_usa` (`ignore` richiede `!coperti`). Misura: SP contro MB.
   `trasporti_ritorno_usa` corretta (TN): coda in costa 7,5 -> 5,6 (provato), caricate e truppe in Europa uguali, vittorie 5 -> 6: nessun effetto
   misurato; Matteo la vuole nella casella (24/12, conto esatto): dentro `porto_truppe_usa`. MB (run di b2d9784) gira ancora senza.
   Con tutte le leve le vittorie alleate (5-7 su 30) non superano quelle della sola leva USA (10 su 30, FV).
