@@ -8465,6 +8465,11 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   bersaglio che il carico batte oggi (TUV; senza, la flotta andava a 123 e 118, da cui si vede solo la Germania Ovest); se nessuna regge, come prima;
   (2) prima dell'attesa massima della rete niente sbarco dopo l'attesa su territori senza valore di rete. Nel RADUNO: `sbarco_presto_tappa`, `zona_piu_utile`.
   Nota: `sbarchi_esposti` (19/12, nei consigliati) per gli USA non ha piu' effetto con `forza_stabile_usa` (`ignore` richiede `!coperti`). Misura: SP contro MB.
+  ESITO SP (30 partite, commit 6f2fffc, run 51753098885; MB / SP): flotta USA ferma in porto a R4 6 / 0 (provato); sbarchi USA grossi in Africa o Norvegia R4-6 6 / 0; almeno 10
+  unita' a ovest a fine R5 16 / 16 (l'obiettivo NON e' raggiunto); Mosca caduta entro R10 15 / 13, mai caduta 4 / 9, vittorie 6 / 9 (nessuna delle tre provata); trasporti USA persi
+  R8 0,6 / 1,0 (non provato). Primo sbarco grosso (>= 5 unita') SP: 25 a nord (Mosca entro R10 12, vittorie 7), 5 nel Mediterraneo (1, 2).
+  Il blocco si e' spostato: in 7 delle 14 partite SP in ritardo (2 di 14 in MB) la flotta e' davanti alla costa a R5 con 9-11 unita', batte almeno un bersaglio
+  in Europa ma non sbarca perche' da sola non lo terrebbe (Asse in portata 16-28 unita'); inglesi a ovest a R5: 0 in 6 casi su 7. Leva spenta, decide Matteo.
   `trasporti_ritorno_usa` corretta (TN): coda in costa 7,5 -> 5,6 (provato), caricate e truppe in Europa uguali, vittorie 5 -> 6: nessun effetto
   misurato; Matteo la vuole nella casella (24/12, conto esatto): dentro `porto_truppe_usa`. MB (run di b2d9784) gira ancora senza.
   Con tutte le leve le vittorie alleate (5-7 su 30) non superano quelle della sola leva USA (10 su 30, FV).
