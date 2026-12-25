@@ -205,7 +205,14 @@ public final class EgittoUk {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     final Set<Territory> open = new LinkedHashSet<>(List.of(base));
-    open.addAll(data.getMap().getNeighbors(base, Matches.territoryIsLand()));
+    // only the land without enemies is left open: the enemies of a cleared territory do not attack
+    open.addAll(
+        data.getMap()
+            .getNeighbors(
+                base,
+                t ->
+                    !t.isWater()
+                        && t.getUnits().stream().noneMatch(u -> player.isAtWar(u.getOwner()))));
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
     tm.populateEnemyAttackOptionsOfEveryEnemy(List.copyOf(open), List.of(base));
     final ProTerritory max = tm.getEnemyAttackOptions().getMax(base);

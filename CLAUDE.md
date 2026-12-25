@@ -8499,3 +8499,12 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Prove 30 partite: UK (run 51823925387) e AM (run successiva) contro SP (run 51753098885), semi 5529-5558.
   ESITO AM (30 partite, commit 96dc630) contro SP: Egitto alleato a fine R4 24 / 8, ma nessun beneficio: vittorie 4 / 9, Mosca entro R10 17 / 13 (non provati). Tedeschi a est a R6 67 / 56 e a ovest 12 / 21 (provati), USA+UK a ovest a R5 5,6 / 10,4 (provato; UK 0,3 / 4,1).
   USA in Norvegia come primo sbarco in 17 su 30 (15 al R5), Finlandia entro R7 in 10, Carelia o Vyborg al R7 in 5, poi si fermano (`non_regge`): Leningrado non e' liberata. La Norvegia non richiama i tedeschi a ovest. Le due leve sono state misurate solo insieme.
+- SBARCO UK R4, versione 2 (25/12 sera, commit 2c5d70e): Matteo tiene l'Egitto e vuole piu' truppe al R4. `CoperturaUk` (blocco `copertura` di `sbarco-uk.json`): stato preso prima dell'acquisto simulato (`prepara`); porto di Londra
+  che regge, navi comprate solo sulla minaccia reale (al massimo 2 per turno), caccia e navi in patria, trasporti dal Canada se Londra non regge, spiagge africane escluse. Tre versioni, 3 partite sul PC ciascuna: nessuno
+  sbarco al R4. Tolti 9 PU a turno per l'Egitto si comprano circa 2 trasporti per turno e una parte e' affondata: al massimo 3 trasporti pronti, spiaggia ripresa.
+- SBARCO INSIEME (25/12 sera, Matteo), leva `sbarco_insieme_r5`, spenta, in nessuna casella (`SbarcoInsieme`, blocchi `insieme` e `round_insieme` di `sbarco-uk.json`). Ripara `spiaggia_r5`: gli inglesi si preparano come
+  `sbarco_uk_r4` con un turno di trasporti in piu' e non sbarcano da soli; gli USA dal R5 (attesa massima 1 round) sbarcano solo dove la spiaggia regge con le truppe inglesi che seguono nel round. Riga `SBARCO_INSIEME_SPIAGGE`.
+  Richiede quota_ovest_uk, sbarco_comune, tieni_testa. PC, 6 round, semi 5529/5530/5546 (con egitto_uk): inglesi >= 6 unita' nello stesso round 3 su 3 (R5, R6, R5), Normandia alleata a R6 3 su 3, Mosca caduta al R6 nella 5546.
+  I semi non rigiocano la stessa partita: altre 4 partite di prova, sbarco al R5 in 2, nessuno entro R6 in 2 (inglesi con 2-4 unita' pronte, nessuna spiaggia regge: gli USA aspettano).
+  `EgittoUk.presa` corretta: i territori accanto con truppe nemiche non vanno dati per liberati a `populateEnemyAttackOptionsOfEveryEnemy`, altrimenti quelle truppe non contano fra gli attaccanti (guarnigione troppo piccola; valeva anche nella prova AM).
+  Misura: BA / I5 / IE, 80 semi nuovi (5559-5638), esito da scrivere.

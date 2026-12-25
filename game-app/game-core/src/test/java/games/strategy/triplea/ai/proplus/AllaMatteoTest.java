@@ -170,6 +170,27 @@ class AllaMatteoTest extends AbstractClientSettingTestCase {
     assertThat(EgittoUk.ordini(data, uk)).isEmpty();
   }
 
+  @Test
+  void theGarrisonCountsTheEnemiesNextToTheBase() {
+    on("egitto_uk");
+    atWar();
+    final GamePlayer uk = player("British");
+    final Territory base = territory("Egypt");
+    for (final Territory t : data.getMap().getTerritories()) {
+      final List<Unit> axis =
+          t.getMatches(u -> List.of("Italians", "Germans").contains(u.getOwner().getName()));
+      data.performChange(ChangeFactory.removeUnits(t, axis));
+    }
+    final Territory next = territory("Alexandria");
+    data.performChange(ChangeFactory.changeOwner(next, player("Italians")));
+    data.performChange(ChangeFactory.addUnits(next, create("armour", 10, player("Italians"))));
+    data.performChange(ChangeFactory.addUnits(base, create("infantry", 40, uk)));
+    data.performChange(ChangeFactory.addUnits(base, create("factory_minor", 1, uk)));
+    assertThat(EgittoUk.combattimento(proData(uk, 3), calc(), mock(IMoveDelegate.class)))
+        .hasSizeGreaterThanOrEqualTo(10)
+        .hasSizeLessThan(40);
+  }
+
   /** A real game writes the original owners at its start. */
   private void originalOwners() {
     for (final Territory t : data.getMap().getTerritories()) {
