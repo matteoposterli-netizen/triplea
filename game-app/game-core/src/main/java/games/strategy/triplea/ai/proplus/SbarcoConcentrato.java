@@ -579,7 +579,7 @@ public final class SbarcoConcentrato {
           }
           // step PRESSIONE A OVEST (rete_pesata): also after the longest wait only important
           // targets or territories with weighted network value (no landing far from every key)
-          // SBARCO PRESTO: the same before the longest wait (no detour to Africa or Norway)
+          // SBARCO PRESTO: the same before the longest wait (no detour far from every key)
           if (PressioneOvest.pesata(data, player)
               || (!longWait && SbarcoPresto.attiva(data, player))) {
             est.removeIf(
