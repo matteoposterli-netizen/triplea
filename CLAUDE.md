@@ -8497,3 +8497,5 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   `ProTuning.orderedFactory` (vuoto = Hard). ATTENZIONE: l'acquisto di Hard e' pianificato su una copia dopo un turno simulato, dove le truppe si sono gia' mosse: le stime vanno preparate prima (`EgittoUk.prepara`).
   Attenzione anche: Neutral_Axis risulta in guerra con gli Alleati ma non attacca: filtrare con `ProPlusSettings.allianceOf`.
   Prove 30 partite: UK (run 51823925387) e AM (run successiva) contro SP (run 51753098885), semi 5529-5558.
+  ESITO AM (30 partite, commit 96dc630) contro SP: Egitto alleato a fine R4 24 / 8, ma nessun beneficio: vittorie 4 / 9, Mosca entro R10 17 / 13 (non provati). Tedeschi a est a R6 67 / 56 e a ovest 12 / 21 (provati), USA+UK a ovest a R5 5,6 / 10,4 (provato; UK 0,3 / 4,1).
+  USA in Norvegia come primo sbarco in 17 su 30 (15 al R5), Finlandia entro R7 in 10, Carelia o Vyborg al R7 in 5, poi si fermano (`non_regge`): Leningrado non e' liberata. La Norvegia non richiama i tedeschi a ovest. Le due leve sono state misurate solo insieme.
