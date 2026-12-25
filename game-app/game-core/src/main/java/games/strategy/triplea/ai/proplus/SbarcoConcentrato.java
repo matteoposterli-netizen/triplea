@@ -1773,6 +1773,11 @@ public final class SbarcoConcentrato {
       return Optional.empty();
     }
     final GameData data = proData.getData();
+    // SBARCO UK: while it prepares, the loaded transports go to the port of the home
+    final Optional<Territory> casa = CoperturaUk.raduno(data, player);
+    if (casa.isPresent()) {
+      return Optional.of(new Raduno(List.of(casa.get()), Map.of(casa.get(), casa.get().getName())));
+    }
     final Predicate<Territory> free = libera(player);
     final int move =
         onBoard.stream().mapToInt(u -> u.getUnitAttachment().getMovement(player)).min().orElse(0);

@@ -1,6 +1,7 @@
 package games.strategy.triplea.ai.proplus;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import games.strategy.engine.data.GameData;
@@ -66,7 +67,10 @@ public final class SbarcoUk {
       double sogliaScramble,
       String casa,
       Map<Integer, Turno> acquisti,
-      int truppeSpiaggia) {
+      int truppeSpiaggia,
+      Set<String> escluse,
+      String nave,
+      int trasportiDaCoprire) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -96,7 +100,10 @@ public final class SbarcoUk {
                   v(p, "soglia_scramble"),
                   a.get("casa").getAsString(),
                   Map.copyOf(turns),
-                  a.get("truppe_spiaggia").getAsInt());
+                  a.get("truppe_spiaggia").getAsInt(),
+                  Set.copyOf(strings(root.getAsJsonObject("spiagge_escluse").get("valore"))),
+                  root.getAsJsonObject("copertura").get("nave").getAsString(),
+                  root.getAsJsonObject("copertura").get("trasporti_da_coprire").getAsInt());
         } catch (final IOException e) {
           throw new IllegalStateException("File dello sbarco UK non valido: " + e, e);
         }
@@ -105,8 +112,6 @@ public final class SbarcoUk {
     }
 
     private static Turno turno(final JsonObject o) {
-      final List<String> troops = new ArrayList<>();
-      o.getAsJsonArray("truppe").forEach(x -> troops.add(x.getAsString()));
       final Map<String, Integer> far = new LinkedHashMap<>();
       o.getAsJsonObject("altrove")
           .entrySet()
@@ -114,10 +119,16 @@ public final class SbarcoUk {
       return new Turno(
           o.get("quota").getAsDouble(),
           o.get("trasporti").getAsInt(),
-          List.copyOf(troops),
+          strings(o.get("truppe")),
           far,
-          o.get("solo_casa").getAsBoolean(),
-          o.has("porto") ? o.get("porto").getAsString() : null);
+          o.has("porto") ? o.get("porto").getAsString() : null,
+          o.get("navi_massime").getAsInt());
+    }
+
+    private static List<String> strings(final JsonElement e) {
+      final List<String> out = new ArrayList<>();
+      e.getAsJsonArray().forEach(x -> out.add(x.getAsString()));
+      return List.copyOf(out);
     }
 
     private static double v(final JsonObject p, final String key) {
@@ -127,29 +138,40 @@ public final class SbarcoUk {
 
   /**
    * The purchase of a round: the share reserved, the transports near home it gets to, the troops in
-   * order, the infantry of the far factories, whether the ships are built only at home.
+   * order, the infantry of the far factories, the overseas port, the most escorts of the ships that
+   * wait ({@link CoperturaUk}).
    */
   record Turno(
       double quota,
       int trasporti,
       List<String> truppe,
       Map<String, Integer> altrove,
-      boolean soloCasa,
-      @Nullable String porto) {}
+      @Nullable String porto,
+      int naviMassime) {}
 
-  /** The units bought: transports, troops at home (the round's list, then again with the rest). */
-  record Spesa(int trasporti, int truppe) {}
+  /** The units bought: escorts, transports, troops at home (the list, then again with the rest). */
+  record Spesa(int navi, int trasporti, int truppe) {}
 
   /**
-   * The purchase (pure): the transports missing first, then the round's troops; what is left after
-   * the far infantry goes in more troops.
+   * The purchase (pure): the {@code cover} escorts, the transports missing, then the round's
+   * troops; what is left after the far infantry goes in more troops. A negative cover means that no
+   * escort is enough at home: the transports are built in the round's overseas port, or none.
    */
   static Spesa spesa(
-      final int pus, final int ships, final Turno t, final Map<String, Integer> costs) {
+      final int pus,
+      final int ships,
+      final int cover,
+      final Turno t,
+      final Map<String, Integer> costs) {
     final int shipCost = costs.getOrDefault("transport", 0);
-    int left = pus;
+    final int escortCost = costs.getOrDefault(Config.get().nave(), 0);
+    final int escorts = escortCost <= 0 ? 0 : Math.max(0, Math.min(cover, pus / escortCost));
+    int left = pus - escorts * escortCost;
     int transports = 0;
-    while (shipCost > 0 && ships + transports < t.trasporti() && left >= shipCost) {
+    while ((cover >= 0 || t.porto() != null)
+        && shipCost > 0
+        && ships + transports < t.trasporti()
+        && left >= shipCost) {
       transports++;
       left -= shipCost;
     }
@@ -166,7 +188,7 @@ public final class SbarcoUk {
       left -= cost;
       troops++;
     }
-    return new Spesa(transports, troops);
+    return new Spesa(escorts, transports, troops);
   }
 
   /** The round's purchase of the UK; empty with the switch off or in the other rounds. */
@@ -177,17 +199,25 @@ public final class SbarcoUk {
   }
 
   /** The orders of the round, by factory. */
-  static List<ProPurchaseOrders.Mandatory> ordini(final Turno t, final Spesa s) {
+  static List<ProPurchaseOrders.Mandatory> ordini(
+      final Turno t, final Spesa s, final @Nullable String zona) {
     final String home = Config.get().casa();
+    // the ships in the port where the others gather
+    final String port = zona == null ? home : zona + "|" + home;
     final List<ProPurchaseOrders.Mandatory> out = new ArrayList<>();
+    if (s.navi() > 0) {
+      out.add(
+          new ProPurchaseOrders.Mandatory(
+              "scorta_ovest", List.of(Config.get().nave()), s.navi(), port));
+    }
     if (s.trasporti() > 0) {
       out.add(
           new ProPurchaseOrders.Mandatory(
               "trasporti_ovest",
               List.of("transport"),
               s.trasporti(),
-              // the overseas port may be closed by enemy ships: then home, not a far factory
-              t.soloCasa() || t.porto() == null ? home : t.porto() + "|" + home));
+              // home where the ships gather safely; else the overseas port, never a far factory
+              zona != null || t.porto() == null ? port : t.porto() + "|" + home));
     }
     if (s.truppe() > 0) {
       out.add(new ProPurchaseOrders.Mandatory("truppe_londra", t.truppe(), s.truppe(), home));
@@ -274,7 +304,7 @@ public final class SbarcoUk {
 
   // ======================================================================== board
 
-  /** The beaches a loaded transport reaches in one turn from the UK's home ports. */
+  /** The beaches, but for the excluded ones, a transport reaches in a turn from the home ports. */
   static Set<String> spiagge(final GameState data) {
     final GamePlayer uk =
         data.getPlayerList().getPlayerId(SpiaggiaComune.Config.get().regnoUnito());
@@ -291,7 +321,8 @@ public final class SbarcoUk {
             .keySet();
     for (final Territory z : zones) {
       for (final Territory t : data.getMap().getNeighbors(z, Matches.territoryIsLand())) {
-        if (SbarcoConcentrato.bersaglioValido(uk, t)) {
+        if (SbarcoConcentrato.bersaglioValido(uk, t)
+            && !Config.get().escluse().contains(t.getName())) {
           out.add(t.getName());
         }
       }

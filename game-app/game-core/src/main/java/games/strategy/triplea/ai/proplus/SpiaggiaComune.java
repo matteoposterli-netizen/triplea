@@ -157,7 +157,9 @@ public final class SpiaggiaComune {
     final Config c = Config.get();
     final int date = appuntamento(data, player);
     final int round = data.getSequence().getRound();
-    if (!prepara(round, date, false, c)) {
+    // SBARCO UK: from the first round, with the planes and the ships kept at home
+    if (!prepara(
+        SbarcoUk.acceso(data, player) ? Math.max(round, c.dalRound()) : round, date, false, c)) {
       return false;
     }
     boolean landed = false;
@@ -172,7 +174,8 @@ public final class SpiaggiaComune {
                       RegistroDecisioni.righe(data), c.regnoUnito(), r, c.unitaMinime())
                   .isEmpty();
     }
-    return prepara(round, date, landed, c);
+    return prepara(
+        SbarcoUk.acceso(data, player) ? Math.max(round, c.dalRound()) : round, date, landed, c);
   }
 
   /** The transports near home, with their zone. */
@@ -345,7 +348,15 @@ public final class SpiaggiaComune {
       final int home = out.size();
       final Map<Unit, Territory> ships = trasporti(data, player);
       if (nonCombat) {
-        versoCasa(proData, calc, del, ships);
+        // SBARCO UK: all together in one port with the warships, if it holds (switch off: nothing)
+        final Set<Unit> together = CoperturaUk.raduna(proData, calc, del);
+        out.addAll(together);
+        final Map<Unit, Territory> others = new LinkedHashMap<>(ships);
+        others.keySet().removeAll(together);
+        versoCasa(proData, calc, del, others);
+        ships.keySet().removeIf(u -> !together.contains(u) && !others.containsKey(u));
+      } else {
+        out.addAll(CoperturaUk.tenute(data, player));
       }
       int kept = 0;
       int aboard = 0;

@@ -1,15 +1,24 @@
 {
   "descrizione": "Sbarco inglese al round 4 (25/12, Matteo). Interruttore sbarco_uk_r4, spento, in nessuna casella. Dal round 2 gli inglesi si preparano (spiaggia-comune.json, round 4); dal round 4 sbarcano da soli dove la spiaggia regge il contrattacco dell'Asse. Nello stesso round gli USA restano in mare a un turno dalle spiagge che gli inglesi raggiungono e dal round dopo rinforzano. Il posto lo sceglie l'AI.",
   "acquisti": {
-    "perche": "Matteo, 25/12: prima le truppe, poi i trasporti. Nella run dello sbarco comune al round 5 al round 4 c'erano 12 truppe in patria e 3-4 trasporti vicini. quota = percento minimo dei PU per questi ordini; trasporti = quanti devono essercene vicino a casa dopo l'acquisto; truppe = in ordine, poi si ripetono con i PU che restano; altrove = le fabbriche lontane. I trasporti del round 2 in Canada (porto): senza indicazione finivano in Sudafrica, il mare meno minacciato, in 2 prove su 3 del 25/12. Quelli del round 3 solo a casa: dal Canada non arrivano in tempo",
+    "perche": "Matteo, 25/12: la base in Egitto (egitto-uk.json) si paga per prima. Round 1 truppe, round 2 e 3 prima i trasporti (con quelli del solo round 3 al round 4 ce n'erano 1-3) e poi truppe, round 4 truppe per la seconda ondata. Nelle 30 partite del 25/12 mancavano i trasporti, non le truppe: 11,5 truppe in patria al round 3 e 3,8 trasporti alla spiaggia al round 4. quota = percento minimo dei PU per questi ordini; trasporti = quanti devono essercene vicino a casa dopo l'acquisto; truppe = in ordine, poi si ripetono con i PU che restano; altrove = le fabbriche lontane; navi_massime = navi di copertura che si possono comprare, solo contro una minaccia; porto = dove nascono i trasporti se davanti a casa il mare non regge (dal Canada arrivano a casa il round dopo, in tempo per caricare)",
     "casa": "United Kingdom",
     "round": {
-      "1": {"quota": 70, "trasporti": 0, "truppe": ["infantry", "artillery", "infantry", "infantry", "artillery", "infantry"], "altrove": {"Union of South Africa": 3}, "solo_casa": false},
-      "2": {"quota": 90, "trasporti": 4, "truppe": ["infantry", "artillery", "infantry"], "altrove": {"Union of South Africa": 1}, "solo_casa": false, "porto": "Quebec"},
-      "3": {"quota": 100, "trasporti": 6, "truppe": ["artillery", "armour", "artillery"], "altrove": {}, "solo_casa": true},
-      "4": {"quota": 100, "trasporti": 0, "truppe": ["infantry", "artillery", "infantry", "armour"], "altrove": {}, "solo_casa": true}
+      "1": {"quota": 70, "trasporti": 0, "truppe": ["infantry"], "altrove": {}, "navi_massime": 0},
+      "2": {"quota": 100, "trasporti": 4, "truppe": ["artillery", "infantry"], "altrove": {}, "porto": "Quebec", "navi_massime": 2},
+      "3": {"quota": 100, "trasporti": 6, "truppe": ["artillery", "infantry"], "altrove": {}, "navi_massime": 2},
+      "4": {"quota": 100, "trasporti": 0, "truppe": ["infantry", "artillery", "infantry", "armour"], "altrove": {}, "navi_massime": 2}
     },
     "truppe_spiaggia": 3
+  },
+  "copertura": {
+    "nave": "destroyer",
+    "trasporti_da_coprire": 2,
+    "perche": "Matteo, 25/12: navi in base alla minaccia. Se con le navi vicine e i caccia che decollano da casa l'Asse vince al massimo soglia_rischio non se ne comprano; altrimenti una alla volta fino al massimo; se non bastano solo truppe. Con meno trasporti da coprire (presenti o previsti) nessuna nave"
+  },
+  "spiagge_escluse": {
+    "valore": ["Morocco", "Algeria", "Tunisia", "Libya", "Tobruk", "French West Africa", "Rio de Oro"],
+    "perche": "Matteo, 25/12: lo sbarco del round 4 solo in Europa, all'Africa pensa la base in Egitto. Nelle 30 partite del 25/12 5 sbarchi su 14 erano in Africa"
   },
   "parametri": {
     "passi_mare": {

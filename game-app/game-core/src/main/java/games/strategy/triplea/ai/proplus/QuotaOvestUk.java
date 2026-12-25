@@ -120,10 +120,17 @@ public final class QuotaOvestUk {
     // SBARCO UK: the purchase of the rounds before the landing, factory by factory
     final Optional<SbarcoUk.Turno> turn = SbarcoUk.turno(data, player);
     if (turn.isPresent()) {
-      final int near = SpiaggiaComune.vicini(data, player);
-      final SbarcoUk.Spesa s = SbarcoUk.spesa(pus, near, turn.get(), costs);
+      final Optional<CoperturaUk.Stato> cover = CoperturaUk.stato(data, player);
+      final int near =
+          cover
+              .map(CoperturaUk.Stato::trasporti)
+              .orElseGet(() -> SpiaggiaComune.vicini(data, player));
+      final SbarcoUk.Spesa s =
+          SbarcoUk.spesa(
+              pus, near, cover.map(CoperturaUk.Stato::navi).orElse(0), turn.get(), costs);
       final List<ProPurchaseOrders.Mandatory> all = new ArrayList<>(africa);
-      all.addAll(SbarcoUk.ordini(turn.get(), s));
+      all.addAll(
+          SbarcoUk.ordini(turn.get(), s, cover.map(CoperturaUk.Stato::cantiere).orElse(null)));
       base.ifPresent(b -> all.addAll(b.mandatory()));
       final JsonObject r = new JsonObject();
       r.addProperty("pu", pus);
@@ -131,7 +138,9 @@ public final class QuotaOvestUk {
       r.addProperty("trasporti_in_tempo", near);
       r.addProperty("truppe_londra", s.truppe());
       r.addProperty("trasporti_ordinati", s.trasporti());
+      r.addProperty("navi_ordinate", s.navi());
       turn.get().altrove().forEach((f, n) -> r.addProperty("fanti_" + f, n));
+      cover.ifPresent(x -> r.add("copertura", x.riga().deepCopy()));
       synchronized (PENDENTI) {
         PENDENTI.put(player.getName(), r);
       }

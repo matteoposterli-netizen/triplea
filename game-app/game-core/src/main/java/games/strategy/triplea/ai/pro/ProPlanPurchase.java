@@ -259,7 +259,7 @@ class ProPlanPurchase {
   private Comparator<Candidate> candidateOrder() {
     final List<String> preferred = orders.preferredPlacement();
     final String first = factoryFirst;
-    return Comparator.comparingInt((Candidate c) -> factoryRank(first, c.factory().getName()))
+    return Comparator.comparingInt((Candidate c) -> factoryRank(first, c))
         .thenComparing((Candidate c) -> exposure(c.place()) > 0)
         .thenComparingDouble(c -> exposure(c.place()))
         .thenComparingInt(c -> preferenceIndex(preferred, c))
@@ -268,14 +268,21 @@ class ProPlanPurchase {
         .thenComparing(c -> c.place().getTerritory().getName());
   }
 
-  /** The place of a factory in the order's "first|second" list; the ones not listed come last. */
-  private static int factoryRank(final @Nullable String ordered, final String factory) {
+  /**
+   * The place of a factory, or of the sea zone it builds in, in the order's "first|second" list;
+   * the ones not listed come last.
+   */
+  private static int factoryRank(final @Nullable String ordered, final Candidate c) {
     if (ordered == null) {
       return 0;
     }
     final List<String> names = List.of(ordered.split("\\|"));
-    final int index = names.indexOf(factory);
-    return index < 0 ? names.size() : index;
+    final int factory = names.indexOf(c.factory().getName());
+    final int place = names.indexOf(c.place().getTerritory().getName());
+    if (factory < 0 && place < 0) {
+      return names.size();
+    }
+    return factory < 0 ? place : place < 0 ? factory : Math.min(factory, place);
   }
 
   private static int preferenceIndex(final List<String> preferred, final Candidate c) {

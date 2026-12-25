@@ -97,23 +97,117 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void troopsFirstThenTransportsThenBoth() {
-    final var costs = java.util.Map.of("transport", 7, "infantry", 3, "artillery", 4, "armour", 6);
+  void escortsOnlyAsNeededThenTransportsThenTroops() {
+    final var costs =
+        java.util.Map.of(
+            "transport", 7, "infantry", 3, "artillery", 4, "armour", 6, "destroyer", 8);
     final var turns = SbarcoUk.Config.get().acquisti();
-    assertThat(SbarcoUk.spesa(29, 1, turns.get(1), costs)).isEqualTo(new SbarcoUk.Spesa(0, 6));
-    assertThat(SbarcoUk.spesa(34, 1, turns.get(2), costs)).isEqualTo(new SbarcoUk.Spesa(3, 3));
-    assertThat(SbarcoUk.spesa(28, 4, turns.get(3), costs)).isEqualTo(new SbarcoUk.Spesa(2, 3));
-    assertThat(SbarcoUk.spesa(30, 0, turns.get(4), costs).trasporti()).isZero();
-    // the ships of the last round only at home, the infantry in the far factory
-    assertThat(SbarcoUk.ordini(turns.get(3), new SbarcoUk.Spesa(2, 3)))
-        .allMatch(m -> "United Kingdom".equals(m.factory()));
-    assertThat(SbarcoUk.ordini(turns.get(1), new SbarcoUk.Spesa(0, 6)))
-        .anyMatch(m -> "Union of South Africa".equals(m.factory()) && m.minimum() == 3);
+    assertThat(SbarcoUk.spesa(15, 1, 0, turns.get(1), costs))
+        .isEqualTo(new SbarcoUk.Spesa(0, 0, 5));
+    assertThat(SbarcoUk.spesa(26, 2, 0, turns.get(2), costs))
+        .isEqualTo(new SbarcoUk.Spesa(0, 2, 3));
+    // no threat: every PU in transports; a threat: the escort first
+    assertThat(SbarcoUk.spesa(21, 3, 0, turns.get(3), costs))
+        .isEqualTo(new SbarcoUk.Spesa(0, 3, 0));
+    assertThat(SbarcoUk.spesa(22, 3, 1, turns.get(3), costs))
+        .isEqualTo(new SbarcoUk.Spesa(1, 2, 0));
+    // no escort is enough: neither escorts nor transports
+    assertThat(SbarcoUk.spesa(21, 3, -1, turns.get(3), costs))
+        .isEqualTo(new SbarcoUk.Spesa(0, 0, 6));
+    assertThat(SbarcoUk.ordini(turns.get(3), new SbarcoUk.Spesa(1, 2, 0), "110 Sea Zone"))
+        .hasSize(2)
+        .allMatch(m -> "110 Sea Zone|United Kingdom".equals(m.factory()));
+    // the round before, the overseas port instead of a home that does not hold
+    assertThat(SbarcoUk.spesa(26, 1, -1, turns.get(2), costs))
+        .isEqualTo(new SbarcoUk.Spesa(0, 3, 1));
+    assertThat(SbarcoUk.ordini(turns.get(2), new SbarcoUk.Spesa(0, 3, 0), null))
+        .allMatch(m -> "Quebec|United Kingdom".equals(m.factory()));
+    assertThat(turns.values()).allMatch(t -> t.altrove().isEmpty());
     round(1);
     assertThat(SbarcoUk.turno(data, player("British"))).isEmpty();
     on("sbarco_uk_r4");
     assertThat(SbarcoUk.turno(data, player("British"))).isPresent();
     assertThat(SbarcoUk.turno(data, player("Americans"))).isEmpty();
+  }
+
+  @Test
+  void thePortWithTheFewestEscortsThenTheSafest() {
+    final var none = new CoperturaUk.Porto("none", -1, 100, 90);
+    final var two = new CoperturaUk.Porto("two", 2, 80, 10);
+    final var one = new CoperturaUk.Porto("one", 1, 60, 35);
+    final var safer = new CoperturaUk.Porto("safer", 1, 60, 30);
+    assertThat(CoperturaUk.scegli(List.of(none, two, one, safer))).contains(safer);
+    assertThat(CoperturaUk.scegli(List.of(none))).isEmpty();
+  }
+
+  @Test
+  void escortsAreBoughtOnlyAgainstAThreat() {
+    on("sbarco_uk_r4,egitto_uk");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    data.performChange(
+        ChangeFactory.addUnits(territory("110 Sea Zone"), create("transport", 4, uk)));
+    CoperturaUk.prepara(proData(uk, 3), calc());
+    assertThat(CoperturaUk.stato(data, uk)).get().extracting(CoperturaUk.Stato::navi).isEqualTo(0);
+    // the other rounds have no estimate
+    round(4);
+    assertThat(CoperturaUk.stato(data, uk)).isEmpty();
+    // too many planes for the escorts of a turn: no transports are bought
+    data.performChange(
+        ChangeFactory.addUnits(
+            territory("Western Germany"), create("bomber", 30, player("Germans"))));
+    CoperturaUk.prepara(proData(uk, 3), calc());
+    assertThat(CoperturaUk.stato(data, uk)).get().extracting(CoperturaUk.Stato::navi).isEqualTo(-1);
+    // the fighters stay anyway, the ships are free
+    assertThat(CoperturaUk.tenute(data, uk)).allMatch(Matches.unitIsAir());
+    assertThat(CoperturaUk.raduno(data, uk)).isEmpty();
+  }
+
+  @Test
+  void shipsGatherInOnePortAndTheFightersStay() {
+    on("sbarco_uk_r4");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    for (final String z : List.of("109 Sea Zone", "110 Sea Zone", "119 Sea Zone")) {
+      data.performChange(ChangeFactory.addUnits(territory(z), create("transport", 1, uk)));
+    }
+    data.performChange(ChangeFactory.addUnits(territory("109 Sea Zone"), create("cruiser", 1, uk)));
+    final ProData pro = proData(uk, 3);
+    CoperturaUk.prepara(pro, calc());
+    assertThat(CoperturaUk.tenute(data, uk))
+        .anyMatch(Matches.unitIsAir())
+        .anyMatch(Matches.unitIsSeaTransport());
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any())).thenReturn(Optional.empty());
+    assertThat(CoperturaUk.raduna(pro, calc(), del))
+        .filteredOn(u -> u.getType().getName().equals("transport"))
+        .hasSizeGreaterThanOrEqualTo(3);
+  }
+
+  @Test
+  void theLandingIsOnlyInEurope() {
+    on("sbarco_uk_r4");
+    atWar();
+    final GamePlayer ge = player("Germans");
+    for (final String n : List.of("Morocco", "Normandy Bordeaux")) {
+      data.performChange(ChangeFactory.changeOwner(territory(n), ge));
+    }
+    assertThat(SbarcoUk.spiagge(data)).contains("Normandy Bordeaux").doesNotContain("Morocco");
+    assertThat(SbarcoUk.Config.get().escluse())
+        .allMatch(n -> data.getMap().getTerritoryOrNull(n) != null);
+  }
+
+  private void clearAxis() {
+    for (final Territory t : data.getMap().getTerritories()) {
+      final List<Unit> us =
+          List.copyOf(
+              t.getMatches(u -> List.of("Germans", "Italians").contains(u.getOwner().getName())));
+      if (!us.isEmpty()) {
+        data.performChange(ChangeFactory.removeUnits(t, us));
+      }
+    }
   }
 
   @Test

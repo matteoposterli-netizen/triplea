@@ -104,6 +104,18 @@ public class ProPlusAi extends ProAi {
     if (!purchaseForBid) {
       // EGITTO UK: the troops around the base before Hard's simulated turn (switch off: nothing)
       EgittoUk.prepara(data, player);
+      // SBARCO UK: the port of the transports and the escorts it needs (switch off: nothing)
+      if (SbarcoUk.turno(data, player).isPresent()) {
+        try {
+          initializeData();
+          prepareData(data);
+          attendiCalcolatore(data, player);
+          initializeData();
+          CoperturaUk.prepara(getProData(), getCalc());
+        } catch (final RuntimeException e) {
+          ProLogger.warn(LOG_PREFIX + "copertura uk failed: " + e);
+        }
+      }
       // step PROVA DI VALORE: the joint operation's start, state and outcome (switch off: nothing)
       try {
         initializeData();

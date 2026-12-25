@@ -1,0 +1,334 @@
+package games.strategy.triplea.ai.proplus;
+
+import com.google.gson.JsonObject;
+import games.strategy.engine.data.GameData;
+import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.GameState;
+import games.strategy.engine.data.Territory;
+import games.strategy.engine.data.Unit;
+import games.strategy.triplea.ai.pro.ProData;
+import games.strategy.triplea.ai.pro.data.ProTerritoryManager;
+import games.strategy.triplea.ai.pro.logging.ProLogger;
+import games.strategy.triplea.ai.pro.util.ProOddsCalculator;
+import games.strategy.triplea.delegate.Matches;
+import games.strategy.triplea.delegate.remote.IMoveDelegate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import javax.annotation.Nullable;
+
+/**
+ * SBARCO UK (25/12, Matteo): the transports that wait for the landing stay together in one port of
+ * the home, with the warships near and under the fighters that scramble from it. Escorts are bought
+ * only against a real threat: the fewest with which the enemy does not win there, else none and no
+ * new transports either. Data in {@link SbarcoUk#RESOURCE}; nothing with that switch off.
+ */
+final class CoperturaUk {
+  private CoperturaUk() {}
+
+  /**
+   * What the start of the turn shows, before the purchase is planned after a simulated turn: the
+   * port (the safest one when none holds), whether it holds, the transports near, the escorts to
+   * buy (-1: not even the most are enough).
+   */
+  record Stato(
+      int round, @Nullable String zona, boolean regge, int trasporti, int navi, JsonObject riga) {
+    /** The port the ships are built in: none when it does not hold. */
+    @Nullable
+    String cantiere() {
+      return regge ? zona : null;
+    }
+  }
+
+  private static final Map<String, Stato> INIZIO = new HashMap<>();
+
+  /** A port with the escorts it needs and the enemy's win (%) without and with them. */
+  record Porto(String zona, int navi, double senza, double con) {}
+
+  /** The port (pure): the fewest escorts among those that hold, then the safest; else empty. */
+  static Optional<Porto> scegli(final List<Porto> ports) {
+    return ports.stream()
+        .filter(p -> p.navi() >= 0)
+        .min(
+            java.util.Comparator.comparingInt(Porto::navi)
+                .thenComparingDouble(Porto::con)
+                .thenComparing(Porto::zona));
+  }
+
+  /** The turn's state; empty with the switch off, in the other rounds or without the estimate. */
+  static Optional<Stato> stato(final GameState data, final GamePlayer player) {
+    if (SbarcoUk.turno(data, player).isEmpty()) {
+      return Optional.empty();
+    }
+    synchronized (INIZIO) {
+      return Optional.ofNullable(INIZIO.get(player.getName()))
+          .filter(s -> s.round() == data.getSequence().getRound());
+    }
+  }
+
+  private static Set<Territory> porti(final GameState data) {
+    return ForzaStabile.porti(data, List.of(SbarcoUk.Config.get().casa()));
+  }
+
+  /**
+   * The own ships that can be in {@code z}: {@code start} with the movement of a whole turn, else
+   * with what is left. A carrier with planes on it stays where it is.
+   */
+  private static Map<Unit, Territory> inPortata(
+      final GameState data, final GamePlayer player, final Territory z, final boolean start) {
+    final Map<Unit, Territory> out = new LinkedHashMap<>();
+    SbarcoConcentrato.distanze(
+            data, List.of(z), SbarcoUk.Config.get().passiMare(), SbarcoConcentrato.libera(player))
+        .forEach(
+            (t, d) -> {
+              final boolean planes =
+                  t.anyUnitsMatch(Matches.unitIsOwnedBy(player).and(Matches.unitIsAir()));
+              for (final Unit u :
+                  t.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsSea()))) {
+                final int moves =
+                    start ? Portata.movimento(data, u, t) : u.getMovementLeft().intValue();
+                if (d == 0
+                    || (d <= moves
+                        && u.getUnloaded().isEmpty()
+                        && !(planes && Matches.unitIsCarrier().test(u)))) {
+                  out.put(u, t);
+                }
+              }
+            });
+    return out;
+  }
+
+  /** The defenders of {@code z}: {@code ships}, the allies there, the planes that scramble. */
+  private static List<Unit> difensori(
+      final GameState data,
+      final GamePlayer player,
+      final Territory z,
+      final java.util.Collection<Unit> ships) {
+    final Set<Unit> out = new LinkedHashSet<>(ships);
+    out.addAll(
+        z.getMatches(
+            Matches.isUnitAllied(player).and(Matches.unitIsSea().or(Matches.unitIsAir()))));
+    out.addAll(AlleatiR5.scramble(data, player, z));
+    return List.copyOf(out);
+  }
+
+  private static double rischio(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Territory z,
+      final List<Unit> att,
+      final List<Unit> def) {
+    if (att.isEmpty()) {
+      return 0;
+    }
+    return def.isEmpty()
+        ? 100
+        : calc.calculateBattleResults(proData, z, att, def, List.of()).getWinPercentage();
+  }
+
+  private static ProTerritoryManager minacce(
+      final ProData proData, final ProOddsCalculator calc, final Set<Territory> zones) {
+    final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
+    tm.populateEnemyAttackOptionsOfEveryEnemy(zones, zones);
+    return tm;
+  }
+
+  /** The enemy ships and planes that reach {@code z}: the troops on board do not fight there. */
+  private static List<Unit> minaccia(
+      final ProTerritoryManager tm, final Territory z, final Set<GamePlayer> enemies) {
+    return ForzaSbarco.minaccia(tm, z, enemies).stream()
+        .filter(Matches.unitIsSea().or(Matches.unitIsAir()))
+        .toList();
+  }
+
+  /** The port where the ships gather this turn; empty with the switch off. */
+  static Optional<Territory> raduno(final GameState data, final GamePlayer player) {
+    return stato(data, player)
+        .map(Stato::cantiere)
+        .map(n -> data.getMap().getTerritoryOrNull(n))
+        .filter(SbarcoConcentrato.libera(player));
+  }
+
+  private static Set<GamePlayer> nemici(final GameState data, final GamePlayer player) {
+    final Set<GamePlayer> out = new LinkedHashSet<>();
+    data.getPlayerList().getPlayers().stream().filter(player::isAtWar).forEach(out::add);
+    return out;
+  }
+
+  /** Before the purchase, on the real game: the port and the escorts it needs. Never throws. */
+  static void prepara(final ProData proData, final ProOddsCalculator calc) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    synchronized (INIZIO) {
+      INIZIO.remove(player.getName());
+    }
+    final Optional<SbarcoUk.Turno> turn = SbarcoUk.turno(data, player);
+    if (turn.isEmpty()) {
+      return;
+    }
+    try {
+      final SbarcoUk.Config c = SbarcoUk.Config.get();
+      final int near = SpiaggiaComune.vicini(data, player);
+      final Map<String, Integer> costs = Impegno.costiAcquisto(data, player);
+      final int pus =
+          player.getResources().getQuantity("PUs")
+              - EgittoUk.spesa(EgittoUk.ordini(data, player), costs);
+      final int cost = costs.getOrDefault(c.nave(), 0);
+      final int max = cost <= 0 ? 0 : Math.max(0, Math.min(turn.get().naviMassime(), pus / cost));
+      final List<Unit> extra =
+          max == 0
+              ? List.of()
+              : data.getUnitTypeList().getUnitTypeOrThrow(c.nave()).createTemp(max, player);
+      final Set<Territory> zones = new LinkedHashSet<>(porti(data));
+      zones.removeIf(SbarcoConcentrato.libera(player).negate());
+      final ProTerritoryManager tm = minacce(proData, calc, zones);
+      final Set<GamePlayer> enemies = nemici(data, player);
+      final List<Porto> ports = new ArrayList<>();
+      final JsonObject rows = new JsonObject();
+      for (final Territory z : zones) {
+        final List<Unit> att = minaccia(tm, z, enemies);
+        final List<Unit> def =
+            difensori(data, player, z, inPortata(data, player, z, true).keySet());
+        final Map<Integer, Double> known = new HashMap<>();
+        final java.util.function.IntToDoubleFunction risk =
+            n ->
+                known.computeIfAbsent(
+                    n,
+                    k -> {
+                      final List<Unit> all = new ArrayList<>(def);
+                      all.addAll(extra.subList(0, k));
+                      return rischio(proData, calc, z, att, all);
+                    });
+        final int n = TieniTesta.minimo(max, risk, c.sogliaRischio());
+        final Porto p =
+            new Porto(z.getName(), n, risk.applyAsDouble(0), risk.applyAsDouble(n < 0 ? max : n));
+        ports.add(p);
+        final JsonObject o = new JsonObject();
+        o.add("minaccia", TrasportiProtetti.perTipo(att));
+        o.add("difesa", TrasportiProtetti.perTipo(def));
+        o.addProperty("rischio_pct", AlleatiR5.round1(p.senza()));
+        o.addProperty("navi_necessarie", n);
+        o.addProperty("rischio_con_navi_pct", AlleatiR5.round1(p.con()));
+        rows.add(z.getName(), o);
+      }
+      final Optional<Porto> best = scegli(ports);
+      // nothing worth an escort: no ship, whatever the threat
+      final boolean worth = Math.max(near, turn.get().trasporti()) >= c.trasportiDaCoprire();
+      final int ships =
+          best.isEmpty() && turn.get().trasporti() > 0
+              ? -1
+              : !worth ? 0 : best.map(Porto::navi).orElse(-1);
+      final String port =
+          best.map(Porto::zona)
+              .orElseGet(
+                  () ->
+                      ports.stream()
+                          .min(java.util.Comparator.comparingDouble(Porto::con))
+                          .map(Porto::zona)
+                          .orElse(null));
+      final JsonObject row = new JsonObject();
+      row.addProperty("raduno", best.map(Porto::zona).orElse("nessuno"));
+      row.addProperty("navi_di_copertura", ships);
+      row.add("porti", rows);
+      synchronized (INIZIO) {
+        INIZIO.put(
+            player.getName(),
+            new Stato(data.getSequence().getRound(), port, best.isPresent(), near, ships, row));
+      }
+    } catch (final RuntimeException e) {
+      ProLogger.warn("[Pro+] SBARCO UK, copertura: " + e);
+    }
+  }
+
+  /**
+   * The combat move: the warships that can gather and the planes that scramble stay out of Hard's
+   * attacks. The warships are free while an enemy ship is in a port of the home.
+   */
+  static Set<Unit> tenute(final GameState data, final GamePlayer player) {
+    final Set<Unit> out = new LinkedHashSet<>();
+    final Territory z =
+        stato(data, player)
+            .map(Stato::zona)
+            .map(n -> data.getMap().getTerritoryOrNull(n))
+            .orElse(null);
+    if (z == null) {
+      return out;
+    }
+    AlleatiR5.scramble(data, player, z).stream().filter(u -> u.isOwnedBy(player)).forEach(out::add);
+    if (stato(data, player).filter(Stato::regge).isPresent()
+        && porti(data).stream().allMatch(SbarcoConcentrato.libera(player))) {
+      out.addAll(inPortata(data, player, z, false).keySet());
+    }
+    return out;
+  }
+
+  /**
+   * The non-combat move: the transports and the warships gather in the port, if it still holds with
+   * them and the ships bought this turn. Returns the units there.
+   */
+  static Set<Unit> raduna(
+      final ProData proData, final ProOddsCalculator calc, final IMoveDelegate del) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    final Set<Unit> out = new LinkedHashSet<>();
+    final Territory z =
+        stato(data, player)
+            .map(Stato::zona)
+            .map(n -> data.getMap().getTerritoryOrNull(n))
+            .orElse(null);
+    if (z == null || !SbarcoConcentrato.libera(player).test(z)) {
+      return out;
+    }
+    final Map<Unit, Territory> ships = inPortata(data, player, z, false);
+    final Set<Unit> all = new LinkedHashSet<>(ships.keySet());
+    all.addAll(player.getMatches(Matches.unitIsSea()));
+    final double risk =
+        rischio(
+            proData,
+            calc,
+            z,
+            minaccia(minacce(proData, calc, Set.of(z)), z, nemici(data, player)),
+            difensori(data, player, z, all));
+    final boolean holds = risk <= SbarcoUk.Config.get().sogliaRischio();
+    if (holds) {
+      out.addAll(SbarcoConcentrato.muovi(data, player, del, List.copyOf(ships.keySet()), z));
+    }
+    final JsonObject row = new JsonObject();
+    row.addProperty("raduno", z.getName());
+    row.addProperty("rischio_pct", AlleatiR5.round1(risk));
+    row.addProperty("regge", holds);
+    row.add("navi", TrasportiProtetti.perTipo(List.copyOf(out)));
+    final com.google.gson.JsonArray near = new com.google.gson.JsonArray();
+    SbarcoConcentrato.distanze(data, List.of(z), SbarcoUk.Config.get().passiMare() + 1, t -> true)
+        .forEach(
+            (t, d) ->
+                t.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsSea()))
+                    .forEach(
+                        u ->
+                            near.add(
+                                u.getType().getName()
+                                    + " "
+                                    + t.getName()
+                                    + " passi "
+                                    + d
+                                    + " movimento "
+                                    + u.getMovementLeft().intValue())));
+    row.add("navi_vicine", near);
+    row.addProperty("caccia_in_difesa", AlleatiR5.scramble(data, player, z).size());
+    IndicazioniP6.registra(
+        data,
+        player,
+        SbarcoUk.TIPO,
+        holds ? "SBARCO_UK_RADUNO" : "SBARCO_UK_RADUNO_ESPOSTO",
+        holds
+            ? "trasporti e navi insieme davanti a casa, sotto i caccia"
+            : "il porto non regge: i trasporti cercano una zona piu' sicura",
+        row);
+    return out;
+  }
+}
