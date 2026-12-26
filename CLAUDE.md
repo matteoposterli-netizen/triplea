@@ -8507,4 +8507,7 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Richiede quota_ovest_uk, sbarco_comune, tieni_testa. PC, 6 round, semi 5529/5530/5546 (con egitto_uk): inglesi >= 6 unita' nello stesso round 3 su 3 (R5, R6, R5), Normandia alleata a R6 3 su 3, Mosca caduta al R6 nella 5546.
   I semi non rigiocano la stessa partita: altre 4 partite di prova, sbarco al R5 in 2, nessuno entro R6 in 2 (inglesi con 2-4 unita' pronte, nessuna spiaggia regge: gli USA aspettano).
   `EgittoUk.presa` corretta: i territori accanto con truppe nemiche non vanno dati per liberati a `populateEnemyAttackOptionsOfEveryEnemy`, altrimenti quelle truppe non contano fra gli attaccanti (guarnigione troppo piccola; valeva anche nella prova AM).
-  Misura: BA / I5 / IE, 80 semi nuovi (5559-5638), esito da scrivere.
+  ESITO (240 partite, commit 3839224, run 51861227073, semi 5559-5638; BA / I5 / IE = base SP, + sbarco_insieme_r5, + egitto_uk): vittorie 18 / 22 / 26 su 80 (non provato), Mosca caduta entro R10 37 / 25 / 37 (al limite, non provato).
+  Inglesi >= 6 unita' con gli USA al R5 4 / 37 / 25 (provato); USA+UK a ovest a R6 12,7 / 21,5 / 14,0 (I5 provato), a R10 28,3 / 25,3 / 27,4 (vantaggio svanito); tedeschi a est a R6 57,8 / 50,7 / 55,9 (I5 provato).
+  Egitto alleato a fine R8 50 / 30 / 65; egitto_uk toglie trasporti agli inglesi (R5 7,9 / 6,7 / 5,0). I5: vinte 18 su 37 quando gli inglesi arrivano al R5, 4 su 43 altrimenti; in IE 8 su 25 contro 18 su 55 (nessun legame): solo un indizio.
+  Dopo il R8 la testa di ponte ristagna: USA+UK a ovest circa 25, tedeschi a ovest da 41 (R8) a 49 (R12), con 12-14 unita' USA in patria e 12-18 in mare. Prossimo punto da capire: alimentazione della spiaggia R7-R12.
