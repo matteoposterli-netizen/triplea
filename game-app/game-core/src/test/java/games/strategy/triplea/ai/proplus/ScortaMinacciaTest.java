@@ -163,6 +163,46 @@ class ScortaMinacciaTest extends AbstractClientSettingTestCase {
     assertThat(ScortaMinaccia.gruppi(force).stream().map(List::size)).containsExactly(1, 3);
   }
 
+  @Test
+  void theRaidIsTheBestPlanesThenShipsWithoutTroopsAndTransports() {
+    final List<Unit> attack = new java.util.ArrayList<>(temp("armour", 3));
+    attack.addAll(temp("transport", 1));
+    attack.addAll(temp("battleship", 1));
+    attack.addAll(temp("fighter", 1));
+    final java.util.function.ToIntFunction<Unit> value =
+        u -> "battleship".equals(u.getType().getName()) ? 20 : 10;
+    assertThat(ScortaMinaccia.incursione(attack, value, 2).stream().map(u -> u.getType().getName()))
+        .containsExactly("fighter", "battleship");
+    assertThat(ScortaMinaccia.incursione(temp("armour", 3), value, 2)).isEmpty();
+    assertThat(ScortaMinaccia.Config.get().incursione()).isPositive();
+  }
+
+  @Test
+  void theShipsThatFoughtStillCoverTheirZone() {
+    final GamePlayer us = player("Americans");
+    final Territory sea = data.getMap().getTerritoryOrThrow("101 Sea Zone");
+    final List<Unit> fleet =
+        new java.util.ArrayList<>(
+            data.getUnitTypeList().getUnitTypeOrThrow("carrier").create(1, us));
+    fleet.addAll(data.getUnitTypeList().getUnitTypeOrThrow("fighter").create(2, us));
+    data.performChange(ChangeFactory.addUnits(sea, fleet));
+    data.performChange(ChangeFactory.markNoMovementChange(fleet));
+    assertThat(fleet.get(0).getMovementLeft().intValue()).isNegative();
+    on("forza_stabile_usa");
+    assertThat(escorts(us, sea)).doesNotContainAnyElementsOf(fleet);
+    on("forza_stabile_usa,scorta_minaccia_usa");
+    assertThat(escorts(us, sea)).containsAll(fleet);
+    // it cannot leave
+    final Territory next = data.getMap().getNeighbors(sea, Territory::isWater).iterator().next();
+    assertThat(escorts(us, next)).doesNotContainAnyElementsOf(fleet);
+  }
+
+  private List<Unit> escorts(final GamePlayer us, final Territory z) {
+    return ScortaSbarco.candidati(data, us, z, java.util.Set.of(), java.util.Set.of()).stream()
+        .flatMap(List::stream)
+        .toList();
+  }
+
   private List<Unit> temp(final String type, final int n) {
     return data.getUnitTypeList().getUnitTypeOrThrow(type).createTemp(n, player("Americans"));
   }

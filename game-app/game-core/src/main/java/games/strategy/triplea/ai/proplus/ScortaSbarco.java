@@ -487,6 +487,9 @@ public final class ScortaSbarco {
       final Set<Unit> moving,
       final Set<Unit> taken) {
     final List<List<Unit>> out = new ArrayList<>();
+    // SCORTA SULLA MINACCIA: a battle leaves the ships with -1 movement: those already in z cover
+    // it all the same (switch off: left out, as before)
+    final boolean fought = ScortaMinaccia.attiva(data, player);
     for (final Territory from : data.getMap().getTerritories()) {
       if (!from.isWater()) {
         continue;
@@ -509,15 +512,16 @@ public final class ScortaSbarco {
       if (steps < 0) {
         continue;
       }
+      final boolean here = fought && steps == 0;
       final List<Unit> planes =
           new ArrayList<>(
               from.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsAir())).stream()
                   .filter(u -> !moving.contains(u) && !taken.contains(u))
-                  .filter(u -> u.getMovementLeft().intValue() >= steps)
+                  .filter(u -> here || u.getMovementLeft().intValue() >= steps)
                   .sorted(Comparator.comparing(u -> u.getId().toString()))
                   .toList());
       for (final Unit s : ships) {
-        if (s.getMovementLeft().intValue() < steps) {
+        if (!here && s.getMovementLeft().intValue() < steps) {
           continue;
         }
         final List<Unit> group = new ArrayList<>(List.of(s));

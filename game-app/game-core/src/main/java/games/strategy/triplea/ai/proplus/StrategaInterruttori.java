@@ -231,6 +231,8 @@ public enum StrategaInterruttori {
   SCORTA_MINACCIA_USA("scorta_minaccia_usa", false),
   /** 26/12 (Matteo): the bombers are bought again ({@link BombardieriSempre}); off. */
   BOMBARDIERI_SEMPRE("bombardieri_sempre", false),
+  /** 26/12 (Matteo): troops given up to close the road to the capital ({@link ChiudiStrada}). */
+  CHIUDI_STRADA("chiudi_strada", false),
   FRONTE_RUSSO_USA("fronte_russo_usa", false),
   EGITTO_UK("egitto_uk", false);
 

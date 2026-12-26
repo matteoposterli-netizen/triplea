@@ -1,0 +1,21 @@
+{
+  "descrizione": "Chiudi strada (26/12, Matteo). Interruttore chiudi_strada, spento, in nessuna casella, solo per la nazione di p15.json (Russia). Dopo le mosse di Hard riprende i territori dell'Asse da cui i carri passano per arrivare alla capitale, col minimo di truppe che basta: quelle truppe si considerano perse, ma per un turno da li' non si passa. Origine: 40 assalti riusciti alla capitale in 78 partite sul PC, in media 30 unita' veloci e 8 lente; Hard conta i territori appena attaccati come strada libera e quindi toglie questi attacchi.",
+  "parametri": {
+    "pericolo_minimo_pct": {
+      "valore": 25,
+      "perche": "sotto questa vittoria nemica stimata sulla capitale non si sacrifica nessuno"
+    },
+    "miglioramento_minimo_punti": {
+      "valore": 15,
+      "perche": "di quanto deve scendere la vittoria nemica sulla capitale, contando le truppe perse e il rischio di non riuscire"
+    },
+    "vittoria_sufficiente_pct": {
+      "valore": 85,
+      "perche": "si aggiungono truppe, le meno care prima, solo fino a questa vittoria sul territorio da riprendere"
+    },
+    "strade_massime": {
+      "valore": 5,
+      "perche": "si provano tutte le combinazioni dei territori confinanti con la capitale"
+    }
+  }
+}

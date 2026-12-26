@@ -60,7 +60,8 @@ final class ScortaMinaccia {
       Map<String, Integer> aereiPrima,
       int puNaviPrima,
       int puNavi,
-      Map<String, Integer> navi) {
+      Map<String, Integer> navi,
+      int incursione) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -92,7 +93,8 @@ final class ScortaMinaccia {
                   numeri(p, "aerei_mare_prima"),
                   p.getAsJsonObject("pu_navi_prima").get("valore").getAsInt(),
                   p.getAsJsonObject("pu_navi_minimi").get("valore").getAsInt(),
-                  numeri(p, "navi_minime"));
+                  numeri(p, "navi_minime"),
+                  p.getAsJsonObject("incursione").get("valore").getAsInt());
         } catch (final IOException e) {
           throw new IllegalStateException("File della scorta non valido: " + e, e);
         }
@@ -115,7 +117,8 @@ final class ScortaMinaccia {
               aereiPrima,
               puNaviPrima,
               puNaviPrima,
-              navi);
+              navi,
+              incursione);
     }
   }
 
@@ -463,6 +466,23 @@ final class ScortaMinaccia {
       out.add(group);
     }
     return out;
+  }
+
+  /**
+   * The raid a point must hold at least: the {@code max} most valuable units of the attack that can
+   * fight at sea, planes first since they come from anywhere (pure).
+   */
+  static List<Unit> incursione(
+      final List<Unit> attack, final java.util.function.ToIntFunction<Unit> value, final int max) {
+    return attack.stream()
+        .filter(Matches.unitIsNotLand())
+        .filter(Matches.unitIsSeaTransportButNotCombatSeaTransport().negate())
+        .sorted(
+            Comparator.comparing((Unit u) -> !Matches.unitIsAir().test(u))
+                .thenComparing(Comparator.comparingInt(value).reversed())
+                .thenComparing(u -> u.getId().toString()))
+        .limit(max)
+        .toList();
   }
 
   /** An own unit is taken before a new one that does as much. */

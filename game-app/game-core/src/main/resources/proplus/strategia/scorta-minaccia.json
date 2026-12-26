@@ -73,6 +73,10 @@
       ],
       "perche": "si sceglie la combinazione che abbassa di piu' il rischio per PU: i cacciatorpediniere contro i sottomarini, portaerei e caccia contro gli aerei. I massimi (144 PU) servono solo al tempo di calcolo"
     },
+    "incursione": {
+      "valore": 2,
+      "perche": "dove nemmeno tutta la scorta regge l'attacco intero si copre il punto almeno da un'incursione di 2 aerei o navi, se la scorta vale meno dei trasporti. 30 partite del 26/12: 83 dei 132 trasporti USA affondati entro il R12 erano in questi punti, molte volte da un aereo solo"
+    },
     "soglia_rischio": {
       "valore": 40,
       "perche": "la stessa soglia con cui raduno e sbarchi giudicano una zona. 240 partite del 26/12, R4-R12, 1891 raduni: la scorta minima che regge e' 16 PU di mediana, 36 nel 90% dei casi, 52 nel 95%, 64 nel 97%; in mare ce n'erano 100-124"

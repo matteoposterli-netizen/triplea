@@ -100,6 +100,7 @@ public final class RegistroDecisioni {
           "norvegia_esposta",
           // step P7
           "niente_neutrali",
+          "chiudi_strada",
           "ponte_uk",
           "ponte_pronti",
           // step P9+P10
@@ -210,6 +211,11 @@ public final class RegistroDecisioni {
           "P15_A_RINUNCIA",
           "P15_A_ESEGUITO",
           "P15_A_ESITO",
+          "STRADA_NIENTE",
+          "STRADA_RINUNCIA",
+          "STRADA_CHIUSA",
+          "STRADA_ESITO",
+          "STRADA_ERRORE",
           "P15_B_SICURA",
           "P15_B_RINUNCIA",
           "P15_B_SPOSTATE",

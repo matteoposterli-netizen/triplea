@@ -307,6 +307,7 @@ public class ProPlusAi extends ProAi {
     } else {
       playUkraineCounterattack(moveDel, data, player);
       playFortressCounterattack(moveDel, data, player);
+      playCloseRoad(moveDel, data, player);
     }
     if (!nonCombat
         && AereiCorretti.attivo(data, player)
@@ -772,6 +773,23 @@ public class ProPlusAi extends ProAi {
     }
   }
 
+  /** CHIUDI STRADA: after Hard's combat move, the roads to the capital closed for a turn. */
+  private void playCloseRoad(
+      final IMoveDelegate moveDel, final GameData data, final GamePlayer player) {
+    if (!ChiudiStrada.attiva(data, player)) {
+      return;
+    }
+    try {
+      initializeData();
+      prepareData(data);
+      attendiCalcolatore(data, player);
+      initializeData();
+      ChiudiStrada.combattimento(getProData(), getCalc(), moveDel);
+    } catch (final RuntimeException e) {
+      ProLogger.warn(LOG_PREFIX + "chiudi strada failed: " + e);
+    }
+  }
+
   /**
    * Step P15, the non-combat move before Hard's: the real outcome of A's attacks; B's
    * reinforcements of Ukraine (Hard leaves them there). Nothing with the switches off.
@@ -781,6 +799,9 @@ public class ProPlusAi extends ProAi {
     final java.util.Set<games.strategy.engine.data.Unit> held = new java.util.LinkedHashSet<>();
     if (UcrainaContrattacco.attivo(data, player)) {
       UcrainaContrattacco.esiti(data, player);
+    }
+    if (ChiudiStrada.attiva(data, player)) {
+      ChiudiStrada.esiti(data, player);
     }
     if (UcrainaPresidio.attivo(data, player)) {
       try {

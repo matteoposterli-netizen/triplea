@@ -1357,6 +1357,7 @@ public final class SbarcoConcentrato {
     if (points) {
       row.addProperty(
           "vuoti_riuniti", riunisci(proData, calc, del, zones, threats, used, cfg.sogliaScorta()));
+      row.add("parziali", parziali(proData, calc, del, zones, threats, used, cfg.sogliaScorta()));
     }
     final Set<Unit> moved = ForzaStabile.segui(data, player, del, goal, used, row);
     moved.addAll(used);
@@ -1426,6 +1427,83 @@ public final class SbarcoConcentrato {
       }
     }
     return n;
+  }
+
+  /**
+   * SCORTA SULLA MINACCIA: a point no escort covers against the whole attack gets, from the ships
+   * no other point has, the smallest one that covers it against a raid of a few planes or ships, if
+   * it is worth less than the transports there: without it one plane sinks them all.
+   */
+  private static JsonArray parziali(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final IMoveDelegate del,
+      final Set<Territory> zones,
+      final Minacce threats,
+      final Set<Unit> used,
+      final double limit) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    final JsonArray out = new JsonArray();
+    for (final Territory z :
+        zones.stream()
+            .filter(z -> !trasportiIn(player, z).isEmpty())
+            .sorted(
+                Comparator.comparingInt((Territory z) -> -trasportiIn(player, z).size())
+                    .thenComparing(Territory::getName))
+            .toList()) {
+      // what stays here for sure: the ships not kept can still leave with the force
+      final List<Unit> base = difesa(player, z);
+      base.removeIf(
+          u ->
+              u.isOwnedBy(player)
+                  && !used.contains(u)
+                  && u.getMovementLeft().signum() > 0
+                  && !Matches.unitIsSeaTransportButNotCombatSeaTransport().test(u));
+      final List<Unit> att = threats.attacco(z);
+      if (att.isEmpty() || ForzaSbarco.vittoria(proData, calc, z, att, base) <= limit) {
+        continue;
+      }
+      final List<Unit> raid =
+          ScortaMinaccia.incursione(
+              att, u -> tuv(proData, List.of(u)), ScortaMinaccia.Config.get().incursione());
+      final List<Unit> transports = trasportiIn(player, z);
+      final List<Unit> convoy = new ArrayList<>(transports);
+      convoy.addAll(carico(transports));
+      final int worth = tuv(proData, convoy);
+      final Set<Unit> busy = new HashSet<>(used);
+      busy.addAll(transports);
+      final List<List<Unit>> cand =
+          ScortaSbarco.candidati(data, player, z, busy, Set.of()).stream()
+              .filter(g -> tuv(proData, g) < worth)
+              .toList();
+      final List<Double> costs = new ArrayList<>();
+      cand.forEach(g -> costs.add((double) tuv(proData, g)));
+      final ScortaSbarco.Scelta s =
+          ScortaSbarco.scortaMinima(
+              costs,
+              idx -> {
+                final List<Unit> def = new ArrayList<>(base);
+                idx.forEach(i -> def.addAll(cand.get(i)));
+                return ForzaSbarco.vittoria(proData, calc, z, raid, def);
+              },
+              limit);
+      final List<Unit> chosen = new ArrayList<>();
+      s.scelti().forEach(i -> chosen.addAll(cand.get(i)));
+      final boolean send = s.basta() && !chosen.isEmpty() && tuv(proData, chosen) < worth;
+      final List<Unit> moved = send ? muovi(data, player, del, chosen, z) : List.of();
+      used.addAll(moved);
+      final JsonObject o = new JsonObject();
+      o.addProperty("zona", z.getName());
+      o.addProperty("trasporti", transports.size());
+      o.add("incursione", TrasportiProtetti.perTipo(raid));
+      o.add("scorta", TrasportiProtetti.perTipo(moved));
+      o.addProperty("candidati", cand.size());
+      o.addProperty("vittoria_incursione_prima", AlleatiR5.round1(s.prima()));
+      o.addProperty("vittoria_incursione_dopo", AlleatiR5.round1(send ? s.dopo() : s.prima()));
+      out.add(o);
+    }
+    return out;
   }
 
   /** The enemy's win in {@code z} against every own warship free to go there and the allies. */

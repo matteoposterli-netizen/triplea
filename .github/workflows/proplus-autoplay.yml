@@ -334,7 +334,8 @@ jobs:
                   # E1 (26/12, Matteo): I5 + scorta sulla minaccia (scorta_minaccia_usa); si confronta con I5 della run
                   # 51861227073, stessi semi
                   # B1 (26/12, Matteo): I5 + soli bombardieri (bombardieri_sempre), stessi semi
-                  catena = [("B1", sp + "+sbarco_insieme_r5+bombardieri_sempre", "Bombardieri sempre")]
+                  # E2 (26/12, Matteo): E1 con le navi che hanno combattuto contate come scorta, stessi semi
+                  catena = [("E2", sp + "+sbarco_insieme_r5+scorta_minaccia_usa", "Scorta corretta")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
