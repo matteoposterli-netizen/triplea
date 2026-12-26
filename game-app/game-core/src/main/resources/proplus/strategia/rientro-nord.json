@@ -19,7 +19,7 @@
     },
     "sicurezza_pct": {
       "valore": 50,
-      "perche": "ci si ferma dove il nemico al turno dopo vince meno di cosi'; altrove solo se anche restando fermi si perde"
+      "perche": "ci si sposta solo dove il nemico al turno dopo vince meno di cosi', altrimenti le truppe restano a Hard: con la regola di prima (altrove se anche restando fermi si perde) 27 ritirate su 38 ad Archangel finivano dove il nemico vinceva"
     },
     "guardia": {
       "valore": 1,

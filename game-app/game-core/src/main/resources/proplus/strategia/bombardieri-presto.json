@@ -14,7 +14,7 @@
     },
     "basi_dal_round": {
       "valore": 3,
-      "perche": "gli USA possono atterrare nel Regno Unito solo in guerra (round 3); dalla costa est sono 6 passi"
+      "perche": "la base si raggiunge appena in guerra: gli inglesi dal round 3, gli USA nel loro turno del round 4 (al 3 sono ancora neutrali), quindi colpiscono dal 5; dalla costa est sono 6 passi"
     },
     "incursioni_dal_round": {
       "valore": 4,
@@ -24,7 +24,7 @@
       "valore": {
         "Americans": {"2": 3, "3": 3, "4": 2}
       },
-      "perche": "30 partite del 26/12: R3-R5 94 PU in trasporti contro 48 in truppe, e 11 trasporti su 18 fermi. Con questi tetti circa 9 trasporti al round 4, che portano piu' delle 12 unita' del primo sbarco"
+      "perche": "30 partite del 26/12: R3-R5 94 PU in trasporti contro 48 in truppe, e 11 trasporti su 18 fermi. Con questi tetti circa 9 trasporti al round 4, che portano piu' delle 12 unita' del primo sbarco. L'ultimo tetto vale anche dopo: prova del 26/12 senza tetto dal R5, 7-8 trasporti e nessuna truppa al R5"
     }
   }
 }

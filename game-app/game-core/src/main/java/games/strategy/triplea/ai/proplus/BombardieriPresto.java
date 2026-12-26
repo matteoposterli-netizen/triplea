@@ -129,10 +129,13 @@ final class BombardieriPresto {
     if (!attiva(data, player)) {
       return Integer.MAX_VALUE;
     }
-    return Config.get()
-        .trasportiMassimi()
-        .getOrDefault(player.getName(), new TreeMap<>())
-        .getOrDefault(data.getSequence().getRound(), Integer.MAX_VALUE);
+    // the last step of the data reached holds for the rounds after it
+    final var step =
+        Config.get()
+            .trasportiMassimi()
+            .getOrDefault(player.getName(), new TreeMap<>())
+            .floorEntry(data.getSequence().getRound());
+    return step == null ? Integer.MAX_VALUE : step.getValue();
   }
 
   /** The round of the first raids. */

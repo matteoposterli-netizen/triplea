@@ -95,8 +95,8 @@ class RientroNordTest extends AbstractClientSettingTestCase {
   }
 
   /**
-   * From next door the troops stop beside the capital; the far ones, no safer where they are, come
-   * one step closer.
+   * From next door the troops stop beside the capital; the far ones, that would not hold one step
+   * closer, are left to Hard.
    */
   @Test
   void theNorthGoesBackLeavingAGuard() {
@@ -108,14 +108,22 @@ class RientroNordTest extends AbstractClientSettingTestCase {
     assertThat(codes()).as(rows()).containsExactly("RIENTRO_SPOSTATE");
     assertThat(russians("Archangel")).as(rows()).isEqualTo(1);
     assertThat(russians("Vologda")).as(rows()).isEqualTo(24);
-    assertThat(russians("Finland")).as(rows()).isEqualTo(1);
-    assertThat(russians("Karelia") + russians("Vyborg")).as(rows()).isEqualTo(5);
-    assertThat(held).hasSize(31);
+    assertThat(russians("Finland")).as(rows()).isEqualTo(6);
+    assertThat(russians("Karelia") + russians("Vyborg")).as(rows()).isZero();
+    assertThat(held).hasSize(26);
   }
 
   @Test
   void theFarTroopsComeCloserWhenTheWayIsSafe() {
-    position(14, "Bryansk");
+    position(3, "Bryansk");
+    // no enemy planes: they alone beat five infantry
+    for (final Territory t : data.getMap().getTerritories()) {
+      final List<Unit> planes =
+          t.getMatches(Matches.unitIsAir().and(Matches.enemyUnit(player("Russians"))));
+      if (!planes.isEmpty()) {
+        data.performChange(ChangeFactory.removeUnits(t, new ArrayList<>(planes)));
+      }
+    }
     final ProData pd = proData(player("Russians"), 5);
     final MoveDelegate del = move("Russians", "NonCombatMove");
     RientroNord.nonCombattimento(pd, calc(), del);

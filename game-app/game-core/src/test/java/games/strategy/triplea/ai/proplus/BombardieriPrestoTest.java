@@ -60,6 +60,11 @@ class BombardieriPrestoTest extends AbstractClientSettingTestCase {
     assertThat(BombardieriPresto.attiva(data, player("Germans"))).isFalse();
     assertThat(BombardieriPresto.incursioniDalRound(data, player("Americans"))).isEqualTo(4);
     assertThat(BombardieriPresto.trasportiMassimi(data, player("Americans"))).isEqualTo(2);
+    round(8);
+    assertThat(BombardieriPresto.trasportiMassimi(data, player("Americans"))).isEqualTo(2);
+    round(1);
+    assertThat(BombardieriPresto.trasportiMassimi(data, player("Americans")))
+        .isEqualTo(Integer.MAX_VALUE);
     assertThat(BombardieriPresto.trasportiMassimi(data, player("British")))
         .isEqualTo(Integer.MAX_VALUE);
   }
