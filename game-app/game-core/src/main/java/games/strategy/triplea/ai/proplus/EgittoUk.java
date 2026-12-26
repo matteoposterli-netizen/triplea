@@ -59,6 +59,11 @@ public final class EgittoUk {
   /** The garrison of the base with a factory, by player, for the round it was computed in. */
   private static final Map<String, Truppe> GUARNIGIONE = new HashMap<>();
 
+  /** EGITTO LEGGERO: the troops the threat asks for in a round, by player. */
+  private record Leggero(int round, int unita) {}
+
+  private static final Map<String, Leggero> LEGGERO = new HashMap<>();
+
   record Config(
       String nazione,
       String base,
@@ -69,7 +74,8 @@ public final class EgittoUk {
       int unitaTurno,
       List<String> truppe,
       double sogliaGuarnigione,
-      int passiSicurezza) {
+      int passiSicurezza,
+      int leggeroFinoRound) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -97,7 +103,8 @@ public final class EgittoUk {
                   (int) v(p, "unita_turno"),
                   List.copyOf(troops),
                   v(p, "soglia_guarnigione"),
-                  (int) v(p, "passi_sicurezza"));
+                  (int) v(p, "passi_sicurezza"),
+                  (int) v(p, "leggero_fino_round"));
         } catch (final IOException e) {
           throw new IllegalStateException("File della base inglese non valido: " + e, e);
         }
@@ -330,8 +337,81 @@ public final class EgittoUk {
         return List.of();
       }
     }
-    return List.of(
-        new ProPurchaseOrders.Mandatory("truppe_base", c.truppe(), c.unitaTurno(), c.base()));
+    final int units = unita(data, player);
+    return units <= 0
+        ? List.of()
+        : List.of(new ProPurchaseOrders.Mandatory("truppe_base", c.truppe(), units, c.base()));
+  }
+
+  /** EGITTO LEGGERO: only with the base's switch, until the landing is done. */
+  static boolean leggera(final GameState data, final GamePlayer player) {
+    return attiva(data, player)
+        && TrasportiUsa.acceso(data, player, StrategaInterruttori.EGITTO_LEGGERO)
+        && data.getSequence().getRound() <= Config.get().leggeroFinoRound();
+  }
+
+  /**
+   * EGITTO LEGGERO, before the purchase on the real game: the fewest troops with which the base
+   * holds the attack the enemy can make now (all of the factory's if not even those are enough);
+   * none without a threat. Nothing with the switch off.
+   */
+  static void preparaLeggera(final ProData proData, final ProOddsCalculator calc) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    synchronized (INIZIO) {
+      LEGGERO.remove(player.getName());
+    }
+    final Optional<Territory> base = base(data, player).filter(EgittoUk::fabbrica);
+    if (!leggera(data, player) || base.isEmpty()) {
+      return;
+    }
+    final Config c = Config.get();
+    final List<Unit> troops = new ArrayList<>();
+    for (int i = 0; i < c.unitaTurno(); i++) {
+      troops.addAll(
+          data.getUnitTypeList()
+              .getUnitTypeOrThrow(c.truppe().get(i % c.truppe().size()))
+              .createTemp(1, player));
+    }
+    final Map<Integer, Double> known = new HashMap<>();
+    final int n =
+        TieniTesta.minimo(
+            c.unitaTurno(),
+            k ->
+                known.computeIfAbsent(
+                    k,
+                    x ->
+                        presa(
+                            proData, calc, base.get(), troops.subList(0, x), List.of(), List.of())),
+            c.sogliaGuarnigione());
+    final int units = n < 0 ? c.unitaTurno() : n;
+    synchronized (INIZIO) {
+      LEGGERO.put(player.getName(), new Leggero(data.getSequence().getRound(), units));
+    }
+    final JsonObject row = new JsonObject();
+    row.addProperty("base", base.get().getName());
+    row.addProperty("unita_ordinate", units);
+    known.forEach((k, w) -> row.addProperty("presa_asse_con_" + k + "_pct", AlleatiR5.round1(w)));
+    IndicazioniP6.registra(
+        data,
+        player,
+        TIPO,
+        "EGITTO_LEGGERO",
+        "prima dello sbarco la base compra solo le truppe che la minaccia richiede",
+        row);
+  }
+
+  /** The troops ordered this turn. */
+  private static int unita(final GameState data, final GamePlayer player) {
+    if (!leggera(data, player)) {
+      return Config.get().unitaTurno();
+    }
+    synchronized (INIZIO) {
+      final Leggero l = LEGGERO.get(player.getName());
+      return l != null && l.round() == data.getSequence().getRound()
+          ? l.unita()
+          : Config.get().unitaTurno();
+    }
   }
 
   /** The PUs of {@code orders} (pure). */

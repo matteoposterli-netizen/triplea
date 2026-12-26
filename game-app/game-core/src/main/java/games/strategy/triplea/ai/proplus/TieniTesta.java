@@ -360,7 +360,7 @@ public final class TieniTesta {
   }
 
   /** What the enemy loses taking {@code t}, in % of the value of the defenders. */
-  private static double costo(
+  static double costo(
       final ProData proData,
       final ProOddsCalculator calc,
       final Territory t,
@@ -380,7 +380,7 @@ public final class TieniTesta {
     return value <= 0 ? 0 : 100 * (value - swing) / value;
   }
 
-  private static double ripresa(
+  static double ripresa(
       final ProData proData,
       final ProOddsCalculator calc,
       final Territory t,
@@ -467,6 +467,8 @@ public final class TieniTesta {
             p,
             ashore);
       }
+      // RINFORZA TESTE: the troops with no new target too (switch off: nothing)
+      done.addAll(RinforzaTeste.nonCombattimento(proData, calc, del, st, done));
     } finally {
       done.forEach(u -> st.rete.tenuta.add(u.getId().toString()));
       // the loaded transports kept and not used gather with the rest of the force

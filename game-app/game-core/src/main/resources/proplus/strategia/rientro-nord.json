@@ -1,0 +1,29 @@
+{
+  "descrizione": "Rientro dal nord (26/12, Matteo). Interruttore rientro_nord, spento, in nessuna casella, solo per la nazione di p15.json (Russia). Finche' la capitale e' a rischio: Hard non attacca i territori lontani, e le truppe della regione rientrano verso i territori accanto alla capitale. Origine: 106 partite sul PC, capitale caduta entro il round 10 in 31 partite su 55 con la Finlandia presa entro il round 5, in 11 su 51 senza; nelle cadute precoci 16 unita' a nord e 3 accanto alla capitale, dove regge 8 e 10.",
+  "territori_lontani": {
+    "valore": ["Finland", "Norway"],
+    "perche": "a 5 e 6 passi dalla capitale: la fanteria non rientra in tempo"
+  },
+  "regione": {
+    "valore": ["Norway", "Finland", "Karelia", "Vyborg", "Novgorod", "Archangel", "Nenetsia"],
+    "perche": "da qui le truppe rientrano"
+  },
+  "parametri": {
+    "raggio_nemico": {
+      "valore": 4,
+      "perche": "le truppe nemiche che in uno o due turni arrivano alla capitale: la minaccia del solo turno dopo passa da 10 a 40 unita' in un turno e avvisa troppo tardi"
+    },
+    "rapporto_rischio": {
+      "valore": 1,
+      "perche": "a rischio se il valore delle truppe nemiche nel raggio supera quello delle nostre nella capitale e accanto"
+    },
+    "sicurezza_pct": {
+      "valore": 50,
+      "perche": "ci si ferma dove il nemico al turno dopo vince meno di cosi'; altrove solo se anche restando fermi si perde"
+    },
+    "guardia": {
+      "valore": 1,
+      "perche": "unita' lasciate in ogni territorio della regione, le meno care"
+    }
+  }
+}

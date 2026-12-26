@@ -175,9 +175,13 @@ final class CoperturaUk {
       final SbarcoUk.Config c = SbarcoUk.Config.get();
       final int near = SpiaggiaComune.vicini(data, player);
       final Map<String, Integer> costs = Impegno.costiAcquisto(data, player);
-      final int pus =
+      final int free =
           player.getResources().getQuantity("PUs")
               - EgittoUk.spesa(EgittoUk.ordini(data, player), costs);
+      // BOMBARDIERI PRESTO: bought first (switch off: nothing)
+      final int pus =
+          free
+              - BombardieriSempre.spesa(BombardieriPresto.ordine(data, player, costs, free), costs);
       final int cost = costs.getOrDefault(c.nave(), 0);
       final int max = cost <= 0 ? 0 : Math.max(0, Math.min(turn.get().naviMassime(), pus / cost));
       final List<Unit> extra =

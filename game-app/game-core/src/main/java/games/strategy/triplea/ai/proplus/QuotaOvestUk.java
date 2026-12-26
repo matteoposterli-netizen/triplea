@@ -121,7 +121,7 @@ public final class QuotaOvestUk {
     // BOMBARDIERI SEMPRE: before the share of the west, not while a landing is prepared (switch
     // off: none)
     final Optional<ProPurchaseOrders.Mandatory> bombers =
-        turn.isPresent()
+        turn.isPresent() && !BombardieriPresto.attiva(data, player)
             ? Optional.empty()
             : BombardieriSempre.ordine(data, player, base, costs, pus);
     pus -= BombardieriSempre.spesa(bombers, costs);
@@ -135,9 +135,15 @@ public final class QuotaOvestUk {
           SbarcoUk.spesa(
               pus, near, cover.map(CoperturaUk.Stato::navi).orElse(0), turn.get(), costs);
       final List<ProPurchaseOrders.Mandatory> all = new ArrayList<>(africa);
+      bombers.ifPresent(all::add);
       all.addAll(
           SbarcoUk.ordini(turn.get(), s, cover.map(CoperturaUk.Stato::cantiere).orElse(null)));
-      base.ifPresent(b -> all.addAll(b.mandatory()));
+      base.ifPresent(
+          b ->
+              b.mandatory().stream()
+                  .filter(
+                      m -> bombers.isEmpty() || !m.unitTypes().equals(bombers.get().unitTypes()))
+                  .forEach(all::add));
       final JsonObject r = new JsonObject();
       r.addProperty("pu", pus);
       r.addProperty("quota_pct", turn.get().quota());

@@ -1,0 +1,21 @@
+{
+  "descrizione": "Rinforza le teste di ponte (26/12, Matteo). Interruttore rinforza_teste, spento, in nessuna casella; vale solo con tieni_testa. Dopo gli sbarchi del turno i trasporti carichi che non hanno trovato un bersaglio nuovo scaricano sulla testa di ponte di maggior valore, con la scorta mandata prima nella zona di scarico. Restano a bordo solo se la testa di ponte e' persa. Con lo stesso interruttore si ordinano truppe solo nelle fabbriche estere gia' proprie all'inizio del turno.",
+  "parametri": {
+    "ripresa_massima_pct": {
+      "valore": 85,
+      "perche": "sotto questa soglia si rinforza comunque: la stima conta tutte le unita' nemiche in portata. 30 partite del 26/12: 32 territori su 70 giudicati 'non regge' erano ancora nostri il round dopo"
+    },
+    "costo_minimo_pct": {
+      "valore": 25,
+      "perche": "con chi sbarca adesso e l'alleato subito dopo. Tieni testa chiede 50 e lasciava a bordo le truppe con valori tra 29 e 40"
+    },
+    "costo_futuro_pct": {
+      "valore": 50,
+      "perche": "lo stesso prezzo contando anche il resto del carico in mare, che arriva entro due turni"
+    },
+    "soglia_rischio": {
+      "valore": 40,
+      "perche": "come la spola: zona di scarico sicura se il nemico vince al massimo il 40%, contando la scorta che ci arriva nel turno"
+    }
+  }
+}

@@ -301,6 +301,13 @@ public final class ForzaStabile {
                     guardiaPorto(data, player).stream()
                         .filter(u -> "destroyer".equals(u.getType().getName()))
                         .count());
+    // BOMBARDIERI PRESTO: before the escort (switch off: none)
+    final boolean early = BombardieriPresto.attiva(data, player);
+    final Optional<ProPurchaseOrders.Mandatory> first =
+        early ? BombardieriPresto.ordine(data, player, costs, pus - guardPus) : Optional.empty();
+    first.ifPresent(mandatory::add);
+    final int firstPus = BombardieriSempre.spesa(first, costs);
+    final int forEscort = pus - guardPus - firstPus;
     final List<String> buy =
         new ArrayList<>(
             threat
@@ -308,10 +315,10 @@ public final class ForzaStabile {
                     ScortaMinaccia.minimo(data, player, costs),
                     costs,
                     // a part each turn: the rest goes to troops and transports
-                    Math.min(ScortaMinaccia.Config.get().puTurno(), pus - guardPus))
-                : daComprare(wanted, owned, costs, Math.min(c.massimoTurno(), pus - guardPus)));
+                    Math.min(ScortaMinaccia.Config.get().puTurno(), forEscort))
+                : daComprare(wanted, owned, costs, Math.min(c.massimoTurno(), forEscort)));
     if (threat) {
-      int free = pus - guardPus - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
+      int free = forEscort - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
       for (final var e : ScortaMinaccia.extra(data, player).entrySet()) {
         final int cost = costs.getOrDefault(e.getKey(), 0);
         for (int n = 0; n < e.getValue() && cost > 0 && cost <= free; n++) {
@@ -319,12 +326,14 @@ public final class ForzaStabile {
           free -= cost;
         }
       }
-      buy.addAll(
-          ScortaMinaccia.terra(
-              ScortaMinaccia.posseduti(data, player),
-              costs,
-              ScortaMinaccia.Config.get().nel(round),
-              free));
+      if (!early) {
+        buy.addAll(
+            ScortaMinaccia.terra(
+                ScortaMinaccia.posseduti(data, player),
+                costs,
+                ScortaMinaccia.Config.get().nel(round),
+                free));
+      }
     }
     final Map<String, Integer> byType = new LinkedHashMap<>();
     buy.forEach(t -> byType.merge(t, 1, Integer::sum));
@@ -332,11 +341,11 @@ public final class ForzaStabile {
         (t, n) ->
             mandatory.add(
                 new ProPurchaseOrders.Mandatory("forza_" + t, List.of(t), n, c.casa().get(0))));
-    int left = pus - guardPus - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
-    final int forcePus = pus - guardPus - left;
+    int left = forEscort - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
+    final int forcePus = forEscort - left;
     // BOMBARDIERI SEMPRE: after the escort, before the troops (switch off: none)
     final Optional<ProPurchaseOrders.Mandatory> bombers =
-        BombardieriSempre.ordine(data, player, base, costs, left);
+        early ? Optional.empty() : BombardieriSempre.ordine(data, player, base, costs, left);
     bombers.ifPresent(mandatory::add);
     left -= BombardieriSempre.spesa(bombers, costs);
     final List<String> troops =
@@ -368,7 +377,7 @@ public final class ForzaStabile {
     // the troops of a turn that also buys their ships
     final double each = troopCost + (double) transportCost / per;
     final int perTurn = byTurn && each > 0 ? (int) Math.round(Math.max(0, left) / each) : 0;
-    final Coppie pairs =
+    final Coppie wantedPairs =
         coppie(
             Math.max(0, left),
             waiting,
@@ -378,6 +387,16 @@ public final class ForzaStabile {
             per,
             transportCost,
             troopCosts);
+    // BOMBARDIERI PRESTO: not more ships than the troops can fill, the rest in troops
+    final int maxShips = BombardieriPresto.trasportiMassimi(data, player);
+    final Coppie pairs =
+        wantedPairs.trasporti() <= maxShips
+            ? wantedPairs
+            : new Coppie(
+                maxShips,
+                troopCost <= 0
+                    ? 0
+                    : (int) ((Math.max(0, left) - maxShips * transportCost) / troopCost));
     if (pairs.trasporti() > 0) {
       mandatory.add(
           new ProPurchaseOrders.Mandatory(
@@ -405,6 +424,10 @@ public final class ForzaStabile {
     row.add("trasporti_per_turno", new Gson().toJsonTree(back));
     row.addProperty("truppe_a_turno", perTurn);
     row.addProperty("trasporti_ordinati", pairs.trasporti());
+    if (early) {
+      row.addProperty("bombardieri_ordinati", first.map(m -> m.minimum()).orElse(0));
+      row.addProperty("trasporti_senza_tetto", wantedPairs.trasporti());
+    }
     row.addProperty("truppe_previste", pairs.truppe());
     synchronized (PENDENTI) {
       PENDENTI.put(player.getName(), row);
@@ -454,7 +477,10 @@ public final class ForzaStabile {
       final GameState data, final GamePlayer player, final Config c) {
     final Map<Territory, Integer> out = new LinkedHashMap<>();
     for (final Territory t : data.getMap().getTerritories()) {
-      if (t.isWater() || !t.isOwnedBy(player) || c.casa().contains(t.getName())) {
+      if (t.isWater()
+          || !t.isOwnedBy(player)
+          || c.casa().contains(t.getName())
+          || !RinforzaTeste.produce(data, player, t)) {
         continue;
       }
       final int n =

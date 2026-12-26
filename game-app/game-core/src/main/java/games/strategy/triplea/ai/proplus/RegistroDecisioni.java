@@ -101,6 +101,7 @@ public final class RegistroDecisioni {
           // step P7
           "niente_neutrali",
           "chiudi_strada",
+          "rientro_nord",
           "ponte_uk",
           "ponte_pronti",
           // step P9+P10
@@ -216,6 +217,11 @@ public final class RegistroDecisioni {
           "STRADA_CHIUSA",
           "STRADA_ESITO",
           "STRADA_ERRORE",
+          "RIENTRO_NIENTE",
+          "RIENTRO_ESCLUSO",
+          "RIENTRO_FERMO",
+          "RIENTRO_SPOSTATE",
+          "RIENTRO_ERRORE",
           "P15_B_SICURA",
           "P15_B_RINUNCIA",
           "P15_B_SPOSTATE",
@@ -320,6 +326,7 @@ public final class RegistroDecisioni {
           "EGITTO_GUARNIGIONE",
           "EGITTO_FABBRICA",
           "EGITTO_NIENTE_FABBRICA",
+          "EGITTO_LEGGERO",
           "AEREI_SPIAGGIA_RISERVA",
           "AEREI_SPIAGGIA_ATTERRATI",
           "AEREI_SPIAGGIA_NESSUNO",
@@ -327,6 +334,8 @@ public final class RegistroDecisioni {
           "TIENI_TESTA_RISERVA",
           "TIENI_TESTA_ALIMENTATA",
           "TIENI_TESTA_GUARNIGIONE",
+          "TIENI_TESTA_RINFORZO",
+          "TIENI_TESTA_NESSUN_RINFORZO",
           // AVANZATA IN MASSA
           "AVANZATA_ATTACCO",
           "AVANZATA_RINUNCIA",

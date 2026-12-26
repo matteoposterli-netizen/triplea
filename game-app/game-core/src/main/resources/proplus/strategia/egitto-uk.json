@@ -10,6 +10,7 @@
     "unita_turno": {"valore":3,"perche":"la capacita' di una fabbrica minore"},
     "truppe": {"valore":["infantry"],"perche":"Matteo 25/12: tre fanterie a turno finche' la base non e' sicura"},
     "soglia_guarnigione": {"valore":30,"perche":"con la fabbrica resta la guarnigione con cui l'Asse prende la base al massimo il 30% delle volte"},
-    "passi_sicurezza": {"valore":2,"perche":"sicura = nessuna truppa di terra dell'Asse entro 2 territori (la portata di carri e meccanizzate)"}
+    "passi_sicurezza": {"valore":2,"perche":"sicura = nessuna truppa di terra dell'Asse entro 2 territori (la portata di carri e meccanizzate)"},
+    "leggero_fino_round": {"valore":5,"perche":"interruttore egitto_leggero (Matteo 26/12): fino allo sbarco del round 5 la base compra solo i fanti senza cui l'Asse la prende oltre la soglia_guarnigione. 30 partite con tre fanti fissi a turno: Il Cairo cade entro il R8 il 27% invece del 90%, ma a ovest 18 unita' invece di 30"}
   }
 }

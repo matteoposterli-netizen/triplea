@@ -58,7 +58,10 @@ class AllaMatteoTest extends AbstractClientSettingTestCase {
   @Test
   void offByDefaultInNoBoxWithoutNamesInTheCode() throws Exception {
     for (final StrategaInterruttori i :
-        List.of(StrategaInterruttori.FRONTE_RUSSO_USA, StrategaInterruttori.EGITTO_UK)) {
+        List.of(
+            StrategaInterruttori.FRONTE_RUSSO_USA,
+            StrategaInterruttori.EGITTO_UK,
+            StrategaInterruttori.EGITTO_LEGGERO)) {
       assertThat(i.predefinito()).isFalse();
       assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(i);
     }

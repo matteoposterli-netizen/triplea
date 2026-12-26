@@ -233,10 +233,18 @@ public enum StrategaInterruttori {
   SCORTA_MINACCIA_USA("scorta_minaccia_usa", false),
   /** 26/12 (Matteo): the bombers are bought again ({@link BombardieriSempre}); off. */
   BOMBARDIERI_SEMPRE("bombardieri_sempre", false),
+  /** 26/12 (Matteo): no new target, the troops reinforce ({@link RinforzaTeste}); off. */
+  RINFORZA_TESTE("rinforza_teste", false),
+  /** 26/12 (Matteo): bombers early, raids from round 4 ({@link BombardieriPresto}); off. */
+  BOMBARDIERI_PRESTO("bombardieri_presto", false),
   /** 26/12 (Matteo): troops given up to close the road to the capital ({@link ChiudiStrada}). */
   CHIUDI_STRADA("chiudi_strada", false),
+  /** 26/12 (Matteo): the northern troops go back toward the capital ({@link RientroNord}); off. */
+  RIENTRO_NORD("rientro_nord", false),
   FRONTE_RUSSO_USA("fronte_russo_usa", false),
-  EGITTO_UK("egitto_uk", false);
+  EGITTO_UK("egitto_uk", false),
+  /** 26/12 (Matteo): the base buys only on a threat before the landing ({@link EgittoUk}); off. */
+  EGITTO_LEGGERO("egitto_leggero", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

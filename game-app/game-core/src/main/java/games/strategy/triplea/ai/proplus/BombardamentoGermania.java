@@ -100,12 +100,14 @@ public final class BombardamentoGermania {
       final LeveAlleatiForti.Config c = LeveAlleatiForti.Config.get();
       final LeveAlleatiForti.Bombardiere b = c.bombNazioni().get(player.getName());
       final int n =
-          daComprare(
-              round(data),
-              c.acquistoDalRound(),
-              proprie(data, player, c.bombTipo()).size(),
-              b.minimi(),
-              c.maxAcquistoTurno());
+          BombardieriPresto.attiva(data, player)
+              ? BombardieriPresto.mancanti(data, player)
+              : daComprare(
+                  round(data),
+                  c.acquistoDalRound(),
+                  proprie(data, player, c.bombTipo()).size(),
+                  b.minimi(),
+                  c.maxAcquistoTurno());
       if (n <= 0) {
         return base;
       }
@@ -172,7 +174,9 @@ public final class BombardamentoGermania {
       return Set.of();
     }
     final LeveAlleatiForti.Config c = LeveAlleatiForti.Config.get();
-    if (!incursioni(round(data), c.incursioniDalRound(), inGuerra(data, player))) {
+    // BOMBARDIERI PRESTO: from the first round, they are not to be lost before the raids
+    if (!BombardieriPresto.attiva(data, player)
+        && !incursioni(round(data), c.incursioniDalRound(), inGuerra(data, player))) {
       return Set.of();
     }
     return new LinkedHashSet<>(proprie(data, player, c.bombTipo()));
@@ -245,7 +249,8 @@ public final class BombardamentoGermania {
     try {
       final LeveAlleatiForti.Config c = LeveAlleatiForti.Config.get();
       final int round = round(data);
-      if (!incursioni(round, c.incursioniDalRound(), inGuerra(data, player))) {
+      if (!incursioni(
+          round, BombardieriPresto.incursioniDalRound(data, player), inGuerra(data, player))) {
         return;
       }
       final JsonObject raid = new JsonObject();
@@ -349,7 +354,8 @@ public final class BombardamentoGermania {
     try {
       final LeveAlleatiForti.Config c = LeveAlleatiForti.Config.get();
       final int round = round(data);
-      if (!incursioni(round, c.incursioniDalRound(), inGuerra(data, player))) {
+      if (!incursioni(
+          round, BombardieriPresto.incursioniDalRound(data, player), inGuerra(data, player))) {
         return;
       }
       final JsonObject raid = RAID.remove(player.getName() + "|" + round);
@@ -456,7 +462,11 @@ public final class BombardamentoGermania {
     }
     try {
       final LeveAlleatiForti.Config c = LeveAlleatiForti.Config.get();
-      if (round(data) < c.basiDalRound()) {
+      final boolean early = BombardieriPresto.attiva(data, player);
+      if (early && !inGuerra(data, player)) {
+        return raccogli(data, player, del);
+      }
+      if (round(data) < BombardieriPresto.basiDalRound(data, player)) {
         return held;
       }
       final List<Territory> targets = new ArrayList<>();
@@ -503,6 +513,7 @@ public final class BombardamentoGermania {
       }
       int moved = 0;
       int towards = 0;
+      int back = 0;
       int inRange = 0;
       final Map<Unit, Territory> where = new LinkedHashMap<>();
       for (final Territory x : data.getMap().getTerritories()) {
@@ -516,6 +527,11 @@ public final class BombardamentoGermania {
         final Unit u = e.getKey();
         final Territory at = e.getValue();
         if (at.isWater() || !landing.test(at)) {
+          // BOMBARDIERI PRESTO: back to the base, ready for the next raid
+          if (early && base != null && vola(data, player, u, at, base, del)) {
+            held.add(u);
+            back++;
+          }
           continue; // after a raid: Hard lands it
         }
         if (inPortata(data, at, targets, Portata.movimento(data, player, type.get(), at))) {
@@ -568,6 +584,9 @@ public final class BombardamentoGermania {
       row.addProperty("gia_in_portata", inRange);
       row.addProperty("spostati_alla_base", moved);
       row.addProperty("spostati_verso_la_base", towards);
+      if (early) {
+        row.addProperty("tornati_alla_base", back);
+      }
       LeveAlleatiForti.registra(
           data,
           player,
@@ -579,6 +598,44 @@ public final class BombardamentoGermania {
       ProLogger.warn("[Pro+] ALLEATI FORTI, basi dei bombardieri: " + e);
     }
     return held;
+  }
+
+  /** BOMBARDIERI PRESTO, before the war: the bombers wait at the nation's factory of the data. */
+  private static Set<Unit> raccogli(
+      final GameState data, final GamePlayer player, final IMoveDelegate del) {
+    final Set<Unit> held = new LinkedHashSet<>();
+    final LeveAlleatiForti.Config c = LeveAlleatiForti.Config.get();
+    final Territory home =
+        data.getMap().getTerritoryOrNull(c.bombNazioni().get(player.getName()).fabbrica());
+    if (home == null || !home.isOwnedBy(player)) {
+      return held;
+    }
+    for (final Territory t : data.getMap().getTerritories()) {
+      for (final Unit u : List.copyOf(t.getUnitCollection().getUnits())) {
+        if (u.isOwnedBy(player)
+            && u.getType().getName().equals(c.bombTipo())
+            && (t.equals(home) || vola(data, player, u, t, home, del))) {
+          held.add(u);
+        }
+      }
+    }
+    return held;
+  }
+
+  private static boolean vola(
+      final GameState data,
+      final GamePlayer player,
+      final Unit u,
+      final Territory from,
+      final Territory to,
+      final IMoveDelegate del) {
+    final Optional<Route> r =
+        data.getMap()
+            .getRouteForUnit(
+                from, to, ProMatches.territoryCanMoveAirUnits(data, player, false), u, player);
+    return r.isPresent()
+        && r.get().numberOfSteps() <= u.getMovementLeft().intValue()
+        && del.performMove(new MoveDescription(List.of(u), r.get())).isEmpty();
   }
 
   private static boolean inPortata(

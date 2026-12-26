@@ -61,6 +61,9 @@ final class BombardieriSempre {
       final Optional<ProPurchaseOrders> base,
       final Map<String, Integer> costs,
       final int pus) {
+    if (BombardieriPresto.attiva(data, player)) {
+      return BombardieriPresto.ordine(data, player, costs, pus);
+    }
     if (base.isEmpty()
         || !TrasportiUsa.acceso(data, player, StrategaInterruttori.BOMBARDIERI_SEMPRE)
         || !BombardamentoGermania.attivo(data, player)

@@ -104,6 +104,20 @@ public class ProPlusAi extends ProAi {
     if (!purchaseForBid) {
       // EGITTO UK: the troops around the base before Hard's simulated turn (switch off: nothing)
       EgittoUk.prepara(data, player);
+      // EGITTO LEGGERO: how many troops the threat asks for (switch off: nothing)
+      if (EgittoUk.leggera(data, player)) {
+        try {
+          initializeData();
+          prepareData(data);
+          attendiCalcolatore(data, player);
+          initializeData();
+          EgittoUk.preparaLeggera(getProData(), getCalc());
+        } catch (final RuntimeException e) {
+          ProLogger.warn(LOG_PREFIX + "egitto leggero failed: " + e);
+        }
+      }
+      // RINFORZA TESTE: the factories that can produce this turn (switch off: nothing)
+      RinforzaTeste.inizioTurno(data, player);
       // SCORTA SULLA MINACCIA: what the US convoys need above the minimum (switch off: nothing)
       if (ScortaMinaccia.attiva(data, player)
           && ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning tuning) {
@@ -802,6 +816,17 @@ public class ProPlusAi extends ProAi {
     }
     if (ChiudiStrada.attiva(data, player)) {
       ChiudiStrada.esiti(data, player);
+    }
+    if (RientroNord.attiva(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(RientroNord.nonCombattimento(getProData(), getCalc(), moveDel));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "rientro nord failed: " + e);
+      }
     }
     if (UcrainaPresidio.attivo(data, player)) {
       try {
