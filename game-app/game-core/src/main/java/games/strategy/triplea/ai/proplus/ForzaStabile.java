@@ -258,7 +258,7 @@ public final class ForzaStabile {
     final GameState data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     try {
-      return attiva(data, player) ? Optional.of(ordini(data, player)) : base;
+      return attiva(data, player) ? Optional.of(ordini(data, player, base)) : base;
     } catch (final RuntimeException e) {
       ProLogger.warn("[Pro+] FORZA STABILE, acquisto: " + e);
       return base;
@@ -266,11 +266,19 @@ public final class ForzaStabile {
   }
 
   static ProPurchaseOrders ordini(final GameState data, final GamePlayer player) {
+    return ordini(data, player, Optional.empty());
+  }
+
+  static ProPurchaseOrders ordini(
+      final GameState data, final GamePlayer player, final Optional<ProPurchaseOrders> base) {
     final Config c = Config.get();
     final int round = data.getSequence().getRound();
     final Map<String, Integer> costs = Impegno.costiAcquisto(data, player);
     final int pus = player.getResources().getQuantity("PUs");
-    final Map<String, Integer> wanted = obiettivo(c, round);
+    // SCORTA SULLA MINACCIA: a number of fighters and PUs of warships as the minimum, then what the
+    // threat asks (switch off: the force of the round)
+    final boolean threat = ScortaMinaccia.attiva(data, player);
+    final Map<String, Integer> wanted = obiettivo(c, threat ? 1 : round);
     final Map<String, Integer> owned = posseduti(data, player, wanted.keySet());
     final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
     // PORTO SICURO: the home port first, its guards are not part of the force
@@ -294,7 +302,30 @@ public final class ForzaStabile {
                         .filter(u -> "destroyer".equals(u.getType().getName()))
                         .count());
     final List<String> buy =
-        daComprare(wanted, owned, costs, Math.min(c.massimoTurno(), pus - guardPus));
+        new ArrayList<>(
+            threat
+                ? ScortaMinaccia.entro(
+                    ScortaMinaccia.minimo(data, player, costs),
+                    costs,
+                    // a part each turn: the rest goes to troops and transports
+                    Math.min(ScortaMinaccia.Config.get().puTurno(), pus - guardPus))
+                : daComprare(wanted, owned, costs, Math.min(c.massimoTurno(), pus - guardPus)));
+    if (threat) {
+      int free = pus - guardPus - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
+      for (final var e : ScortaMinaccia.extra(data, player).entrySet()) {
+        final int cost = costs.getOrDefault(e.getKey(), 0);
+        for (int n = 0; n < e.getValue() && cost > 0 && cost <= free; n++) {
+          buy.add(e.getKey());
+          free -= cost;
+        }
+      }
+      buy.addAll(
+          ScortaMinaccia.terra(
+              ScortaMinaccia.posseduti(data, player),
+              costs,
+              ScortaMinaccia.Config.get().nel(round),
+              free));
+    }
     final Map<String, Integer> byType = new LinkedHashMap<>();
     buy.forEach(t -> byType.merge(t, 1, Integer::sum));
     byType.forEach(
@@ -303,6 +334,11 @@ public final class ForzaStabile {
                 new ProPurchaseOrders.Mandatory("forza_" + t, List.of(t), n, c.casa().get(0))));
     int left = pus - guardPus - buy.stream().mapToInt(t -> costs.getOrDefault(t, 0)).sum();
     final int forcePus = pus - guardPus - left;
+    // BOMBARDIERI SEMPRE: after the escort, before the troops (switch off: none)
+    final Optional<ProPurchaseOrders.Mandatory> bombers =
+        BombardieriSempre.ordine(data, player, base, costs, left);
+    bombers.ifPresent(mandatory::add);
+    left -= BombardieriSempre.spesa(bombers, costs);
     final List<String> troops =
         TrasportiUsa.acceso(data, player, StrategaInterruttori.FANTERIA_CARRI_USA)
             ? c.truppeCarri()
@@ -354,6 +390,10 @@ public final class ForzaStabile {
     row.addProperty("forza_posseduta_pu", valore(owned, costs));
     row.addProperty("forza_obiettivo_pu", valore(wanted, costs));
     row.add("forza_ordinata", json(byType));
+    final JsonObject estimate = threat ? ScortaMinaccia.riga(data, player) : null;
+    if (estimate != null) {
+      row.add("scorta_minaccia", estimate);
+    }
     row.addProperty("forza_ordinata_pu", forcePus);
     row.add("truppe_fabbriche_fuori", abroad);
     row.addProperty("truppe_in_costa", waiting);
@@ -737,6 +777,7 @@ public final class ForzaStabile {
         for (final Unit p :
             from.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsAir())).stream()
                 .filter(u -> !busy.contains(u) && !out.contains(u))
+                .filter(u -> !AereiSpiaggia.tenuto(data, player, u))
                 .filter(u -> u.getUnitAttachment().getCarrierCost() > 0)
                 .sorted(PER_ID)
                 .toList()) {

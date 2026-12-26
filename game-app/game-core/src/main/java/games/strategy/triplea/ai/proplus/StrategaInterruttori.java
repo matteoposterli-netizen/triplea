@@ -227,6 +227,10 @@ public enum StrategaInterruttori {
   SBARCO_UK_R4("sbarco_uk_r4", false),
   /** 25/12 (Matteo): USA and UK on the same beach in round 5 ({@link SbarcoInsieme}); off. */
   SBARCO_INSIEME_R5("sbarco_insieme_r5", false),
+  /** 26/12 (Matteo): the US escort follows the threat ({@link ScortaMinaccia}); off. */
+  SCORTA_MINACCIA_USA("scorta_minaccia_usa", false),
+  /** 26/12 (Matteo): the bombers are bought again ({@link BombardieriSempre}); off. */
+  BOMBARDIERI_SEMPRE("bombardieri_sempre", false),
   FRONTE_RUSSO_USA("fronte_russo_usa", false),
   EGITTO_UK("egitto_uk", false);
 

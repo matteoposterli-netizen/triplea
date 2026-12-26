@@ -215,6 +215,7 @@ public final class TieniTesta {
             .reversed()
             .thenComparing(Territory::getName));
     final Set<Unit> used = new LinkedHashSet<>();
+    final Set<Unit> promised = new LinkedHashSet<>();
     for (final Territory t : order.subList(0, Math.min(c.massimo(), order.size()))) {
       final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
       tm.populateEnemyAttackOptionsOfEveryEnemy(List.of(t), List.of(t));
@@ -312,7 +313,28 @@ public final class TieniTesta {
         go.forEach(v -> def.addAll(v.carico));
         final double cost = costo(proData, calc, t, att, bombard, def);
         o.addProperty("costo_nemico_pct", AlleatiR5.round1(cost));
-        if (cost < c.costoMinimo()) {
+        // SCORTA SULLA MINACCIA: with the troops the ally can land right after (switch off: not
+        // counted)
+        boolean together = false;
+        if (cost < c.costoMinimo() && ScortaMinaccia.attiva(data, player)) {
+          final List<Unit> ally =
+              ReteSbarchi.rinforzi(data, player, t).stream()
+                  .filter(u -> !promised.contains(u) && !def.contains(u))
+                  .toList();
+          if (!ally.isEmpty()) {
+            final List<Unit> joint = new ArrayList<>(def);
+            joint.addAll(ally);
+            final double back = ripresa(proData, calc, t, att, bombard, joint, List.of());
+            o.addProperty("unita_alleate_in_arrivo", ally.size());
+            o.addProperty("ripresa_con_alleati_pct", AlleatiR5.round1(back));
+            together = back <= limit;
+            if (together) {
+              promised.addAll(ally);
+              o.addProperty("regge_con_alleati", true);
+            }
+          }
+        }
+        if (cost < c.costoMinimo() && !together) {
           o.addProperty("stato", "non_regge");
           continue;
         }

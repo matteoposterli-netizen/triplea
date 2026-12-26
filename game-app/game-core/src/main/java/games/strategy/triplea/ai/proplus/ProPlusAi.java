@@ -104,6 +104,19 @@ public class ProPlusAi extends ProAi {
     if (!purchaseForBid) {
       // EGITTO UK: the troops around the base before Hard's simulated turn (switch off: nothing)
       EgittoUk.prepara(data, player);
+      // SCORTA SULLA MINACCIA: what the US convoys need above the minimum (switch off: nothing)
+      if (ScortaMinaccia.attiva(data, player)
+          && ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning tuning) {
+        try {
+          initializeData();
+          prepareData(data);
+          attendiCalcolatore(data, player);
+          initializeData();
+          ScortaMinaccia.prepara(getProData(), getCalc(), tuning.p6a().ultimoRaduno);
+        } catch (final RuntimeException e) {
+          ProLogger.warn(LOG_PREFIX + "scorta minaccia failed: " + e);
+        }
+      }
       // SBARCO UK: the port of the transports and the escorts it needs (switch off: nothing)
       if (SbarcoUk.turno(data, player).isPresent()) {
         try {

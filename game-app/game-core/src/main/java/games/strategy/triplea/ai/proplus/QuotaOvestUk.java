@@ -115,10 +115,16 @@ public final class QuotaOvestUk {
     final Map<String, Integer> costs = Impegno.costiAcquisto(data, player);
     // EGITTO UK: first the troops for the factory of the African base (switch off: nothing)
     final List<ProPurchaseOrders.Mandatory> africa = EgittoUk.ordini(data, player);
-    final int pus =
-        Math.max(0, player.getResources().getQuantity("PUs") - EgittoUk.spesa(africa, costs));
+    int pus = Math.max(0, player.getResources().getQuantity("PUs") - EgittoUk.spesa(africa, costs));
     // SBARCO UK: the purchase of the rounds before the landing, factory by factory
     final Optional<SbarcoUk.Turno> turn = SbarcoUk.turno(data, player);
+    // BOMBARDIERI SEMPRE: before the share of the west, not while a landing is prepared (switch
+    // off: none)
+    final Optional<ProPurchaseOrders.Mandatory> bombers =
+        turn.isPresent()
+            ? Optional.empty()
+            : BombardieriSempre.ordine(data, player, base, costs, pus);
+    pus -= BombardieriSempre.spesa(bombers, costs);
     if (turn.isPresent()) {
       final Optional<CoperturaUk.Stato> cover = CoperturaUk.stato(data, player);
       final int near =
@@ -188,6 +194,7 @@ public final class QuotaOvestUk {
             c.truppe().stream().map(t -> costs.getOrDefault(t, 0)).toList());
     // SBARCO UK: first the troops in the factory of the beach (switch off: nothing)
     final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>(africa);
+    bombers.ifPresent(mandatory::add);
     mandatory.addAll(SbarcoUk.allaSpiaggia(data, player));
     if (fighters > 0) {
       mandatory.add(
@@ -204,7 +211,11 @@ public final class QuotaOvestUk {
           new ProPurchaseOrders.Mandatory(
               "trasporti_ovest", List.of("transport"), pairs.trasporti()));
     }
-    base.ifPresent(b -> mandatory.addAll(b.mandatory()));
+    base.ifPresent(
+        b ->
+            b.mandatory().stream()
+                .filter(m -> bombers.isEmpty() || !m.unitTypes().equals(bombers.get().unitTypes()))
+                .forEach(mandatory::add));
     final JsonObject row = new JsonObject();
     row.addProperty("pu", pus);
     row.addProperty("pu_ovest", west);

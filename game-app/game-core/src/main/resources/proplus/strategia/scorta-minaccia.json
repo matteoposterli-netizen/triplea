@@ -1,0 +1,81 @@
+{
+  "descrizione": "Scorta sulla minaccia (26/12, Matteo). Interruttore scorta_minaccia_usa, spento, in nessuna casella; vale solo con forza_stabile_usa. Il minimo e' un numero di aerei e un totale di PU in navi, di tipi estratti a caso, e si rimpiazza sempre; sopra il minimo si compra ogni turno solo cio' che serve perche' i convogli reggano l'attacco che il nemico puo' fare adesso, senza tetto in PU. Il resto va in truppe e trasporti.",
+  "parametri": {
+    "quota_dal_round": {
+      "valore": 6,
+      "perche": "tre partite del 26/12 con la quota intera entro il round 3 (75 PU su 105): 3-4 trasporti a fine R3 invece di 8-10 e sbarco del R5 saltato o piu' debole. Prima dello sbarco basta il minimo ridotto, piu' cio' che chiede la minaccia"
+    },
+    "aerei_mare_prima": {
+      "valore": {
+        "fighter": 2
+      },
+      "perche": "fino al round 5: 2 caccia su una portaerei"
+    },
+    "pu_navi_prima": {
+      "valore": 28,
+      "perche": "fino al round 5: una portaerei piu' l'incrociatore gia' posseduto"
+    },
+    "aerei_mare": {
+      "valore": {
+        "fighter": 2,
+        "tactical_bomber": 2
+      },
+      "perche": "Matteo, 26/12: quota che deve restare sempre; servono posti sulle portaerei per attraversare l'oceano"
+    },
+    "aerei_terra": {
+      "valore": {
+        "bomber": 3
+      },
+      "perche": "Matteo, 26/12: 3 o 4 bombardieri sempre in campo; si parte da 3 (uno c'e' gia' all'inizio)"
+    },
+    "aerei_terra_turno": {
+      "valore": 1,
+      "perche": "dal round della quota, dopo la scorta: un bombardiere non copre i trasporti"
+    },
+    "pu_turno": {
+      "valore": 27,
+      "perche": "al massimo una portaerei e un aereo per turno: il resto va in truppe e trasporti"
+    },
+    "pu_navi_minimi": {
+      "valore": 44,
+      "perche": "Matteo, 26/12: un obiettivo di PU per le navi. Con 4 aerei sulle portaerei servono 2 portaerei (32 PU): all'inizio, con l'incrociatore posseduto, fanno gia' 44 e il caso decide solo i rimpiazzi"
+    },
+    "navi_minime": {
+      "valore": {
+        "destroyer": 3,
+        "cruiser": 1,
+        "carrier": 1
+      },
+      "perche": "tipi estraibili con il loro peso; i sottomarini non coprono i trasporti dagli aerei"
+    },
+    "pezzi": {
+      "valore": [
+        {
+          "tipi": [
+            "destroyer"
+          ],
+          "massimo": 6
+        },
+        {
+          "tipi": [
+            "carrier",
+            "fighter",
+            "fighter"
+          ],
+          "massimo": 2
+        },
+        {
+          "tipi": [
+            "cruiser"
+          ],
+          "massimo": 2
+        }
+      ],
+      "perche": "si sceglie la combinazione che abbassa di piu' il rischio per PU: i cacciatorpediniere contro i sottomarini, portaerei e caccia contro gli aerei. I massimi (144 PU) servono solo al tempo di calcolo"
+    },
+    "soglia_rischio": {
+      "valore": 40,
+      "perche": "la stessa soglia con cui raduno e sbarchi giudicano una zona. 240 partite del 26/12, R4-R12, 1891 raduni: la scorta minima che regge e' 16 PU di mediana, 36 nel 90% dei casi, 52 nel 95%, 64 nel 97%; in mare ce n'erano 100-124"
+    }
+  }
+}

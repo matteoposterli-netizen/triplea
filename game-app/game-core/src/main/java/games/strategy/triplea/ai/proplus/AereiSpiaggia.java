@@ -118,6 +118,7 @@ public final class AereiSpiaggia {
         && player != null
         && (compra(data, player)
             // SBARCO UK: the USA's planes too, on the beach the UK took the round before
+            || ScortaMinaccia.attiva(data, player)
             || (SbarcoUk.acceso(data, player)
                 && (Config.get().nazioni().contains(player.getName())
                     || player.getName().equals(Config.get().usa()))));
@@ -183,6 +184,30 @@ public final class AereiSpiaggia {
             .thenComparing(u -> u.getId().toString()));
     final Map<Unit, Route> out = new LinkedHashMap<>();
     order.forEach(u -> out.put(u, found.get(u)));
+    return out;
+  }
+
+  /** The planes of {@code planes}, at sea, that reach {@code t} with what is left now. */
+  private static Map<Unit, Route> dalMare(
+      final GameState data, final GamePlayer player, final Territory t, final Set<Unit> planes) {
+    final Map<Unit, Route> out = new LinkedHashMap<>();
+    if (planes.isEmpty()) {
+      return out;
+    }
+    for (final Territory z : data.getMap().getTerritories()) {
+      if (!z.isWater()) {
+        continue;
+      }
+      for (final Unit u : planes) {
+        if (z.getUnits().contains(u)) {
+          data.getMap()
+              .getRouteForUnit(
+                  z, t, ProMatches.territoryCanMoveAirUnits(data, player, false), u, player)
+              .filter(r -> r.numberOfSteps() <= u.getMovementLeft().intValue())
+              .ifPresent(r -> out.put(u, r));
+        }
+      }
+    }
     return out;
   }
 
@@ -342,6 +367,19 @@ public final class AereiSpiaggia {
                 .and(Matches.unitIsNotInfrastructure())));
   }
 
+  /** The planes the last reserve keeps for a beachhead: nation → its round and their ids. */
+  private static final Map<String, Map.Entry<Integer, Set<String>>> TENUTI =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** The plane defends a beachhead this turn: it does not go back to a carrier. */
+  static boolean tenuto(final GameState data, final GamePlayer player, final Unit plane) {
+    final var kept = TENUTI.get(player.getName());
+    return kept != null
+        && kept.getKey() == data.getSequence().getRound()
+        && ScortaMinaccia.attiva(data, player)
+        && kept.getValue().contains(plane.getId().toString());
+  }
+
   // ======================================================================== plan
 
   /** Who defends which beachhead, with the route of the planes that are not there yet. */
@@ -370,8 +408,11 @@ public final class AereiSpiaggia {
     // no plane lands where its own nation conquered this turn
     order.removeIf(t -> AbstractMoveDelegate.getBattleTracker(data).wasConquered(t));
     final Set<Unit> used = new LinkedHashSet<>();
+    // SCORTA SULLA MINACCIA: also the fighters the carriers can do without (switch off: none)
+    final Set<Unit> atSea = new LinkedHashSet<>();
     if (!order.isEmpty()) {
       used.addAll(perLaCapitale(proData, calc, player));
+      atSea.addAll(ScortaMinaccia.cacciaLiberi(proData, calc));
     }
     for (final Territory t : order.subList(0, Math.min(c.massimo(), order.size()))) {
       final Map<Unit, Optional<Route>> reach = new LinkedHashMap<>();
@@ -387,9 +428,17 @@ public final class AereiSpiaggia {
       }
       others.addAll(arriving.getOrDefault(t, List.of()));
       inPortata(data, player, t, false).forEach((u, r) -> reach.put(u, Optional.of(r)));
+      dalMare(data, player, t, atSea).forEach((u, r) -> reach.put(u, Optional.of(r)));
       reach.keySet().removeAll(used);
       final Attacco a = attacco(proData, calc, t);
       final List<Unit> planes = List.copyOf(reach.keySet());
+      if (ScortaMinaccia.attiva(data, player)
+          && a.vittoria(proData, calc, t, others, planes) > c.sogliaTenuta()) {
+        // only with the troops the ally can land right after
+        ReteSbarchi.rinforzi(data, player, t).stream()
+            .filter(u -> !others.contains(u))
+            .forEach(others::add);
+      }
       final double none = a.vittoria(proData, calc, t, others, List.of());
       final int k =
           TieniTesta.minimo(
@@ -438,6 +487,11 @@ public final class AereiSpiaggia {
       final Piano p = piano(proData, calc, arriving);
       final Set<Unit> out = new LinkedHashSet<>();
       p.aerei().values().forEach(m -> out.addAll(m.keySet()));
+      final Set<String> ids = new LinkedHashSet<>();
+      out.forEach(u -> ids.add(u.getId().toString()));
+      TENUTI.put(
+          proData.getPlayer().getName(),
+          Map.entry(proData.getData().getSequence().getRound(), Set.copyOf(ids)));
       if (!p.teste().isEmpty()) {
         registra(proData, "AEREI_SPIAGGIA_RISERVA", "aerei tenuti per le teste di ponte", p, 0);
       }

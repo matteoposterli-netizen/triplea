@@ -331,8 +331,9 @@ jobs:
                   sp = t + "+sbarco_presto"
                   # BA / I5 / IE (26/12, Matteo): BA = SP di oggi; I5 = BA + USA e inglesi sulla stessa spiaggia al
                   # round 5 (sbarco_insieme_r5); IE = I5 + base inglese in Egitto. 80 semi nuovi, gli stessi per le tre
-                  catena = [("BA", sp, "Base"), ("I5", sp + "+sbarco_insieme_r5", "Sbarco insieme"),
-                            ("IE", sp + "+sbarco_insieme_r5+egitto_uk", "Sbarco insieme + Egitto")]
+                  # E1 (26/12, Matteo): I5 + scorta sulla minaccia (scorta_minaccia_usa); si confronta con I5 della run
+                  # 51861227073, stessi semi
+                  catena = [("E1", sp + "+sbarco_insieme_r5+scorta_minaccia_usa", "Scorta sulla minaccia")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
@@ -343,7 +344,7 @@ jobs:
                               "veloce": "Axis=90", "tenuta": "",
                               "blocco": 1}
                              for (c, al, label) in catena
-                             for seed in range(5559, 5639)]
+                             for seed in range(5559, 5589)]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
                   print("round=60")

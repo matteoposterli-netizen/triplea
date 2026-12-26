@@ -1,0 +1,13 @@
+{
+  "descrizione": "Bombardieri sempre (26/12, Matteo). Interruttore bombardieri_sempre, spento, in nessuna casella, per USA e Regno Unito. forza_stabile_usa sostituiva tutti gli ordini americani e quota_ovest_uk lasciava pochi soldi agli altri: i bombardieri di bombardamento_germania sono passati da circa 22 comprati a partita a poco piu' di 1 e le riparazioni tedesche entro il R14 da circa 90 a 21 PU. Con la leva si comprano per primi, fino ai minimi di alleati-forti.json.",
+  "parametri": {
+    "dal_round": {
+      "valore": 6,
+      "perche": "fino al round 5 i soldi servono allo sbarco"
+    },
+    "massimo_turno": {
+      "valore": 1,
+      "perche": "un bombardiere costa 12 PU, come tre fanti; in 370 uscite (R5-R12, 80 partite) danno medio 4,6 PU e perdita del 18%"
+    }
+  }
+}
