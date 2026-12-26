@@ -784,7 +784,7 @@ public class ProPlusAi extends ProAi {
       prepareData(data);
       attendiCalcolatore(data, player);
       initializeData();
-      ChiudiStrada.combattimento(getProData(), getCalc(), moveDel);
+      ChiudiStrada.combattimento(getProData(), getCalc(), moveDel, this::getUnitsToPlace);
     } catch (final RuntimeException e) {
       ProLogger.warn(LOG_PREFIX + "chiudi strada failed: " + e);
     }

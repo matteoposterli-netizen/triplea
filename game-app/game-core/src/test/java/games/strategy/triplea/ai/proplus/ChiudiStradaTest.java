@@ -91,7 +91,7 @@ class ChiudiStradaTest extends AbstractClientSettingTestCase {
     position(1);
     final ProData pd = proData(player("Russians"), 5);
     final MoveDelegate del = move("Russians", "CombatMove");
-    final Set<Unit> moved = ChiudiStrada.combattimento(pd, calc(), del);
+    final Set<Unit> moved = ChiudiStrada.combattimento(pd, calc(), del, x -> List.of());
     del.end();
     assertThat(codes()).as(rows()).containsExactly("STRADA_CHIUSA");
     assertThat(moved).hasSizeBetween(1, 5);
@@ -122,7 +122,7 @@ class ChiudiStradaTest extends AbstractClientSettingTestCase {
     add(territory("Smolensk"), "armour", 30, player("Germans"));
     final ProData pd = proData(player("Russians"), 5);
     final MoveDelegate del = move("Russians", "CombatMove");
-    assertThat(ChiudiStrada.combattimento(pd, calc(), del)).isEmpty();
+    assertThat(ChiudiStrada.combattimento(pd, calc(), del, x -> List.of())).isEmpty();
     del.end();
     assertThat(codes()).as(rows()).containsExactly("STRADA_RINUNCIA");
   }
@@ -133,7 +133,23 @@ class ChiudiStradaTest extends AbstractClientSettingTestCase {
     add(territory("Russia"), "infantry", 40, player("Russians"));
     final ProData pd = proData(player("Russians"), 5);
     final MoveDelegate del = move("Russians", "CombatMove");
-    assertThat(ChiudiStrada.combattimento(pd, calc(), del)).isEmpty();
+    assertThat(ChiudiStrada.combattimento(pd, calc(), del, x -> List.of())).isEmpty();
+    del.end();
+    assertThat(codes()).as(rows()).containsExactly("STRADA_NIENTE");
+  }
+
+  /** The troops bought this turn count as defenders of the capital: they alone make it safe. */
+  @Test
+  void theTroopsBoughtDefendTheCapital() {
+    position(1);
+    final List<Unit> bought =
+        data.getUnitTypeList().getUnitTypeOrThrow("infantry").create(40, player("Russians"));
+    final ProData pd = proData(player("Russians"), 5);
+    final MoveDelegate del = move("Russians", "CombatMove");
+    assertThat(
+            ChiudiStrada.combattimento(
+                pd, calc(), del, t -> t.equals(territory("Russia")) ? bought : List.of()))
+        .isEmpty();
     del.end();
     assertThat(codes()).as(rows()).containsExactly("STRADA_NIENTE");
   }

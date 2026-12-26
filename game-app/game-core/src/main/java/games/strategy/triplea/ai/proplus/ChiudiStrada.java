@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 
@@ -152,7 +153,10 @@ final class ChiudiStrada {
 
   /** After Hard's combat move. Returns the units sent. Never throws. */
   static Set<Unit> combattimento(
-      final ProData proData, final ProOddsCalculator calc, final IMoveDelegate del) {
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final IMoveDelegate del,
+      final Function<Territory, List<Unit>> bought) {
     final Set<Unit> moved = new LinkedHashSet<>();
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
@@ -192,11 +196,19 @@ final class ChiudiStrada {
         }
       }
       final List<Unit> garrison = riserva(data, player, capital);
+      // the troops bought this turn stand in the capital when the enemy comes
+      final List<Unit> placed =
+          bought.apply(capital).stream()
+              .filter(Matches.unitIsNotInfrastructure().and(Matches.unitIsNotSea()))
+              .toList();
+      garrison.addAll(placed);
       final double before =
           vittoriaNemica(proData, calc, capital, threat, where, closedByHard, garrison);
       final JsonObject row = new JsonObject();
       row.addProperty("vittoria_nemica_prima", LeveP15.r1(before));
       row.addProperty("minaccia_unita", threat.attaccanti().size());
+      row.addProperty("difensori_capitale", garrison.size());
+      row.addProperty("da_piazzare", placed.size());
       row.add("chiuse_da_hard", nomi(closedByHard));
       row.add("strade", nomi(roads));
       if (roads.isEmpty() || before < c.pericolo()) {
@@ -217,6 +229,7 @@ final class ChiudiStrada {
       }
       Map<Territory, Presa> best = Map.of();
       double bestWin = before;
+      final JsonArray tries = new JsonArray();
       int bestCost = 0;
       for (int mask = 1; mask < 1 << tried.size(); mask++) {
         final Map<Territory, Presa> plan = new LinkedHashMap<>();
@@ -250,6 +263,12 @@ final class ChiudiStrada {
                 vittoriaNemica(proData, calc, capital, threat, where, closed, left),
                 vittoriaNemica(proData, calc, capital, threat, where, closedByHard, left));
         final int cost = LeveP15.tuv(proData, used);
+        final JsonObject one = new JsonObject();
+        one.add("strade", nomi(plan.keySet()));
+        one.addProperty("truppe", used.size());
+        one.addProperty("chiusa_pct", LeveP15.r1(100 * chance));
+        one.addProperty("vittoria_nemica", LeveP15.r1(win));
+        tries.add(one);
         if (win < bestWin - 0.5 || (win <= bestWin + 0.5 && !best.isEmpty() && cost < bestCost)) {
           best = plan;
           bestWin = win;
@@ -258,7 +277,12 @@ final class ChiudiStrada {
       }
       row.addProperty("vittoria_nemica_dopo", LeveP15.r1(bestWin));
       if (best.isEmpty() || before - bestWin < c.miglioramento()) {
-        row.addProperty("motivo", "chiudere non rende la capitale abbastanza piu' sicura");
+        row.add("prove", tries);
+        row.addProperty(
+            "motivo",
+            tries.isEmpty()
+                ? "nessuna strada si riprende con le truppe a portata"
+                : "chiudere non rende la capitale abbastanza piu' sicura");
         registra(data, player, "STRADA_RINUNCIA", "la capitale non migliora abbastanza", row);
         return moved;
       }

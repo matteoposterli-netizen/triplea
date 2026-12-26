@@ -13,6 +13,7 @@ import games.strategy.engine.framework.GameDataUtils;
 import games.strategy.triplea.Properties;
 import games.strategy.triplea.ai.AbstractAi;
 import games.strategy.triplea.ai.pro.data.ProBattleResult;
+import games.strategy.triplea.ai.pro.data.ProPlaceTerritory;
 import games.strategy.triplea.ai.pro.data.ProPurchaseTerritory;
 import games.strategy.triplea.ai.pro.data.ProTerritory;
 import games.strategy.triplea.ai.pro.data.ProTerritoryManager;
@@ -808,5 +809,20 @@ public abstract class AbstractProAi extends AbstractAi {
       politicsAi.doActions(storedPoliticalActions);
       storedPoliticalActions = null;
     }
+  }
+
+  /** The land and air units bought this turn that will be placed in {@code t} (read only). */
+  protected List<Unit> getUnitsToPlace(final Territory t) {
+    final List<Unit> units = new ArrayList<>();
+    if (storedPurchaseTerritories != null) {
+      for (final ProPurchaseTerritory p : storedPurchaseTerritories.values()) {
+        for (final ProPlaceTerritory place : p.getCanPlaceTerritories()) {
+          if (place.getTerritory().equals(t)) {
+            units.addAll(place.getPlaceUnits());
+          }
+        }
+      }
+    }
+    return units;
   }
 }
