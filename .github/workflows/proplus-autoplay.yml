@@ -335,7 +335,9 @@ jobs:
                   # 51861227073, stessi semi
                   # B1 (26/12, Matteo): I5 + soli bombardieri (bombardieri_sempre), stessi semi
                   # E2 (26/12, Matteo): E1 con le navi che hanno combattuto contate come scorta, stessi semi
-                  catena = [("E2", sp + "+sbarco_insieme_r5+scorta_minaccia_usa", "Scorta corretta")]
+                  # CS (26/12, Matteo): E2 + chiudi_strada (la Russia sacrifica il minimo per chiudere la strada verso
+                  # la capitale); si confronta con E2 della run 51952097096, stessi semi. Le sette leve sono anche nella casella
+                  catena = [("CS", sp + "+sbarco_insieme_r5+scorta_minaccia_usa+chiudi_strada", "Chiudi strada")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,

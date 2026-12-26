@@ -122,6 +122,12 @@ public final class ProfiloStratega {
         // fanteria_carri_usa
         setPortoTruppeUsa(true);
       }
+      if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
+          && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
+          && !values.containsKey(KEY_SBARCO_USA_UK)) {
+        // 26/12: a PF1 profile with the Allies box saved on gets the levers of the landing
+        setSbarcoUsaUk(true);
+      }
       // 16/12 (step DIFESA AEREA): a PF1 profile with a box saved on gets the box's new switches
       if (VERSIONE_PANNELLO.equals(values.getProperty(KEY_VERSIONE_PANNELLO, "").strip())
           && "si".equalsIgnoreCase(values.getProperty(KEY_ALLEATI_CONSIGLIATI, "").strip())
@@ -457,6 +463,17 @@ public final class ProfiloStratega {
     values.setProperty(KEY_PORTO_TRUPPE_USA, on ? "si" : "no");
   }
 
+  static final String KEY_SBARCO_USA_UK = "sbarco_usa_uk";
+
+  /** 26/12: the seven levers of the US and British landing (part of "Alleati consigliati"). */
+  public boolean sbarcoUsaUk() {
+    return si(KEY_SBARCO_USA_UK);
+  }
+
+  public void setSbarcoUsaUk(final boolean on) {
+    values.setProperty(KEY_SBARCO_USA_UK, on ? "si" : "no");
+  }
+
   static final String KEY_DIFESA_AEREA_ALLEATI = "difesa_aerea_alleati";
   static final String KEY_DIFESA_AEREA_ASSE = "difesa_aerea_asse";
 
@@ -616,6 +633,7 @@ public final class ProfiloStratega {
     setScrambleDifesa(on);
     setForzaStabileUsa(on);
     setPortoTruppeUsa(on);
+    setSbarcoUsaUk(on);
     setDifesaAereaAlleati(on);
     setImpegno(false);
     setSquadraGibilterra(false);

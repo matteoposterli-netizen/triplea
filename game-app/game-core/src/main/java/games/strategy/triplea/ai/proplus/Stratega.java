@@ -176,7 +176,9 @@ public final class Stratega {
    * Allied wins 72 vs 78 on 300, not significant) + {@code spola} (22/12, Matteo: idle US
    * transports R8 12.0 -> 7.0, Rome falls 31% -> 60%, Allied wins 21% vs 21% on 300). + {@code
    * scramble_difesa} (23/12, Matteo: it corrects a computing error; 900 games: wins 21% vs 20%, no
-   * effect).
+   * effect) + the seven levers of the US and British landing (26/12, Matteo: 30 games with all
+   * seven vs 80 with the first five: joint landing by R5 60% vs 5%, US+UK units in the west at R8
+   * 30 vs 19, Allied wins 30% vs 23%, not significant).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -199,7 +201,25 @@ public final class Stratega {
           StrategaInterruttori.FORZA_STABILE_USA,
           StrategaInterruttori.PORTO_SICURO_USA,
           StrategaInterruttori.FANTERIA_CARRI_USA,
-          StrategaInterruttori.TRASPORTI_RITORNO_USA);
+          StrategaInterruttori.TRASPORTI_RITORNO_USA,
+          StrategaInterruttori.QUOTA_OVEST_UK,
+          StrategaInterruttori.SBARCO_COMUNE,
+          StrategaInterruttori.TIENI_TESTA,
+          StrategaInterruttori.AVANZATA_MASSA,
+          StrategaInterruttori.SBARCO_PRESTO,
+          StrategaInterruttori.SBARCO_INSIEME_R5,
+          StrategaInterruttori.SCORTA_MINACCIA_USA);
+
+  /** 26/12 (Matteo): the levers of the US and British landing, all in the Allies box. */
+  static final List<StrategaInterruttori> SBARCO_USA_UK =
+      List.of(
+          StrategaInterruttori.QUOTA_OVEST_UK,
+          StrategaInterruttori.SBARCO_COMUNE,
+          StrategaInterruttori.TIENI_TESTA,
+          StrategaInterruttori.AVANZATA_MASSA,
+          StrategaInterruttori.SBARCO_PRESTO,
+          StrategaInterruttori.SBARCO_INSIEME_R5,
+          StrategaInterruttori.SCORTA_MINACCIA_USA);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
@@ -421,6 +441,10 @@ public final class Stratega {
       wanted.add(StrategaInterruttori.PORTO_SICURO_USA);
       wanted.add(StrategaInterruttori.FANTERIA_CARRI_USA);
       wanted.add(StrategaInterruttori.TRASPORTI_RITORNO_USA);
+    }
+    // 26/12: "Alleati consigliati" also has the seven levers of the US and British landing
+    if ("Allies".equals(alliance.get()) && profile.sbarcoUsaUk()) {
+      wanted.addAll(SBARCO_USA_UK);
     }
     // 16/12: both boxes also have the air defence (step DIFESA AEREA); the Axis with
     // niente_neutrali

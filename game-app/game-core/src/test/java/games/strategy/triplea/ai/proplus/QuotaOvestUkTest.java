@@ -37,12 +37,12 @@ class QuotaOvestUkTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyForTheUk() {
+  void offByDefaultInTheAlliesBoxAndOnlyForTheUk() {
     final StrategaInterruttori s = StrategaInterruttori.QUOTA_OVEST_UK;
     assertThat(s.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of("quota_ovest_uk")).contains(s);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
-    assertThat(Stratega.ALLEATI_FORTI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
+    assertThat(Stratega.ALLEATI_FORTI).contains(s);
     assertThat(QuotaOvestUk.attiva(data, player("British"))).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "quota_ovest_uk");
     assertThat(QuotaOvestUk.attiva(data, player("British"))).isTrue();

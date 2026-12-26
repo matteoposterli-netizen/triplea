@@ -35,10 +35,10 @@ class AvanzataMassaTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBox() {
+  void offByDefaultInTheAlliesBox() {
     final StrategaInterruttori s = StrategaInterruttori.AVANZATA_MASSA;
     assertThat(s.predefinito()).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(AvanzataMassa.attiva(data, player("Americans"))).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "avanzata_massa");
     assertThat(AvanzataMassa.attiva(data, player("Americans"))).isTrue();

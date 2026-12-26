@@ -36,11 +36,11 @@ class SbarcoComuneTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBox() {
+  void offByDefaultInTheAlliesBox() {
     final StrategaInterruttori s = StrategaInterruttori.SBARCO_COMUNE;
     assertThat(s.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of("sbarco_comune")).contains(s);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(SbarcoComune.inglese(data, player("British"))).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "sbarco_comune");
     assertThat(SbarcoComune.inglese(data, player("British"))).isTrue();

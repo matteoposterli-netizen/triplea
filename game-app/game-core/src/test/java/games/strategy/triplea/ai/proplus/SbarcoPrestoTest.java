@@ -32,10 +32,10 @@ class SbarcoPrestoTest {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyForTheLandingNations() {
+  void offByDefaultInTheAlliesBoxAndOnlyForTheLandingNations() {
     final StrategaInterruttori s = StrategaInterruttori.SBARCO_PRESTO;
     assertThat(s.acceso(data.getProperties(), "Allies")).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(SbarcoPresto.attiva(data, data.getPlayerList().getPlayerId("Americans"))).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "sbarco_presto");
     assertThat(SbarcoPresto.attiva(data, data.getPlayerList().getPlayerId("Americans"))).isTrue();

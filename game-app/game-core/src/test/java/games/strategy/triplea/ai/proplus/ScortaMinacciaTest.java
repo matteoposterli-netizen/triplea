@@ -56,13 +56,15 @@ class ScortaMinacciaTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyWithTheForce() {
+  void offByDefaultTheEscortInTheAlliesBoxAndOnlyWithTheForce() {
+    assertThat(Stratega.ALLEATI_CONSIGLIATI)
+        .contains(StrategaInterruttori.SCORTA_MINACCIA_USA)
+        .doesNotContain(StrategaInterruttori.BOMBARDIERI_SEMPRE);
     for (final StrategaInterruttori s :
         List.of(
             StrategaInterruttori.SCORTA_MINACCIA_USA, StrategaInterruttori.BOMBARDIERI_SEMPRE)) {
       assertThat(s.predefinito()).isFalse();
       assertThat(StrategaInterruttori.of(s.id())).contains(s);
-      assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
       assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(s);
     }
     on("scorta_minaccia_usa");

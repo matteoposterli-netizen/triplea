@@ -36,10 +36,10 @@ class TieniTestaTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxForTheTwoNationsThatLand() {
+  void offByDefaultInTheAlliesBoxForTheTwoNationsThatLand() {
     final StrategaInterruttori s = StrategaInterruttori.TIENI_TESTA;
     assertThat(s.predefinito()).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(TieniTesta.attiva(data, player("Americans"))).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "tieni_testa");
     assertThat(TieniTesta.attiva(data, player("Americans"))).isTrue();

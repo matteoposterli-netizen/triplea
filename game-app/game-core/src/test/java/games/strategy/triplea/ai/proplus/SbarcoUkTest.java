@@ -202,7 +202,7 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
   @Test
   void togetherInRoundFiveWithOneMoreTurnOfTransports() {
     assertThat(StrategaInterruttori.SBARCO_INSIEME_R5.predefinito()).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.SBARCO_INSIEME_R5);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.SBARCO_INSIEME_R5);
     on("sbarco_insieme_r5");
     final GamePlayer uk = player("British");
     round(4);

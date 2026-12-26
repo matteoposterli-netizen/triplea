@@ -77,7 +77,15 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           "porto_sicuro_usa",
           "fanteria_carri_usa",
           // 24/12, Matteo: each ship in the turn it is back (no measured effect, exact count)
-          "trasporti_ritorno_usa");
+          "trasporti_ritorno_usa",
+          // 26/12, Matteo: the US and British landing (step SBARCO USA E UK)
+          "quota_ovest_uk",
+          "sbarco_comune",
+          "tieni_testa",
+          "avanzata_massa",
+          "sbarco_presto",
+          "sbarco_insieme_r5",
+          "scorta_minaccia_usa");
 
   private @TempDir Path profile;
 
