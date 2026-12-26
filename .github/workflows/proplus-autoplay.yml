@@ -340,7 +340,10 @@ jobs:
                   # RN (26/12, Matteo): E2 (le sette leve in produzione) + esercito russo del nord verso Mosca (rientro_nord);
                   # si confronta con E2 della run 51952097096, stessi semi
                   # BP (26/12, Matteo): E2 + bombardieri_presto; si confronta con E2, stessi semi
-                  catena = [("BP", sp + "+sbarco_insieme_r5+scorta_minaccia_usa+bombardieri_presto", "Bombardieri presto")]
+                  # RT / RB (26/12, Matteo): E2 + rinforza_teste; RB = RT + bombardieri_presto (le leve insieme), stessi semi
+                  e2 = sp + "+sbarco_insieme_r5+scorta_minaccia_usa"
+                  catena = [("RT", e2 + "+rinforza_teste", "Rinforza teste"),
+                            ("RB", e2 + "+rinforza_teste+bombardieri_presto", "Rinforza teste e bombardieri")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
