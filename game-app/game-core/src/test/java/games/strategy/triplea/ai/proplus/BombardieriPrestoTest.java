@@ -59,10 +59,6 @@ class BombardieriPrestoTest extends AbstractClientSettingTestCase {
     assertThat(BombardieriPresto.attiva(data, player("Americans"))).isTrue();
     assertThat(BombardieriPresto.attiva(data, player("Germans"))).isFalse();
     assertThat(BombardieriPresto.incursioniDalRound(data, player("Americans"))).isEqualTo(4);
-    assertThat(BombardieriPresto.trasportiMassimi(data, player("Americans"))).isEqualTo(2);
-    round(8);
-    assertThat(BombardieriPresto.trasportiMassimi(data, player("Americans"))).isEqualTo(2);
-    round(1);
     assertThat(BombardieriPresto.trasportiMassimi(data, player("Americans")))
         .isEqualTo(Integer.MAX_VALUE);
     assertThat(BombardieriPresto.trasportiMassimi(data, player("British")))
@@ -82,33 +78,34 @@ class BombardieriPrestoTest extends AbstractClientSettingTestCase {
     final GamePlayer us = player("Americans");
     on(ON);
     own(us, 1);
-    round(1);
+    round(5);
     assertThat(BombardieriPresto.ordine(data, us, COSTS, 35)).isEmpty();
-    round(2);
+    round(6);
     final var order = BombardieriPresto.ordine(data, us, COSTS, 35);
     assertThat(order).isPresent();
     assertThat(order.get().minimum()).isEqualTo(1);
     assertThat(order.get().factory()).isEqualTo("Eastern United States");
     assertThat(BombardieriPresto.ordine(data, us, COSTS, 11)).isEmpty();
-    round(6);
+    round(8);
     assertThat(BombardieriPresto.ordine(data, us, COSTS, 60).get().minimum()).isEqualTo(1);
-    own(us, 4);
+    own(us, 3);
     assertThat(BombardieriPresto.ordine(data, us, COSTS, 60)).isEmpty();
   }
 
   @Test
-  void theForceBuysTheBomberFirstAndNoMoreShipsThanTheCap() {
+  void theForceBuysTheBomberFirstButNoneBeforeTheLanding() {
     final GamePlayer us = player("Americans");
     own(us, 1);
     data.performChange(
         ChangeFactory.changeResourcesChange(
             us, data.getResourceList().getResourceOrThrow("PUs"), 100));
-    round(4);
+    round(6);
     on(ON + ",forza_stabile_usa,scorta_minaccia_usa");
     final ProPurchaseOrders o = ForzaStabile.ordini(data, us);
     assertThat(count(o, "bomber")).isEqualTo(1);
     assertThat(o.mandatory().get(0).unitTypes()).containsExactly("bomber");
-    assertThat(count(o, "transport")).isLessThanOrEqualTo(2);
+    round(4);
+    assertThat(count(ForzaStabile.ordini(data, us), "bomber")).isZero();
   }
 
   private static int count(final ProPurchaseOrders o, final String type) {

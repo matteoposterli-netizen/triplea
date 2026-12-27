@@ -523,14 +523,18 @@ public final class BombardamentoGermania {
           }
         }
       }
+      final JsonArray still = new JsonArray();
       for (final var e : where.entrySet()) {
         final Unit u = e.getKey();
         final Territory at = e.getValue();
+        final String place = at.getName() + ", mosse " + u.getMovementLeft();
         if (at.isWater() || !landing.test(at)) {
           // BOMBARDIERI PRESTO: back to the base, ready for the next raid
           if (early && base != null && vola(data, player, u, at, base, del)) {
             held.add(u);
             back++;
+          } else if (early) {
+            still.add(place + ", lo atterra Hard");
           }
           continue; // after a raid: Hard lands it
         }
@@ -540,6 +544,7 @@ public final class BombardamentoGermania {
           continue;
         }
         if (base == null || u.getMovementLeft().signum() <= 0) {
+          still.add(place + (base == null ? ", nessuna base" : ""));
           continue;
         }
         final java.util.function.Predicate<Territory> air =
@@ -575,6 +580,8 @@ public final class BombardamentoGermania {
         if (step != null && del.performMove(new MoveDescription(List.of(u), stepRoute)).isEmpty()) {
           held.add(u);
           towards++;
+        } else {
+          still.add(place + ", passi dalla base " + now);
         }
       }
       final JsonObject row = new JsonObject();
@@ -586,6 +593,7 @@ public final class BombardamentoGermania {
       row.addProperty("spostati_verso_la_base", towards);
       if (early) {
         row.addProperty("tornati_alla_base", back);
+        row.add("fermi", still);
       }
       LeveAlleatiForti.registra(
           data,

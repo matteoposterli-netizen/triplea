@@ -1,12 +1,12 @@
 {
-  "descrizione": "Bombardieri presto (26/12, Matteo). Interruttore bombardieri_presto, spento, in nessuna casella; vale solo con bombardamento_germania. USA e Regno Unito comprano i bombardieri prima della scorta, volano presto alla base vicina ai bersagli e colpiscono le fabbriche dal round 4; gli USA comprano meno trasporti nei round in cui ne avanzavano. Sostituisce minimi e round di alleati-forti.json e il minimo di bombardieri di scorta-minaccia.json.",
+  "descrizione": "Bombardieri presto (26/12, Matteo; seconda versione 27/12). Interruttore bombardieri_presto, spento, in nessuna casella; vale solo con bombardamento_germania. Fino allo sbarco nessun acquisto: i bombardieri di partenza vanno alla base vicina ai bersagli e colpiscono le fabbriche; dal round 6 si comprano gli altri e volano ogni turno. Prima versione (acquisti dal round 2, tetto ai trasporti USA; 30 partite): danno 64 PU contro 23 a R4-R9 ma USA+UK a ovest a R8 15 contro 30, vittorie 27% contro 30%. Sostituisce minimi e round di alleati-forti.json e il minimo di bombardieri di scorta-minaccia.json.",
   "parametri": {
     "posseduti": {
       "valore": {
-        "Americans": {"2": 2, "3": 3, "4": 4},
-        "British": {"3": 2}
+        "Americans": {"6": 2, "7": 3},
+        "British": {"7": 2}
       },
-      "perche": "Matteo, 26/12: due USA e uno UK al round 3, poi uno in piu' a turno; tetto 4 e 2. Uno ciascuno c'e' gia' all'inizio. Dopo si ricomprano solo i persi"
+      "perche": "Matteo, 27/12: niente bombardieri fino al round 5, i soldi vanno allo sbarco; poi i 3 USA della quota di scorta-minaccia.json e 2 UK. Uno ciascuno c'e' gia' all'inizio. Dopo si ricomprano solo i persi"
     },
     "massimo_turno": {
       "valore": 1,
@@ -21,10 +21,8 @@
       "perche": "Matteo, 26/12: le fabbriche tedesche bombardate dal round 4"
     },
     "trasporti_massimi": {
-      "valore": {
-        "Americans": {"2": 3, "3": 3, "4": 2}
-      },
-      "perche": "30 partite del 26/12: R3-R5 94 PU in trasporti contro 48 in truppe, e 11 trasporti su 18 fermi. Con questi tetti circa 9 trasporti al round 4, che portano piu' delle 12 unita' del primo sbarco. L'ultimo tetto vale anche dopo: prova del 26/12 senza tetto dal R5, 7-8 trasporti e nessuna truppa al R5"
+      "valore": {},
+      "perche": "vuoto: nessun tetto. Quello della prima versione (3/3/2 a R2/R3/R4, poi 2) lasciava 10 trasporti USA invece di 19 al round 5 e le truppe in patria. Formato: nazione, round, massimo; l'ultimo vale anche dopo"
     }
   }
 }
