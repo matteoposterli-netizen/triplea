@@ -372,7 +372,10 @@ public final class AvanzataMassa {
       for (final Territory t : order.subList(0, Math.min(c.massimo(), order.size()))) {
         final Map<Unit, Route> all = new LinkedHashMap<>(forces.get(t));
         final int land = all.size();
-        all.putAll(aerei(data, player, t, busy));
+        // SCORTA BOMBARDIERI: the escorts are for the raids (switch off: none kept out)
+        final Set<String> planesBusy = new LinkedHashSet<>(busy);
+        ScortaBombardieri.trattenute(proData).forEach(u -> planesBusy.add(u.getId().toString()));
+        all.putAll(aerei(data, player, t, planesBusy));
         final List<Unit> defenders = t.getMatches(Matches.enemyUnit(player));
         final boolean empty = defenders.stream().noneMatch(Matches.unitIsNotInfrastructure());
         final ProBattleResult b =

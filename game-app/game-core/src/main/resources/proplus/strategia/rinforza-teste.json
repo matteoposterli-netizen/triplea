@@ -1,5 +1,5 @@
 {
-  "descrizione": "Rinforza le teste di ponte (26/12, corretta il 27/12, Matteo). Interruttore rinforza_teste, spento, in nessuna casella; vale solo con tieni_testa. Dopo gli sbarchi del turno i trasporti carichi che non hanno trovato un bersaglio nuovo scaricano sulla testa di ponte che regge meglio, con la scorta mandata prima nella zona di scarico; dove i tedeschi riprendono a buon prezzo non scaricano. Chi resta a bordo si raduna a un turno da una testa di ponte che regge. Con lo stesso interruttore si ordinano truppe solo nelle fabbriche estere gia' proprie all'inizio del turno.",
+  "descrizione": "Rinforza le teste di ponte (26/12, corretta il 27/12, Matteo). Interruttore rinforza_teste, nella casella Alleati consigliati dal 27/12; vale solo con tieni_testa. Dopo gli sbarchi del turno i trasporti carichi che non hanno trovato un bersaglio nuovo scaricano sulla testa di ponte che regge meglio, con la scorta mandata prima nella zona di scarico; dove i tedeschi riprendono a buon prezzo non scaricano. Chi resta a bordo si raduna a un turno da una testa di ponte che regge. Con lo stesso interruttore si ordinano truppe solo nelle fabbriche estere gia' proprie all'inizio del turno.",
   "parametri": {
     "ripresa_massima_pct": {
       "valore": 50,

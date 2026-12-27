@@ -37,11 +37,11 @@ class RinforzaTesteTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyWithTheBridgeheads() {
+  void offByDefaultInTheAlliesBoxAndOnlyWithTheBridgeheads() {
     final StrategaInterruttori s = StrategaInterruttori.RINFORZA_TESTE;
     assertThat(s.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of(s.id())).contains(s);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(s);
     on("rinforza_teste");
     assertThat(RinforzaTeste.attiva(data, player("Americans"))).isFalse();

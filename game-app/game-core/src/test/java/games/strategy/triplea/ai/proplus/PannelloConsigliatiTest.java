@@ -85,7 +85,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           "avanzata_massa",
           "sbarco_presto",
           "sbarco_insieme_r5",
-          "scorta_minaccia_usa");
+          "scorta_minaccia_usa",
+          // 27/12, Matteo: the troops without a new target reinforce a bridgehead that holds
+          "rinforza_teste");
 
   private @TempDir Path profile;
 

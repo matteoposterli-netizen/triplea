@@ -257,7 +257,7 @@ public final class AereiSpiaggia {
   }
 
   /** The planes the capital of {@code nation} needs: they do not leave it. */
-  private static Set<Unit> perLaCapitale(
+  static Set<Unit> perLaCapitale(
       final ProData proData, final ProOddsCalculator calc, final GamePlayer nation) {
     final Set<Unit> out = new LinkedHashSet<>();
     for (final Territory x : proData.getData().getMap().getTerritories()) {

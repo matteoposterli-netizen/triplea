@@ -1145,6 +1145,20 @@ public class ProPlusAi extends ProAi {
         ProLogger.warn(LOG_PREFIX + "aerei spiaggia failed: " + e);
       }
     }
+    // SCORTA BOMBARDIERI: the free fighters land where they can escort. Switch off: nothing
+    if (ScortaBombardieri.attiva(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(
+            ScortaBombardieri.basi(
+                getProData(), getCalc(), moveDel, java.util.Set.copyOf(held), beach));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "scorta bombardieri failed: " + e);
+      }
+    }
     // step DIFESA AEREA: the interceptors at the threatened factories. Switch off: nothing
     if (DifesaAerea.caccia(data, player)) {
       try {

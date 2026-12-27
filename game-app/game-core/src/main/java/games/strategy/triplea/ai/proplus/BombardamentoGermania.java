@@ -608,8 +608,7 @@ public final class BombardamentoGermania {
   }
 
   /** The best enemy attack's win next turn on {@code x} as it stands. */
-  private static double rischio(
-      final ProData proData, final ProOddsCalculator calc, final Territory x) {
+  static double rischio(final ProData proData, final ProOddsCalculator calc, final Territory x) {
     final LeveItalia.Minaccia m = LeveItalia.minaccia(proData, calc, x);
     final List<Unit> def =
         x.getMatches(

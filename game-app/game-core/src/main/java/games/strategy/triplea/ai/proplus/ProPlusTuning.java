@@ -966,6 +966,8 @@ public final class ProPlusTuning implements ProTuning {
     try {
       if (BombardamentoGermania.attivo(proData.getData(), player)) {
         extra.addAll(BombardamentoGermania.trattenute(proData));
+        // SCORTA BOMBARDIERI (switch off: none)
+        extra.addAll(ScortaBombardieri.trattenute(proData));
       }
       if (LeningradoFortezza.attivo(proData.getData(), player)) {
         extra.addAll(LeningradoFortezza.trattenute(proData.getData(), player));

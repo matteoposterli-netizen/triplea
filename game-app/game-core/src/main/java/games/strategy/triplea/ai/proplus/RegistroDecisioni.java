@@ -179,6 +179,7 @@ public final class RegistroDecisioni {
           "FORTI_BOMB_ESITO",
           "FORTI_BOMB_TURNO",
           "FORTI_BOMB_BASE",
+          "FORTI_BOMB_SCORTA",
           "FORTI_FORTEZZA_RACCOLTA",
           "FORTI_FORTEZZA_PIAZZATE",
           "FORTI_FORTEZZA_RITIRATA",

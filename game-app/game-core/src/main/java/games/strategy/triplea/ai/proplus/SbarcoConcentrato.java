@@ -1364,7 +1364,9 @@ public final class SbarcoConcentrato {
           "vuoti_riuniti", riunisci(proData, calc, del, zones, threats, used, cfg.sogliaScorta()));
       row.add("parziali", parziali(proData, calc, del, zones, threats, used, cfg.sogliaScorta()));
     }
-    final Set<Unit> moved = ForzaStabile.segui(data, player, del, goal, used, row);
+    final Set<Unit> moved =
+        ForzaStabile.segui(
+            data, player, del, goal, used, ScortaBombardieri.flotteMinacciate(proData, calc), row);
     moved.addAll(used);
     final List<Unit> att = threats.attacco(goal);
     row.addProperty("convogli", zones.size());

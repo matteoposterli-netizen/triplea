@@ -31,7 +31,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
 /**
- * RINFORZA TESTE (26/12, Matteo), switch {@code rinforza_teste}, off, in no box, data {@value
+ * RINFORZA TESTE (26/12, Matteo), switch {@code rinforza_teste}, in the Allies box, data {@value
  * #RESOURCE}; only with {@link TieniTesta} on. After the landings of the turn and the feeding of
  * {@link TieniTesta}, the transports left with troops unload on the bridgehead that holds best:
  * with no new target, reinforcing is the normal choice, and the troops stay on board where the

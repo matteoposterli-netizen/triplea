@@ -677,7 +677,8 @@ public final class ForzaStabile {
   /**
    * Non combat, after the escorts of the landings and of the gathering: the warships not used yet
    * go together to {@code goal}, or as far as they can toward it; then the carriers' free places
-   * take the fighters that reach them. Returns the units of the force (Hard leaves them).
+   * take the fighters that reach them (the escorts of the bombers only in a {@code threatened}
+   * zone, {@link ScortaBombardieri}). Returns the units of the force (Hard leaves them).
    */
   static Set<Unit> segui(
       final GameData data,
@@ -685,6 +686,7 @@ public final class ForzaStabile {
       final IMoveDelegate del,
       final Territory goal,
       final Set<Unit> held,
+      final Set<Territory> threatened,
       final JsonObject row) {
     final Set<Unit> out = new LinkedHashSet<>();
     final List<Unit> there = new ArrayList<>();
@@ -733,7 +735,7 @@ public final class ForzaStabile {
         out.addAll(group);
       }
     }
-    final List<Unit> boarded = imbarca(data, player, del, union(held, out));
+    final List<Unit> boarded = imbarca(data, player, del, union(held, out), threatened);
     out.addAll(boarded);
     row.addProperty("meta", goal.getName());
     row.add("arrivate", TrasportiProtetti.perTipo(there));
@@ -779,7 +781,11 @@ public final class ForzaStabile {
 
   /** The own fighters on land that reach a free place on an own carrier go there. */
   private static List<Unit> imbarca(
-      final GameData data, final GamePlayer player, final IMoveDelegate del, final Set<Unit> busy) {
+      final GameData data,
+      final GamePlayer player,
+      final IMoveDelegate del,
+      final Set<Unit> busy,
+      final Set<Territory> threatened) {
     final List<Unit> out = new ArrayList<>();
     for (final Territory z : data.getMap().getTerritories()) {
       if (!z.isWater()) {
@@ -804,6 +810,7 @@ public final class ForzaStabile {
             from.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsAir())).stream()
                 .filter(u -> !busy.contains(u) && !out.contains(u))
                 .filter(u -> !AereiSpiaggia.tenuto(data, player, u))
+                .filter(u -> threatened.contains(z) || !ScortaBombardieri.tenuto(data, player, u))
                 .filter(u -> u.getUnitAttachment().getCarrierCost() > 0)
                 .sorted(PER_ID)
                 .toList()) {
