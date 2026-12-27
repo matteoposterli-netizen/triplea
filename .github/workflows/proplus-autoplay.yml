@@ -342,8 +342,12 @@ jobs:
                   # BP (26/12, Matteo): E2 + bombardieri_presto; si confronta con E2, stessi semi
                   # RT / RB (26/12, Matteo): E2 + rinforza_teste; RB = RT + bombardieri_presto (le leve insieme), stessi semi
                   e2 = sp + "+sbarco_insieme_r5+scorta_minaccia_usa"
-                  catena = [("RT", e2 + "+rinforza_teste", "Rinforza teste"),
-                            ("RB", e2 + "+rinforza_teste+bombardieri_presto", "Rinforza teste e bombardieri")]
+                  # EL / RP / TE / TR (27/12, Matteo): E2 + base leggera in Egitto; E2 + rientro_nord corretto; le stesse due
+                  # insieme a rinforza_teste; si confrontano con E2 e RT, stessi semi
+                  catena = [("EL", e2 + "+egitto_uk+egitto_leggero", "Egitto leggero"),
+                            ("RP", e2 + "+rientro_nord", "Rientro dal nord corretto"),
+                            ("TE", e2 + "+rinforza_teste+egitto_uk+egitto_leggero", "Rinforza teste e Egitto"),
+                            ("TR", e2 + "+rinforza_teste+rientro_nord", "Rinforza teste e rientro")]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
