@@ -135,7 +135,7 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
     final SbarcoUk.Turno t = SbarcoUk.Config.get().acquisti().get(2);
     final var out =
         SbarcoUk.soloAlSicuro(
-            SbarcoUk.ordini(t, new SbarcoUk.Spesa(0, 3, 1), null), t, "Quebec", 9);
+            SbarcoUk.ordini(t, new SbarcoUk.Spesa(0, 3, 1), null), t, "Quebec", 9, false);
     assertThat(out).hasSize(2);
     assertThat(out.get(0).factory()).isEqualTo("Quebec|(only)");
     assertThat(out.get(0).minimum()).isEqualTo(3);
@@ -143,6 +143,49 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
     assertThat(out.get(1).minimum()).isEqualTo(9);
     assertThat(StrategaInterruttori.TRASPORTI_AL_SICURO.predefinito()).isFalse();
     assertThat(SbarcoUk.portoSicuro(data, player("British"))).isEmpty();
+  }
+
+  @Test
+  void anEscortComesFirstOnlyWhenFewEnemyShipsCanArrive() {
+    final SbarcoUk.Turno t = SbarcoUk.Config.get().acquisti().get(2);
+    final var out =
+        SbarcoUk.soloAlSicuro(
+            SbarcoUk.ordini(t, new SbarcoUk.Spesa(0, 3, 1), null), t, "Quebec", 9, true);
+    assertThat(out).hasSize(3);
+    assertThat(out.get(0).unitTypes()).containsExactly("destroyer");
+    assertThat(out.get(0).factory()).isEqualTo("Quebec|(only)");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    assertThat(SbarcoUk.scortaLontana(data, uk, "Quebec")).isFalse();
+    final Territory z = territory("117 Sea Zone");
+    data.performChange(ChangeFactory.addUnits(z, create("submarine", 1, player("Germans"))));
+    assertThat(SbarcoUk.scortaLontana(data, uk, "Quebec")).isTrue();
+    data.performChange(ChangeFactory.addUnits(z, create("submarine", 9, player("Germans"))));
+    assertThat(SbarcoUk.scortaLontana(data, uk, "Quebec")).isFalse();
+  }
+
+  @Test
+  void theEscortSailsWithTheTransports() {
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final Territory from = territory("121 Sea Zone");
+    data.performChange(ChangeFactory.addUnits(from, create("transport", 2, uk)));
+    data.performChange(ChangeFactory.addUnits(from, create("destroyer", 1, uk)));
+    final ProData pro = proData(uk, 3);
+    CoperturaUk.prepara(pro, calc());
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any())).thenReturn(Optional.empty());
+    CoperturaUk.viaggio(pro, calc(), del, Set.of());
+    org.mockito.Mockito.verify(del, org.mockito.Mockito.atLeastOnce())
+        .performMove(
+            org.mockito.ArgumentMatchers.argThat(
+                m ->
+                    m.getRoute().getStart().equals(from)
+                        && m.getUnits().stream()
+                            .anyMatch(u -> u.getType().getName().equals("destroyer"))));
   }
 
   @Test

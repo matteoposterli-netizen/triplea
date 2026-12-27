@@ -17,6 +17,12 @@
   "copertura": {
     "nave": "destroyer",
     "trasporti_da_coprire": 2,
+    "lontano": {
+      "passi_minaccia": 4,
+      "nemici_massimi": 8,
+      "soglia_rischio": 50,
+      "perche": "Leva trasporti_al_sicuro, 27/12: in 8 partite su 29 un solo sommergibile affondava i tre trasporti nati in Quebec. Se da 1 a nemici_massimi navi da guerra nemiche possono arrivarci in due turni si compra prima una nave di scorta. soglia_rischio = rischio accettato per i trasporti scortati: Il limite conta anche le navi ferme davanti alla Gran Bretagna: con 2 la scorta mancava proprio in una partita in cui un sommergibile affondava tutto. Uno contro uno il sommergibile vince circa il 40%, sotto la soglia minima di attacco dell'AI (65%)"
+    },
     "perche": "Matteo, 25/12: navi in base alla minaccia. Se con le navi vicine e i caccia che decollano da casa l'Asse vince al massimo soglia_rischio non se ne comprano; altrimenti una alla volta fino al massimo; se non bastano solo truppe. Con meno trasporti da coprire (presenti o previsti) nessuna nave"
   },
   "spiagge_escluse": {

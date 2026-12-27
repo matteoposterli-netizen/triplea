@@ -72,6 +72,9 @@ public final class SbarcoUk {
       Set<String> escluse,
       String nave,
       int trasportiDaCoprire,
+      int passiMinacciaLontana,
+      int nemiciLontani,
+      double sogliaScortati,
       int attesaInsieme,
       double tenutaInsieme) {
     private static @Nullable Config cache;
@@ -101,6 +104,9 @@ public final class SbarcoUk {
                   Set.copyOf(strings(root.getAsJsonObject("spiagge_escluse").get("valore"))),
                   root.getAsJsonObject("copertura").get("nave").getAsString(),
                   root.getAsJsonObject("copertura").get("trasporti_da_coprire").getAsInt(),
+                  lontano(root, "passi_minaccia").getAsInt(),
+                  lontano(root, "nemici_massimi").getAsInt(),
+                  lontano(root, "soglia_rischio").getAsDouble(),
                   root.getAsJsonObject("insieme").get("round_di_attesa").getAsInt(),
                   root.getAsJsonObject("insieme").get("soglia_tenuta").getAsDouble());
         } catch (final IOException e) {
@@ -108,6 +114,10 @@ public final class SbarcoUk {
         }
       }
       return cache;
+    }
+
+    private static JsonElement lontano(final JsonObject root, final String key) {
+      return root.getAsJsonObject("copertura").getAsJsonObject("lontano").get(key);
     }
 
     private static Map<Integer, Turno> turni(final JsonObject o) {
@@ -254,6 +264,27 @@ public final class SbarcoUk {
     return ships == 0 ? 0 : 2 * ships + 1;
   }
 
+  /**
+   * TRASPORTI AL SICURO: whether an escort is bought with the transports in {@code port}: enemy
+   * warships can reach its waters in two turns, and not more than one escort can face.
+   */
+  static boolean scortaLontana(final GameState data, final GamePlayer player, final String port) {
+    final Config c = Config.get();
+    long near = 0;
+    for (final Territory z :
+        SbarcoConcentrato.distanze(
+                data, ForzaStabile.porti(data, List.of(port)), c.passiMinacciaLontana(), t -> true)
+            .keySet()) {
+      near +=
+          z.getMatches(
+                  Matches.unitIsSea()
+                      .and(Matches.enemyUnit(player))
+                      .and(u -> u.getUnitAttachment().getAttack(u.getOwner()) > 0))
+              .size();
+    }
+    return near > 0 && near <= c.nemiciLontani();
+  }
+
   /** The overseas ports of the orders. */
   static List<String> portiLontani() {
     return Config.get().acquisti().values().stream()
@@ -270,8 +301,17 @@ public final class SbarcoUk {
       final List<ProPurchaseOrders.Mandatory> orders,
       final Turno t,
       final String safe,
-      final int pus) {
+      final int pus,
+      final boolean escort) {
     final List<ProPurchaseOrders.Mandatory> out = new ArrayList<>();
+    if (escort && orders.stream().anyMatch(m -> m.unitTypes().equals(List.of("transport")))) {
+      out.add(
+          new ProPurchaseOrders.Mandatory(
+              "scorta_lontana",
+              List.of(Config.get().nave()),
+              1,
+              safe + "|" + ProPurchaseOrders.Mandatory.ONLY));
+    }
     for (final ProPurchaseOrders.Mandatory m : orders) {
       if (m.unitTypes().equals(List.of("transport"))) {
         out.add(

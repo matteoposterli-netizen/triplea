@@ -149,7 +149,9 @@ public final class QuotaOvestUk {
                   .min()
                   .orElse(1));
       final int most = pus / troopCost;
-      all.addAll(safe.map(p -> SbarcoUk.soloAlSicuro(west, turn.get(), p, most)).orElse(west));
+      final boolean escort = safe.filter(p -> SbarcoUk.scortaLontana(data, player, p)).isPresent();
+      all.addAll(
+          safe.map(p -> SbarcoUk.soloAlSicuro(west, turn.get(), p, most, escort)).orElse(west));
       base.ifPresent(
           b ->
               b.mandatory().stream()
@@ -165,7 +167,11 @@ public final class QuotaOvestUk {
       r.addProperty("navi_ordinate", s.navi());
       turn.get().altrove().forEach((f, n) -> r.addProperty("fanti_" + f, n));
       cover.ifPresent(x -> r.add("copertura", x.riga().deepCopy()));
-      safe.ifPresent(p -> r.addProperty("trasporti_solo_in", p));
+      safe.ifPresent(
+          p -> {
+            r.addProperty("trasporti_solo_in", p);
+            r.addProperty("scorta_lontana", escort);
+          });
       synchronized (PENDENTI) {
         PENDENTI.put(player.getName(), r);
       }

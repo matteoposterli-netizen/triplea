@@ -368,6 +368,13 @@ final class CoperturaUk {
         if (ships.isEmpty()) {
           continue;
         }
+        // the escort built with them
+        final List<Unit> escort =
+            scorte(player, from).stream()
+                .filter(u -> !done.contains(u) && !out.contains(u))
+                .toList();
+        final List<Unit> group = new ArrayList<>(ships);
+        group.addAll(escort);
         final int moves =
             ships.stream().mapToInt(u -> u.getMovementLeft().intValue()).min().orElse(0);
         if (moves <= 0 || steps.get(from) <= moves) {
@@ -381,20 +388,21 @@ final class CoperturaUk {
             SbarcoConcentrato.distanze(data, List.of(from), moves, free);
         final Set<Territory> zones = new LinkedHashSet<>(reach.keySet());
         zones.removeIf(z -> !free.test(z) || !steps.containsKey(z));
-        final Map<Territory, Double> risk = Spola.rischi(proData, calc, zones);
+        final Map<Territory, Double> risk =
+            Spola.rischi(proData, calc, zones, escort.isEmpty() ? List.of() : group);
         final List<Tappa> all =
             zones.stream()
                 .map(z -> new Tappa(z, risk.getOrDefault(z, 100.0), steps.get(z)))
                 .toList();
         final double still = risk.getOrDefault(from, 100.0);
-        final double limit = SbarcoUk.Config.get().sogliaRischio();
+        final double limit = soglia(escort);
         final Optional<Tappa> to = sosta(all, moves, steps.get(from), still, limit);
         final List<Unit> moved =
             to.isEmpty()
                 ? List.of()
-                : SbarcoConcentrato.muovi(data, player, del, ships, to.get().zona());
+                : SbarcoConcentrato.muovi(data, player, del, group, to.get().zona());
         if (!moved.isEmpty() || loaded > 0) {
-          for (final Unit tr : ships) {
+          for (final Unit tr : group) {
             out.add(tr);
             out.addAll(tr.getTransporting());
           }
@@ -403,6 +411,7 @@ final class CoperturaUk {
         row.addProperty("da", from.getName());
         row.addProperty("verso", home.get().getName());
         row.addProperty("trasporti", ships.size());
+        row.addProperty("scorte", escort.size());
         row.addProperty("unita_caricate", loaded);
         row.addProperty("mossi", moved.size());
         row.addProperty("rischio_da_fermi_pct", AlleatiR5.round1(still));
@@ -493,8 +502,30 @@ final class CoperturaUk {
     if (home.isPresent() && zones.stream().anyMatch(z -> z.getName().equals(home.get().zona()))) {
       return true;
     }
-    final double limit = SbarcoUk.Config.get().sogliaRischio();
-    return Spola.rischi(proData, calc, zones).values().stream().anyMatch(r -> r <= limit);
+    final List<Unit> escort = scorte(player, from);
+    final List<Unit> group = new ArrayList<>(ships);
+    group.addAll(escort);
+    final double limit = soglia(escort);
+    return Spola.rischi(proData, calc, zones, escort.isEmpty() ? List.of() : group)
+        .values()
+        .stream()
+        .anyMatch(r -> r <= limit);
+  }
+
+  /** The own escorts in {@code z}. */
+  private static List<Unit> scorte(final GamePlayer player, final Territory z) {
+    return z
+        .getMatches(
+            Matches.unitIsOwnedBy(player)
+                .and(u -> u.getType().getName().equals(SbarcoUk.Config.get().nave())))
+        .stream()
+        .toList();
+  }
+
+  /** The risk the loaded transports accept, alone or with an escort. */
+  private static double soglia(final List<Unit> escort) {
+    final SbarcoUk.Config c = SbarcoUk.Config.get();
+    return escort.isEmpty() ? c.sogliaRischio() : c.sogliaScortati();
   }
 
   /** The farthest a transport starts from: four turns of sailing. */

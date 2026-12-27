@@ -483,6 +483,15 @@ public final class Spola {
    */
   static Map<Territory, Double> rischi(
       final ProData proData, final ProOddsCalculator calc, final Set<Territory> zones) {
+    return rischi(proData, calc, zones, List.of());
+  }
+
+  /** The same for ships that stop there together; empty: one transport of the player. */
+  static Map<Territory, Double> rischi(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Set<Territory> zones,
+      final List<Unit> gruppo) {
     final Map<Territory, Double> out = new HashMap<>();
     if (zones.isEmpty()) {
       return out;
@@ -504,7 +513,9 @@ public final class Spola {
         out.put(z, 0.0);
         continue;
       }
-      out.put(z, ForzaSbarco.vittoria(proData, calc, z, att, difensori(player, sample, z)));
+      final Set<Unit> def = new LinkedHashSet<>(gruppo);
+      def.addAll(difensori(player, gruppo.isEmpty() ? sample : null, z));
+      out.put(z, ForzaSbarco.vittoria(proData, calc, z, att, new ArrayList<>(def)));
     }
     return out;
   }

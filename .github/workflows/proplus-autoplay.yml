@@ -349,10 +349,10 @@ jobs:
                   # RT; T3 = R3 + base leggera in Egitto, semi di E3 e R3
                   primi, nuovi = range(5559, 5589), range(5639, 5689)
                   rt = e2 + "+rinforza_teste"
-                  # U5 / T5 (27/12, Matteo): U4 rifatta con i trasporti inglesi corretti, per primi; T5 = conferma di T4 sui semi di E2:
-                  # rinforza_teste corretta + bombardieri_presto + base leggera in Egitto
-                  catena = [("U5", e2 + "+trasporti_al_sicuro", "Trasporti inglesi al sicuro", nuovi),
-                            ("T5", rt + "+bombardieri_presto+egitto_uk+egitto_leggero", "Rinforza teste bombardieri Egitto", primi)]
+                  # U6 / R4 (27/12, Matteo): trasporti inglesi al sicuro con la scorta in Quebec, per primi; R4 = rinforza_teste corretta da sola,
+                  # senza bombardieri ne' Egitto; tutte e due contro E3 (e R3 = rinforza_teste vecchia), stessi semi
+                  catena = [("U6", e2 + "+trasporti_al_sicuro", "Trasporti inglesi al sicuro", nuovi),
+                            ("R4", rt, "Rinforza teste corretta", nuovi)]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
@@ -361,7 +361,7 @@ jobs:
                               "spento": "", "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1 if c == "U5" else 2}
+                              "blocco": 1 if c == "U6" else 2}
                              for (c, al, label, semi) in catena
                              for seed in semi]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
