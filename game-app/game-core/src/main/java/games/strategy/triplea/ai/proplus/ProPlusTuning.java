@@ -509,6 +509,14 @@ public final class ProPlusTuning implements ProTuning {
                         BombardamentoGermania.ordini(proData, purchaseOrdersBase(proData)))))));
   }
 
+  /** TRASPORTI AL SICURO: the overseas port's factory is for the ships (switch off: always). */
+  @Override
+  public boolean buysDefenders(final ProData proData, final Territory t) {
+    return SbarcoUk.portoSicuro(proData.getData(), proData.getPlayer())
+        .filter(t.getName()::equals)
+        .isEmpty();
+  }
+
   /** EGITTO UK: the factory of the African base (switch off: nothing). */
   @Override
   public Optional<Territory> orderedFactory(final ProData proData, final ProOddsCalculator calc) {

@@ -1037,7 +1037,8 @@ public final class SbarcoConcentrato {
     }
     final Map<Unit, Territory> where = posizioni(data, onBoard);
     final boolean rete = ReteSbarchi.attiva(data, player);
-    Optional<Raduno> gather = raduno(proData, player, onBoard, where, cfg, rete);
+    final Map<Territory, String> vicinoTeste = RinforzaTeste.raduno(proData, calc, onBoard);
+    Optional<Raduno> gather = raduno(proData, player, onBoard, where, cfg, rete, vicinoTeste);
     // step ORCHESTRATORE OVEST: in the pressure phase the force waits at the base of highest value
     boolean atBase = false;
     if (FronteOvest.attivo(data, player) && FronteOvest.inPressione(data, st.ovest)) {
@@ -1114,6 +1115,10 @@ public final class SbarcoConcentrato {
       final JsonObject row = new JsonObject();
       row.addProperty("zona", z.getName());
       row.addProperty("bersaglio_vicino", r.bersaglio().getOrDefault(z, "-"));
+      final String head = vicinoTeste.get(z);
+      if (head != null) {
+        row.addProperty("testa_a_un_turno", head);
+      }
       if (!r.vicine().isEmpty() && !r.candidate().isEmpty()) {
         row.addProperty("sbarco_presto_tappa", r.vicine().contains(z));
         row.addProperty("zona_piu_utile", r.candidate().get(0).getName());
@@ -1911,7 +1916,8 @@ public final class SbarcoConcentrato {
       final List<Unit> onBoard,
       final Map<Unit, Territory> where,
       final IndicazioniP6.Config cfg,
-      final boolean rete) {
+      final boolean rete,
+      final Map<Territory, String> vicinoTeste) {
     if (onBoard.isEmpty()) {
       return Optional.empty();
     }
@@ -1999,6 +2005,12 @@ public final class SbarcoConcentrato {
         }
       }
     }
+    // RINFORZA TESTE: one turn from a bridgehead that holds (switch off: none)
+    for (final var e : vicinoTeste.entrySet()) {
+      if (value.putIfAbsent(e.getKey(), 0.0) == null) {
+        target.put(e.getKey(), e.getValue());
+      }
+    }
     if (value.isEmpty()) {
       return Optional.empty();
     }
@@ -2031,6 +2043,9 @@ public final class SbarcoConcentrato {
       sum.put(q, s);
     }
     cands.removeIf(q -> sum.get(q) >= 1000 * Math.max(1, dist.size()));
+    if (cands.stream().anyMatch(vicinoTeste::containsKey)) {
+      cands.removeIf(q -> !vicinoTeste.containsKey(q));
+    }
     if (cands.isEmpty()) {
       return Optional.empty();
     }
@@ -2212,7 +2227,14 @@ public final class SbarcoConcentrato {
       }
       final List<Unit> ships = g.getValue().stream().filter(Matches.unitIsSea()).toList();
       final List<Unit> planes = g.getValue().stream().filter(Matches.unitIsAir()).toList();
-      if (!ships.isEmpty() && del.performMove(new MoveDescription(ships, r.get())).isEmpty()) {
+      final Set<Unit> sailing = new LinkedHashSet<>(ships);
+      // TRASPORTI AL SICURO: the engine refuses a transport that leaves its cargo (switch off: as
+      // before, the loaded ones stay)
+      if (SbarcoUk.alSicuro(data, player)) {
+        ships.forEach(u -> sailing.addAll(u.getTransporting()));
+      }
+      if (!ships.isEmpty()
+          && del.performMove(new MoveDescription(List.copyOf(sailing), r.get())).isEmpty()) {
         arrived.addAll(ships);
       }
       for (final Unit pl : planes) {

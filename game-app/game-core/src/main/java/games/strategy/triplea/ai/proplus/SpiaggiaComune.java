@@ -360,7 +360,9 @@ public final class SpiaggiaComune {
       final Map<Unit, Territory> ships = trasporti(data, player);
       if (nonCombat) {
         // SBARCO UK: all together in one port with the warships, if it holds (switch off: nothing)
-        final Set<Unit> together = CoperturaUk.raduna(proData, calc, del);
+        final Set<Unit> together = new LinkedHashSet<>(CoperturaUk.raduna(proData, calc, del));
+        // TRASPORTI AL SICURO: those built overseas load and start (switch off: nothing)
+        together.addAll(CoperturaUk.viaggio(proData, calc, del, together));
         out.addAll(together);
         final Map<Unit, Territory> others = new LinkedHashMap<>(ships);
         others.keySet().removeAll(together);

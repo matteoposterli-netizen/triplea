@@ -274,6 +274,14 @@ public interface ProTuning {
   }
 
   /**
+   * Whether the purchase may buy defenders for the threatened {@code t}. Always by default: Hard
+   * and Hard Beta defend every place territory worth it.
+   */
+  default boolean buysDefenders(final ProData proData, final Territory t) {
+    return true;
+  }
+
+  /**
    * Staging orders of a strategy plan for {@code proData}'s player now (where the non-combat move
    * gathers the units not needed for defense). Empty by default: Hard and Hard Beta move as always.
    */

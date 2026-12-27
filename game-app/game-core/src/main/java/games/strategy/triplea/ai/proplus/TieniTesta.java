@@ -339,8 +339,17 @@ public final class TieniTesta {
           continue;
         }
       }
+      // RINFORZA TESTE: no troops where the enemy pays too little (switch off: as before)
+      final boolean cheap =
+          n < 0
+              && RinforzaTeste.attiva(data, player)
+              && !o.has("regge_con_alleati")
+              && o.get("costo_nemico_pct").getAsDouble() < RinforzaTeste.Config.get().costoMinimo();
+      if (cheap) {
+        o.addProperty("rinforzi_risparmiati", go.size());
+      }
       final List<PonteRegnoUnito.Viaggio> chosen =
-          List.copyOf(go.subList(0, n < 0 ? go.size() : n));
+          cheap ? List.of() : List.copyOf(go.subList(0, n < 0 ? go.size() : n));
       int units = 0;
       for (final PonteRegnoUnito.Viaggio v : chosen) {
         used.add(v.trasporto);

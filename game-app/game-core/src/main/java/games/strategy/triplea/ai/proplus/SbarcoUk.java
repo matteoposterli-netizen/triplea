@@ -212,6 +212,63 @@ public final class SbarcoUk {
             : own);
   }
 
+  /**
+   * TRASPORTI AL SICURO (27/12, Matteo), switch {@code trasporti_al_sicuro}, off, in no box: the
+   * round's overseas port when no port at home holds. The transports are built there or not at all,
+   * and its factory is not filled with defenders first. Measured before (280 games): in 165 the
+   * transports of round 2 were built at home in a port that does not hold, and in half of them two
+   * or more were sunk in the next round.
+   */
+  static Optional<String> portoSicuro(final GameState data, final GamePlayer player) {
+    if (!alSicuro(data, player)
+        || CoperturaUk.stato(data, player).filter(s -> !s.regge()).isEmpty()) {
+      return Optional.empty();
+    }
+    return turno(data, player).map(Turno::porto);
+  }
+
+  /** TRASPORTI AL SICURO is on for {@code player}, the nation of the landing. */
+  static boolean alSicuro(final GameState data, @Nullable final GamePlayer player) {
+    return acceso(data, player)
+        && player.getName().equals(SpiaggiaComune.Config.get().regnoUnito())
+        && TrasportiUsa.acceso(data, player, StrategaInterruttori.TRASPORTI_AL_SICURO);
+  }
+
+  /** The overseas ports of the orders. */
+  static List<String> portiLontani() {
+    return Config.get().acquisti().values().stream()
+        .map(Turno::porto)
+        .filter(java.util.Objects::nonNull)
+        .distinct()
+        .toList();
+  }
+
+  /**
+   * The orders with the transports only in the {@code safe} port, the rest of the PUs in troops.
+   */
+  static List<ProPurchaseOrders.Mandatory> soloAlSicuro(
+      final List<ProPurchaseOrders.Mandatory> orders,
+      final Turno t,
+      final String safe,
+      final int pus) {
+    final List<ProPurchaseOrders.Mandatory> out = new ArrayList<>();
+    for (final ProPurchaseOrders.Mandatory m : orders) {
+      if (m.unitTypes().equals(List.of("transport"))) {
+        out.add(
+            new ProPurchaseOrders.Mandatory(
+                m.category(),
+                m.unitTypes(),
+                m.minimum(),
+                safe + "|" + ProPurchaseOrders.Mandatory.ONLY));
+      } else if (!m.category().equals("truppe_londra")) {
+        out.add(m);
+      }
+    }
+    // as many as the PUs left and the factory allow
+    out.add(new ProPurchaseOrders.Mandatory("truppe_londra", t.truppe(), pus, Config.get().casa()));
+    return out;
+  }
+
   /** The orders of the round, by factory. */
   static List<ProPurchaseOrders.Mandatory> ordini(
       final Turno t, final Spesa s, final @Nullable String zona) {

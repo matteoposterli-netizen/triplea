@@ -41,6 +41,9 @@ public record ProPurchaseOrders(
    */
   public record Mandatory(
       String category, List<String> unitTypes, int minimum, @Nullable String factory) {
+    /** Last in {@link #factory}: the units are bought only for the places listed, or not at all. */
+    public static final String ONLY = "(only)";
+
     public Mandatory(final String category, final List<String> unitTypes, final int minimum) {
       this(category, unitTypes, minimum, null);
     }

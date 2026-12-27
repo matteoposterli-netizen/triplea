@@ -227,6 +227,11 @@ class ProPlanPurchase {
         candidates.add(new Candidate(place, factory.getTerritory()));
       }
     }
+    final String first = factoryFirst;
+    if (first != null && first.endsWith("|" + ProPurchaseOrders.Mandatory.ONLY)) {
+      final int unlisted = first.split("\\|").length;
+      candidates.removeIf(c -> factoryRank(first, c) >= unlisted);
+    }
     return candidates.stream().min(candidateOrder()).map(Candidate::place);
   }
 

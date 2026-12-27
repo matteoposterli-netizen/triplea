@@ -244,7 +244,9 @@ public enum StrategaInterruttori {
   FRONTE_RUSSO_USA("fronte_russo_usa", false),
   EGITTO_UK("egitto_uk", false),
   /** 26/12 (Matteo): the base buys only on a threat before the landing ({@link EgittoUk}); off. */
-  EGITTO_LEGGERO("egitto_leggero", false);
+  EGITTO_LEGGERO("egitto_leggero", false),
+  /** 27/12 (Matteo): no transports at home in a port that does not hold ({@link SbarcoUk}); off. */
+  TRASPORTI_AL_SICURO("trasporti_al_sicuro", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";
   public static final String KEY_ACCESI = "Pro+ stratega llm acceso: ";

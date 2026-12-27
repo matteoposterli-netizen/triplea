@@ -136,8 +136,20 @@ public final class QuotaOvestUk {
               pus, near, cover.map(CoperturaUk.Stato::navi).orElse(0), turn.get(), costs);
       final List<ProPurchaseOrders.Mandatory> all = new ArrayList<>(africa);
       bombers.ifPresent(all::add);
-      all.addAll(
-          SbarcoUk.ordini(turn.get(), s, cover.map(CoperturaUk.Stato::cantiere).orElse(null)));
+      final List<ProPurchaseOrders.Mandatory> west =
+          SbarcoUk.ordini(turn.get(), s, cover.map(CoperturaUk.Stato::cantiere).orElse(null));
+      // TRASPORTI AL SICURO: never at home where no port holds (switch off: as ordered)
+      final Optional<String> safe = SbarcoUk.portoSicuro(data, player);
+      final int troopCost =
+          Math.max(
+              1,
+              turn.get().truppe().stream()
+                  .mapToInt(x -> costs.getOrDefault(x, 0))
+                  .filter(x -> x > 0)
+                  .min()
+                  .orElse(1));
+      final int most = pus / troopCost;
+      all.addAll(safe.map(p -> SbarcoUk.soloAlSicuro(west, turn.get(), p, most)).orElse(west));
       base.ifPresent(
           b ->
               b.mandatory().stream()
@@ -153,6 +165,7 @@ public final class QuotaOvestUk {
       r.addProperty("navi_ordinate", s.navi());
       turn.get().altrove().forEach((f, n) -> r.addProperty("fanti_" + f, n));
       cover.ifPresent(x -> r.add("copertura", x.riga().deepCopy()));
+      safe.ifPresent(p -> r.addProperty("trasporti_solo_in", p));
       synchronized (PENDENTI) {
         PENDENTI.put(player.getName(), r);
       }

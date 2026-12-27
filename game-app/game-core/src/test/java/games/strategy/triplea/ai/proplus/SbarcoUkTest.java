@@ -131,6 +131,77 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theTransportsOnlyInTheSafePortAndTheRestInTroops() {
+    final SbarcoUk.Turno t = SbarcoUk.Config.get().acquisti().get(2);
+    final var out =
+        SbarcoUk.soloAlSicuro(
+            SbarcoUk.ordini(t, new SbarcoUk.Spesa(0, 3, 1), null), t, "Quebec", 9);
+    assertThat(out).hasSize(2);
+    assertThat(out.get(0).factory()).isEqualTo("Quebec|(only)");
+    assertThat(out.get(0).minimum()).isEqualTo(3);
+    assertThat(out.get(1).factory()).isEqualTo("United Kingdom");
+    assertThat(out.get(1).minimum()).isEqualTo(9);
+    assertThat(StrategaInterruttori.TRASPORTI_AL_SICURO.predefinito()).isFalse();
+    assertThat(SbarcoUk.portoSicuro(data, player("British"))).isEmpty();
+  }
+
+  @Test
+  void theJourneyHomeStopsWhereItIsSafestAndOneTurnFromThePort() {
+    final Territory near = data.getMap().getTerritoryOrThrow("109 Sea Zone");
+    final Territory half = data.getMap().getTerritoryOrThrow("123 Sea Zone");
+    final Territory start = data.getMap().getTerritoryOrThrow("121 Sea Zone");
+    final var a = new CoperturaUk.Tappa(near, 60, 1);
+    final var b = new CoperturaUk.Tappa(half, 10, 2);
+    final var c = new CoperturaUk.Tappa(start, 0, 4);
+    assertThat(CoperturaUk.tappa(List.of(a, b, c), 2, 4)).contains(b);
+    // never still, even where nothing is safe
+    assertThat(CoperturaUk.tappa(List.of(a, c), 2, 4)).contains(a);
+    assertThat(CoperturaUk.tappa(List.of(c), 2, 4)).isEmpty();
+    // too far for next turn: nearer all the same
+    assertThat(CoperturaUk.tappa(List.of(c), 2, 6)).contains(c);
+  }
+
+  @Test
+  void theTransportsBuiltOverseasLoadAndSailWithTheirCargo() {
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final Territory from = territory("121 Sea Zone");
+    data.performChange(ChangeFactory.addUnits(from, create("transport", 2, uk)));
+    data.performChange(ChangeFactory.addUnits(territory("Quebec"), create("infantry", 5, uk)));
+    final ProData pro = proData(uk, 3);
+    CoperturaUk.prepara(pro, calc());
+    final List<games.strategy.engine.data.MoveDescription> moves = new java.util.ArrayList<>();
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any()))
+        .thenAnswer(
+            i -> {
+              final games.strategy.engine.data.MoveDescription m = i.getArgument(0);
+              moves.add(m);
+              m.getUnitsToSeaTransports()
+                  .forEach(
+                      (u, tr) -> {
+                        data.performChange(
+                            ChangeFactory.moveUnits(
+                                m.getRoute().getStart(), m.getRoute().getEnd(), List.of(u)));
+                        data.performChange(
+                            ChangeFactory.unitPropertyChange(
+                                u, tr, Unit.PropertyName.TRANSPORTED_BY));
+                      });
+              return Optional.empty();
+            });
+    final Set<Unit> kept = CoperturaUk.viaggio(pro, calc(), del, Set.of());
+    // the map's own transport loads too
+    assertThat(kept).filteredOn(Matches.unitIsLand()).hasSizeGreaterThanOrEqualTo(4);
+    // the cargo sails with the transports
+    assertThat(moves)
+        .filteredOn(m -> m.getRoute().getStart().equals(from))
+        .singleElement()
+        .satisfies(m -> assertThat(m.getUnits()).hasSize(6));
+  }
+
+  @Test
   void thePortWithTheFewestEscortsThenTheSafest() {
     final var none = new CoperturaUk.Porto("none", -1, 100, 90);
     final var two = new CoperturaUk.Porto("two", 2, 80, 10);

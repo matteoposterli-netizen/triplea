@@ -317,6 +317,7 @@ public final class RegistroDecisioni {
           "SPIAGGIA_COMUNE_PREPARA",
           "SBARCO_UK_ATTESA",
           "SBARCO_UK_ESEGUITO",
+          "TRASPORTI_VIAGGIO",
           "SBARCO_UK_RADUNO",
           "SBARCO_INSIEME_SPIAGGE",
           "SBARCO_UK_RADUNO_ESPOSTO",

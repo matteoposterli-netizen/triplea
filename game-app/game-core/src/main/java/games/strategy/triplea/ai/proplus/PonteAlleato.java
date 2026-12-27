@@ -453,7 +453,16 @@ public final class PonteAlleato {
                                                 Matches
                                                     .unitIsSeaTransportButNotCombatSeaTransport()))))
             .toList();
-    final List<Territory> ports = withTransports.isEmpty() ? all : withTransports;
+    // TRASPORTI AL SICURO: they wait where the own transports are built (switch off: none)
+    final List<Territory> own =
+        SbarcoUk.alSicuro(data, uk) && SbarcoUk.turno(data, uk).isPresent()
+            ? SbarcoUk.portiLontani().stream()
+                .map(n -> data.getMap().getTerritoryOrNull(n))
+                .filter(p -> p != null && amica(uk, p))
+                .toList()
+            : List.of();
+    final List<Territory> ports =
+        !own.isEmpty() ? own : withTransports.isEmpty() ? all : withTransports;
     final Predicate<Territory> through =
         x -> amica(uk, x) && Matches.territoryIsPassableAndNotRestricted(uk).test(x);
     for (final String n : cfg.america()) {

@@ -1060,6 +1060,10 @@ class ProPurchaseAi {
           setCantHoldPlaceTerritory(placeTerritory, purchaseTerritories);
           continue;
         }
+        // Pro+ step TRASPORTI AL SICURO: a factory kept for the ships (Hard: none)
+        if (isLand && !proData.getTuning().buysDefenders(proData, t)) {
+          continue;
+        }
 
         // Find current battle result
         final Collection<Unit> enemyAttackingUnits =

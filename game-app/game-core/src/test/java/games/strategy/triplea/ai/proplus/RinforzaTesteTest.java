@@ -56,10 +56,22 @@ class RinforzaTesteTest extends AbstractClientSettingTestCase {
   @Test
   void onlyALostBridgeheadGetsNothing() {
     final RinforzaTeste.Config c = RinforzaTeste.Config.get();
-    assertThat(RinforzaTeste.vale(80, 0, 0, c)).isTrue();
-    assertThat(RinforzaTeste.vale(100, 30, 30, c)).isTrue();
-    assertThat(RinforzaTeste.vale(100, 10, 60, c)).isTrue();
-    assertThat(RinforzaTeste.vale(100, 10, 40, c)).isFalse();
+    assertThat(RinforzaTeste.vale(50, 0, c)).isTrue();
+    assertThat(RinforzaTeste.vale(100, 75, c)).isTrue();
+    assertThat(RinforzaTeste.vale(80, 60, c)).isFalse();
+    assertThat(RinforzaTeste.vale(100, 30, c)).isFalse();
+  }
+
+  @Test
+  void theTroopsGoWhereTheyHoldBest() {
+    final Territory a = data.getMap().getTerritoryOrThrow("Normandy Bordeaux");
+    final Territory b = data.getMap().getTerritoryOrThrow("Holland Belgium");
+    final Territory d = data.getMap().getTerritoryOrThrow("Southern France");
+    final var lost = new RinforzaTeste.Tenuta(a, 100, 40, 200);
+    final var dear = new RinforzaTeste.Tenuta(b, 100, 90, 50);
+    final var held = new RinforzaTeste.Tenuta(d, 20, 70, 30);
+    assertThat(RinforzaTeste.ordine(java.util.List.of(lost, dear, held)))
+        .containsExactly(held, dear, lost);
   }
 
   @Test

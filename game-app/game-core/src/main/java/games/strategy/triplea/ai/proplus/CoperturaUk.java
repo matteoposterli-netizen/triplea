@@ -271,6 +271,184 @@ final class CoperturaUk {
     return out;
   }
 
+  /** A stop of the journey home: the enemy's odds there and the zones left to the port. */
+  record Tappa(Territory zona, double rischio, int passi) {}
+
+  /**
+   * The stop (pure): among those from which the port is reached next turn the least risky one, the
+   * nearest to home if alike; with none, among all of them, but only the ones nearer than now.
+   */
+  static Optional<Tappa> tappa(final List<Tappa> all, final int movimento, final int adesso) {
+    final java.util.Comparator<Tappa> order =
+        java.util.Comparator.comparingDouble(Tappa::rischio)
+            .thenComparingInt(Tappa::passi)
+            .thenComparing(x -> x.zona().getName());
+    final Optional<Tappa> next =
+        all.stream().filter(x -> x.passi() <= movimento && x.passi() < adesso).min(order);
+    return next.isPresent() ? next : all.stream().filter(x -> x.passi() < adesso).min(order);
+  }
+
+  /**
+   * TRASPORTI AL SICURO (27/12, Matteo), the non-combat move: the transports too far to be home
+   * this turn (built in the overseas port) load the troops next to them and start at once, all to
+   * the same stop. Measured before (3 PC games): they waited there without cargo or escort, and in
+   * two games out of two one submarine sank all three. {@code done}: units already used. Returns
+   * the units it keeps; empty with the switch off. Never throws.
+   */
+  static Set<Unit> viaggio(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final IMoveDelegate del,
+      final Set<Unit> done) {
+    final Set<Unit> out = new LinkedHashSet<>();
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    if (!SbarcoUk.alSicuro(data, player)) {
+      return out;
+    }
+    final Optional<Territory> home =
+        stato(data, player).map(Stato::zona).map(n -> data.getMap().getTerritoryOrNull(n));
+    if (home.isEmpty()) {
+      return out;
+    }
+    try {
+      final java.util.function.Predicate<Territory> free = SbarcoConcentrato.libera(player);
+      // two turns of sailing with a transport's movement of two
+      final Map<Territory, Integer> steps =
+          SbarcoConcentrato.distanze(data, List.of(home.get()), MASSIMO_VIAGGIO, free);
+      // only those of the overseas port, on the first half of the way
+      final Set<Territory> region =
+          SbarcoConcentrato.distanze(
+                  data, ForzaStabile.porti(data, SbarcoUk.portiLontani()), PRIMA_META, free)
+              .keySet();
+      for (final Territory from : List.copyOf(steps.keySet())) {
+        if (!region.contains(from)) {
+          continue;
+        }
+        final List<Unit> ships =
+            from
+                .getMatches(
+                    Matches.unitIsOwnedBy(player)
+                        .and(Matches.unitIsSeaTransportButNotCombatSeaTransport()))
+                .stream()
+                .filter(u -> !done.contains(u) && !out.contains(u) && u.getUnloaded().isEmpty())
+                .toList();
+        if (ships.isEmpty()) {
+          continue;
+        }
+        final int moves =
+            ships.stream().mapToInt(u -> u.getMovementLeft().intValue()).min().orElse(0);
+        if (moves <= 0 || steps.get(from) <= moves) {
+          continue;
+        }
+        final int loaded = carica(data, player, del, ships, from, out);
+        final Map<Territory, Integer> reach =
+            SbarcoConcentrato.distanze(data, List.of(from), moves, free);
+        final Set<Territory> zones = new LinkedHashSet<>(reach.keySet());
+        zones.removeIf(z -> !free.test(z) || !steps.containsKey(z));
+        final Map<Territory, Double> risk = Spola.rischi(proData, calc, zones);
+        final List<Tappa> all =
+            zones.stream()
+                .map(z -> new Tappa(z, risk.getOrDefault(z, 100.0), steps.get(z)))
+                .toList();
+        final double still = risk.getOrDefault(from, 100.0);
+        final double limit = SbarcoUk.Config.get().sogliaRischio();
+        // safe here and nowhere on the way: they wait, loaded
+        final Optional<Tappa> to =
+            tappa(all, moves, steps.get(from)).filter(x -> x.rischio() <= limit || still > limit);
+        final List<Unit> moved =
+            to.isEmpty()
+                ? List.of()
+                : SbarcoConcentrato.muovi(data, player, del, ships, to.get().zona());
+        if (!moved.isEmpty() || loaded > 0) {
+          for (final Unit tr : ships) {
+            out.add(tr);
+            out.addAll(tr.getTransporting());
+          }
+        }
+        final JsonObject row = new JsonObject();
+        row.addProperty("da", from.getName());
+        row.addProperty("verso", home.get().getName());
+        row.addProperty("trasporti", ships.size());
+        row.addProperty("unita_caricate", loaded);
+        row.addProperty("mossi", moved.size());
+        row.addProperty("rischio_da_fermi_pct", AlleatiR5.round1(still));
+        to.ifPresent(
+            x -> {
+              row.addProperty("tappa", x.zona().getName());
+              row.addProperty("rischio_pct", AlleatiR5.round1(x.rischio()));
+              row.addProperty("passi_da_casa", x.passi());
+            });
+        IndicazioniP6.registra(
+            data,
+            player,
+            SbarcoUk.TIPO,
+            "TRASPORTI_VIAGGIO",
+            "i trasporti nati lontano caricano e partono subito verso casa",
+            row);
+      }
+    } catch (final RuntimeException e) {
+      ProLogger.warn("[Pro+] TRASPORTI AL SICURO, viaggio: " + e);
+    }
+    return out;
+  }
+
+  private static final int PRIMA_META = 2;
+
+  /** The farthest a transport starts from: three turns of sailing. */
+  private static final int MASSIMO_VIAGGIO = 6;
+
+  /**
+   * The empty ones of {@code ships} load the own troops on the land next to {@code from}, the most
+   * expensive first; one unit stays in each territory. Returns the units loaded.
+   */
+  private static int carica(
+      final GameData data,
+      final GamePlayer player,
+      final IMoveDelegate del,
+      final List<Unit> ships,
+      final Territory from,
+      final Set<Unit> used) {
+    int loaded = 0;
+    for (final Unit tr : ships) {
+      if (tr.isTransporting()) {
+        continue;
+      }
+      int room = tr.getUnitAttachment().getTransportCapacity();
+      for (final Territory land : data.getMap().getNeighbors(from, Matches.territoryIsLand())) {
+        final List<Unit> troops = new ArrayList<>();
+        for (final Unit u : land.getMatches(Matches.unitIsOwnedBy(player))) {
+          if (ReteSbarchi.combattente(u)
+              && !used.contains(u)
+              && u.getMovementLeft().signum() > 0
+              && u.getUnitAttachment().getTransportCost() > 0) {
+            troops.add(u);
+          }
+        }
+        troops.sort(
+            java.util.Comparator.comparingInt((Unit u) -> -u.getUnitAttachment().getTransportCost())
+                .thenComparing(u -> u.getId().toString()));
+        int left = troops.size();
+        for (final Unit u : troops) {
+          final int cost = u.getUnitAttachment().getTransportCost();
+          if (left <= 1 || cost > room) {
+            continue;
+          }
+          if (del.performMove(
+                  new games.strategy.engine.data.MoveDescription(
+                      List.of(u), new games.strategy.engine.data.Route(land, from), Map.of(u, tr)))
+              .isEmpty()) {
+            room -= cost;
+            left--;
+            loaded++;
+            used.add(u);
+          }
+        }
+      }
+    }
+    return loaded;
+  }
+
   /**
    * The non-combat move: the transports and the warships gather in the port, if it still holds with
    * them and the ships bought this turn. Returns the units there.
