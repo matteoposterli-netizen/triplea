@@ -162,6 +162,25 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void loadedTransportsNeverSailIntoAGreaterRisk() {
+    final var way = new CoperturaUk.Tappa(territory("123 Sea Zone"), 100, 2);
+    final var back = new CoperturaUk.Tappa(territory("106 Sea Zone"), 0, 6);
+    final var poor = new CoperturaUk.Tappa(territory("120 Sea Zone"), 60, 5);
+    final var good = new CoperturaUk.Tappa(territory("117 Sea Zone"), 30, 2);
+    // a safe stop on the way
+    assertThat(CoperturaUk.sosta(List.of(way, back, good), 2, 4, 0, 40)).contains(good);
+    // safe where they are
+    assertThat(CoperturaUk.sosta(List.of(way, back), 2, 4, 20, 40)).isEmpty();
+    // not safe: the safe zone, also farther from home
+    assertThat(CoperturaUk.sosta(List.of(way, back, poor), 2, 4, 46, 40)).contains(back);
+    // nothing safe: never a greater risk
+    assertThat(CoperturaUk.sosta(List.of(way, poor), 2, 4, 46, 40)).isEmpty();
+    assertThat(CoperturaUk.sosta(List.of(way, poor), 2, 4, 80, 40)).contains(poor);
+    // lost anyway: at least toward home
+    assertThat(CoperturaUk.sosta(List.of(way), 2, 4, 100, 40)).contains(way);
+  }
+
+  @Test
   void theTransportsBuiltOverseasLoadAndSailWithTheirCargo() {
     on("sbarco_insieme_r5,trasporti_al_sicuro");
     atWar();
@@ -191,6 +210,7 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
                       });
               return Optional.empty();
             });
+    assertThat(CoperturaUk.caricaLontani(pro, calc(), del)).hasSizeGreaterThanOrEqualTo(4);
     final Set<Unit> kept = CoperturaUk.viaggio(pro, calc(), del, Set.of());
     // the map's own transport loads too
     assertThat(kept).filteredOn(Matches.unitIsLand()).hasSizeGreaterThanOrEqualTo(4);
@@ -199,6 +219,96 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
         .filteredOn(m -> m.getRoute().getStart().equals(from))
         .singleElement()
         .satisfies(m -> assertThat(m.getUnits()).hasSize(6));
+  }
+
+  @Test
+  void theTroopsStayOnLandWhenTheTransportsHaveNoSafeZone() {
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final Territory from = territory("121 Sea Zone");
+    data.performChange(ChangeFactory.addUnits(from, create("transport", 2, uk)));
+    data.performChange(ChangeFactory.addUnits(territory("Quebec"), create("infantry", 5, uk)));
+    for (final Territory z : data.getMap().getNeighbors(from, Matches.territoryIsWater())) {
+      data.performChange(ChangeFactory.addUnits(z, create("battleship", 3, player("Germans"))));
+    }
+    final ProData pro = proData(uk, 3);
+    CoperturaUk.prepara(pro, calc());
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any())).thenReturn(Optional.empty());
+    CoperturaUk.caricaLontani(pro, calc(), del);
+    CoperturaUk.viaggio(pro, calc(), del, Set.of());
+    org.mockito.Mockito.verify(del, org.mockito.Mockito.never())
+        .performMove(
+            org.mockito.ArgumentMatchers.argThat(
+                m -> m.getRoute().getEnd().equals(from) && !m.getUnitsToSeaTransports().isEmpty()));
+  }
+
+  @Test
+  void theyLoadAlsoWhenTheEnemyClosesTheWayHome() {
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final Territory from = territory("121 Sea Zone");
+    data.performChange(ChangeFactory.addUnits(from, create("transport", 2, uk)));
+    data.performChange(ChangeFactory.addUnits(territory("Quebec"), create("infantry", 5, uk)));
+    final Set<Territory> ports = Set.of(territory("109 Sea Zone"), territory("110 Sea Zone"));
+    for (final Territory p : ports) {
+      for (final Territory z : data.getMap().getNeighbors(p, Matches.territoryIsWater())) {
+        if (!ports.contains(z)) {
+          data.performChange(ChangeFactory.addUnits(z, create("destroyer", 1, player("Germans"))));
+        }
+      }
+    }
+    final ProData pro = proData(uk, 3);
+    CoperturaUk.prepara(pro, calc());
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any())).thenReturn(Optional.empty());
+    CoperturaUk.viaggio(pro, calc(), del, Set.of());
+    org.mockito.Mockito.verify(del, org.mockito.Mockito.atLeast(4))
+        .performMove(
+            org.mockito.ArgumentMatchers.argThat(
+                m -> m.getRoute().getEnd().equals(from) && !m.getUnitsToSeaTransports().isEmpty()));
+  }
+
+  @Test
+  void onlyTheTroopsThatFillTheOverseasTransportsWaitThere() {
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    final GamePlayer uk = player("British");
+    for (final String n : List.of("Quebec", "Eastern United States", "Ontario")) {
+      final Territory t = territory(n);
+      data.performChange(
+          ChangeFactory.removeUnits(
+              t, List.copyOf(t.getMatches(Matches.unitIsOwnedBy(uk).and(Matches.unitIsLand())))));
+    }
+    data.performChange(
+        ChangeFactory.addUnits(territory("Eastern United States"), create("infantry", 8, uk)));
+    round(3);
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any())).thenReturn(Optional.empty());
+    // nothing built overseas: nobody leaves the ally's port
+    assertThat(SbarcoUk.postiLontani(data, uk)).isZero();
+    PonteAlleato.alPorto(data, uk, del);
+    org.mockito.Mockito.verify(del, org.mockito.Mockito.never())
+        .performMove(
+            org.mockito.ArgumentMatchers.argThat(
+                m -> m.getRoute().getStart().getName().equals("Eastern United States")));
+    data.performChange(
+        ChangeFactory.addUnits(territory("121 Sea Zone"), create("transport", 2, uk)));
+    final int places = SbarcoUk.postiLontani(data, uk);
+    assertThat(places).isBetween(5, 7);
+    PonteAlleato.alPorto(data, uk, del);
+    org.mockito.Mockito.verify(del, org.mockito.Mockito.atMost(places))
+        .performMove(
+            org.mockito.ArgumentMatchers.argThat(
+                m -> m.getRoute().getStart().getName().equals("Eastern United States")));
+    org.mockito.Mockito.verify(del, org.mockito.Mockito.atLeastOnce())
+        .performMove(
+            org.mockito.ArgumentMatchers.argThat(
+                m -> m.getRoute().getStart().getName().equals("Eastern United States")));
   }
 
   @Test

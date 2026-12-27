@@ -234,6 +234,26 @@ public final class SbarcoUk {
         && TrasportiUsa.acceso(data, player, StrategaInterruttori.TRASPORTI_AL_SICURO);
   }
 
+  /**
+   * TRASPORTI AL SICURO: the troops that fill the empty transports next to the overseas port and
+   * those bought for it this turn, plus the one that stays; 0 when the lever has nothing to do.
+   */
+  static int postiLontani(final GameState data, final GamePlayer player) {
+    if (!alSicuro(data, player)) {
+      return 0;
+    }
+    final java.util.function.Predicate<games.strategy.engine.data.Unit> ship =
+        Matches.unitIsOwnedBy(player).and(Matches.unitIsSeaTransportButNotCombatSeaTransport());
+    int empty = 0;
+    for (final Territory z : ForzaStabile.porti(data, portiLontani())) {
+      empty += (int) z.getMatches(ship).stream().filter(u -> !u.isTransporting(z)).count();
+    }
+    final boolean safe = portoSicuro(data, player).isPresent();
+    // one alone is the map's own transport
+    final int ships = (safe || empty > 1 ? empty : 0) + (safe ? player.getMatches(ship).size() : 0);
+    return ships == 0 ? 0 : 2 * ships + 1;
+  }
+
   /** The overseas ports of the orders. */
   static List<String> portiLontani() {
     return Config.get().acquisti().values().stream()

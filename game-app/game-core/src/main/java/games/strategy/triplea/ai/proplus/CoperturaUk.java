@@ -289,6 +289,37 @@ final class CoperturaUk {
   }
 
   /**
+   * Where the loaded transports go (pure): the stop on the way if it is safe; else they wait where
+   * they are, if safe; else the least risky zone in reach that is safe, also away from home; with
+   * nothing safe the stop on the way, but never for a greater risk than staying. Empty: they stay.
+   */
+  static Optional<Tappa> sosta(
+      final List<Tappa> all,
+      final int movimento,
+      final int adesso,
+      final double fermi,
+      final double soglia) {
+    final Optional<Tappa> way = tappa(all, movimento, adesso);
+    if (way.filter(x -> x.rischio() <= soglia).isPresent()) {
+      return way;
+    }
+    if (fermi <= soglia) {
+      return Optional.empty();
+    }
+    final Optional<Tappa> safest =
+        all.stream()
+            .filter(x -> x.rischio() < fermi)
+            .min(
+                java.util.Comparator.comparingDouble(Tappa::rischio)
+                    .thenComparingInt(Tappa::passi)
+                    .thenComparing(x -> x.zona().getName()));
+    if (safest.filter(x -> x.rischio() <= soglia).isPresent()) {
+      return safest;
+    }
+    return way.filter(x -> x.rischio() <= fermi).or(() -> safest);
+  }
+
+  /**
    * TRASPORTI AL SICURO (27/12, Matteo), the non-combat move: the transports too far to be home
    * this turn (built in the overseas port) load the troops next to them and start at once, all to
    * the same stop. Measured before (3 PC games): they waited there without cargo or escort, and in
@@ -315,7 +346,8 @@ final class CoperturaUk {
       final java.util.function.Predicate<Territory> free = SbarcoConcentrato.libera(player);
       // two turns of sailing with a transport's movement of two
       final Map<Territory, Integer> steps =
-          SbarcoConcentrato.distanze(data, List.of(home.get()), MASSIMO_VIAGGIO, free);
+          // enemy ships around home close the way, not the loading and the first half
+          SbarcoConcentrato.distanze(data, List.of(home.get()), MASSIMO_VIAGGIO, z -> true);
       // only those of the overseas port, on the first half of the way
       final Set<Territory> region =
           SbarcoConcentrato.distanze(
@@ -341,7 +373,10 @@ final class CoperturaUk {
         if (moves <= 0 || steps.get(from) <= moves) {
           continue;
         }
-        final int loaded = carica(data, player, del, ships, from, out);
+        if (salvi(proData, calc, from, ships)) {
+          carica(data, player, del, ships, from, out);
+        }
+        final int loaded = ships.stream().mapToInt(u -> u.getTransporting(from).size()).sum();
         final Map<Territory, Integer> reach =
             SbarcoConcentrato.distanze(data, List.of(from), moves, free);
         final Set<Territory> zones = new LinkedHashSet<>(reach.keySet());
@@ -353,9 +388,7 @@ final class CoperturaUk {
                 .toList();
         final double still = risk.getOrDefault(from, 100.0);
         final double limit = SbarcoUk.Config.get().sogliaRischio();
-        // safe here and nowhere on the way: they wait, loaded
-        final Optional<Tappa> to =
-            tappa(all, moves, steps.get(from)).filter(x -> x.rischio() <= limit || still > limit);
+        final Optional<Tappa> to = sosta(all, moves, steps.get(from), still, limit);
         final List<Unit> moved =
             to.isEmpty()
                 ? List.of()
@@ -395,8 +428,77 @@ final class CoperturaUk {
 
   private static final int PRIMA_META = 2;
 
-  /** The farthest a transport starts from: three turns of sailing. */
-  private static final int MASSIMO_VIAGGIO = 6;
+  /**
+   * TRASPORTI AL SICURO: the empty transports next to the overseas port load the troops there, also
+   * when home is one turn away and {@link #raduna} takes them. One alone is the map's own. Returns
+   * the units loaded; nothing with the switch off. Never throws.
+   */
+  static Set<Unit> caricaLontani(
+      final ProData proData, final ProOddsCalculator calc, final IMoveDelegate del) {
+    final Set<Unit> used = new LinkedHashSet<>();
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    if (!SbarcoUk.alSicuro(data, player) || stato(data, player).isEmpty()) {
+      return used;
+    }
+    try {
+      final Map<Territory, List<Unit>> empty = new LinkedHashMap<>();
+      int n = 0;
+      for (final Territory z : ForzaStabile.porti(data, SbarcoUk.portiLontani())) {
+        final List<Unit> ships =
+            z
+                .getMatches(
+                    Matches.unitIsOwnedBy(player)
+                        .and(Matches.unitIsSeaTransportButNotCombatSeaTransport()))
+                .stream()
+                .filter(
+                    u ->
+                        !u.isTransporting(z)
+                            && u.getUnloaded().isEmpty()
+                            && u.getMovementLeft().signum() > 0)
+                .toList();
+        n += ships.size();
+        empty.put(z, ships);
+      }
+      if (n > 1) {
+        empty.forEach(
+            (z, ships) -> {
+              if (!ships.isEmpty() && salvi(proData, calc, z, ships)) {
+                carica(data, player, del, ships, z, used);
+              }
+            });
+      }
+    } catch (final RuntimeException e) {
+      ProLogger.warn("[Pro+] TRASPORTI AL SICURO, carico: " + e);
+    }
+    return used;
+  }
+
+  /**
+   * Whether loaded transports in {@code from} have a safe zone to end the turn: there, in reach, or
+   * in the home port when it holds with the whole fleet. Otherwise the troops stay on land.
+   */
+  private static boolean salvi(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Territory from,
+      final List<Unit> ships) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    final int moves = ships.stream().mapToInt(u -> u.getMovementLeft().intValue()).min().orElse(0);
+    final Set<Territory> zones =
+        SbarcoConcentrato.distanze(data, List.of(from), moves, SbarcoConcentrato.libera(player))
+            .keySet();
+    final Optional<Stato> home = stato(data, player).filter(Stato::regge);
+    if (home.isPresent() && zones.stream().anyMatch(z -> z.getName().equals(home.get().zona()))) {
+      return true;
+    }
+    final double limit = SbarcoUk.Config.get().sogliaRischio();
+    return Spola.rischi(proData, calc, zones).values().stream().anyMatch(r -> r <= limit);
+  }
+
+  /** The farthest a transport starts from: four turns of sailing. */
+  private static final int MASSIMO_VIAGGIO = 8;
 
   /**
    * The empty ones of {@code ships} load the own troops on the land next to {@code from}, the most

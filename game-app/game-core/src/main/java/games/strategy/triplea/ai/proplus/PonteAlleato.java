@@ -453,26 +453,40 @@ public final class PonteAlleato {
                                                 Matches
                                                     .unitIsSeaTransportButNotCombatSeaTransport()))))
             .toList();
-    // TRASPORTI AL SICURO: they wait where the own transports are built (switch off: none)
+    final List<Territory> ports = withTransports.isEmpty() ? all : withTransports;
+    // TRASPORTI AL SICURO: only the troops that fill the own transports built overseas wait there,
+    // the others go to the ally's ships as before (switch off: none)
+    int places = SbarcoUk.postiLontani(data, uk);
     final List<Territory> own =
-        SbarcoUk.alSicuro(data, uk) && SbarcoUk.turno(data, uk).isPresent()
-            ? SbarcoUk.portiLontani().stream()
+        places <= 0
+            ? List.of()
+            : SbarcoUk.portiLontani().stream()
                 .map(n -> data.getMap().getTerritoryOrNull(n))
                 .filter(p -> p != null && amica(uk, p))
-                .toList()
-            : List.of();
-    final List<Territory> ports =
-        !own.isEmpty() ? own : withTransports.isEmpty() ? all : withTransports;
+                .toList();
+    final Set<Unit> waiting = new LinkedHashSet<>();
+    for (final Territory p : own) {
+      for (final Unit u : p.getMatches(terra(uk))) {
+        if (places > 0) {
+          waiting.add(u);
+          places--;
+        }
+      }
+    }
     final Predicate<Territory> through =
         x -> amica(uk, x) && Matches.territoryIsPassableAndNotRestricted(uk).test(x);
     for (final String n : cfg.america()) {
       final Territory t = data.getMap().getTerritoryOrNull(n);
-      if (t == null || ports.contains(t)) {
+      if (t == null || (ports.contains(t) && (own.isEmpty() || own.contains(t)))) {
         continue;
       }
       for (final Unit u : t.getMatches(terra(uk).and(Matches.unitHasMovementLeft()))) {
+        if (waiting.contains(u)) {
+          continue;
+        }
+        final boolean overseas = places > 0 && !own.isEmpty() && !own.contains(t);
         Route best = null;
-        for (final Territory p : ports) {
+        for (final Territory p : overseas ? own : ports) {
           if (!amica(uk, p)) {
             continue;
           }
@@ -487,6 +501,9 @@ public final class PonteAlleato {
         final int steps = Math.min(best.numberOfSteps(), u.getMovementLeft().intValue());
         if (steps <= 0) {
           continue;
+        }
+        if (overseas) {
+          places--;
         }
         final Route go = new Route(t, best.getSteps().subList(0, steps).toArray(new Territory[0]));
         del.performMove(new MoveDescription(List.of(u), go));
