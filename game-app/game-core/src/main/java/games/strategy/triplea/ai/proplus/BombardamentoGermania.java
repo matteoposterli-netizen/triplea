@@ -501,10 +501,7 @@ public final class BombardamentoGermania {
       Territory base = null;
       double baseWin = 0;
       for (final Territory x : bases) {
-        final LeveItalia.Minaccia m = LeveItalia.minaccia(proData, calc, x);
-        final List<Unit> def =
-            x.getMatches(Matches.isUnitAllied(player).and(Matches.unitIsNotInfrastructure()));
-        final double w = m.vuota() ? 0 : LeveItalia.vittoria(proData, calc, x, m, def);
+        final double w = rischio(proData, calc, x);
         if (w < c.sogliaBase()) {
           base = x;
           baseWin = w;
@@ -530,7 +527,9 @@ public final class BombardamentoGermania {
         final String place = at.getName() + ", mosse " + u.getMovementLeft();
         if (at.isWater() || !landing.test(at)) {
           // BOMBARDIERI PRESTO: back to the base, ready for the next raid
-          if (early && base != null && vola(data, player, u, at, base, del)) {
+          if (early
+              && (base != null && vola(data, player, u, at, base, del)
+                  || atterra(proData, calc, u, at, bases, del))) {
             held.add(u);
             back++;
           } else if (early) {
@@ -606,6 +605,38 @@ public final class BombardamentoGermania {
       ProLogger.warn("[Pro+] ALLEATI FORTI, basi dei bombardieri: " + e);
     }
     return held;
+  }
+
+  /** The best enemy attack's win next turn on {@code x} as it stands. */
+  private static double rischio(
+      final ProData proData, final ProOddsCalculator calc, final Territory x) {
+    final LeveItalia.Minaccia m = LeveItalia.minaccia(proData, calc, x);
+    final List<Unit> def =
+        x.getMatches(
+            Matches.isUnitAllied(proData.getPlayer()).and(Matches.unitIsNotInfrastructure()));
+    return m.vuota() ? 0 : LeveItalia.vittoria(proData, calc, x, m, def);
+  }
+
+  /** After a raid, the base too far: the first other safe base the bomber still reaches. */
+  private static boolean atterra(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Unit u,
+      final Territory at,
+      final List<Territory> bases,
+      final IMoveDelegate del) {
+    final GameState data = proData.getData();
+    final int left = u.getMovementLeft().intValue();
+    for (final Territory x : bases) {
+      final int d = data.getMap().getDistance(at, x);
+      if (d >= 1
+          && d <= left
+          && rischio(proData, calc, x) < LeveAlleatiForti.Config.get().sogliaBase()
+          && vola(data, proData.getPlayer(), u, at, x, del)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** BOMBARDIERI PRESTO, before the war: the bombers wait at the nation's factory of the data. */

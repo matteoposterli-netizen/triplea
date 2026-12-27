@@ -21,8 +21,8 @@ import javax.annotation.Nullable;
  * {@value #RESOURCE}; only with {@link BombardamentoGermania} on. Each nation of the data owns a
  * number of bombers that grows with the round and buys the missing ones before anything else; they
  * stay out of Hard's attacks from the first round, wait at the factory until the war, then fly to
- * the base near the targets and raid from the data's round. The transports bought in the first
- * rounds are capped: the rest goes in troops.
+ * the base near the targets and raid from the data's round. The data can cap the transports bought
+ * in the first rounds (no cap today).
  */
 final class BombardieriPresto {
   private BombardieriPresto() {}

@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -219,9 +220,17 @@ public final class AvanzataMassa {
         bases.add(t);
       }
     }
+    // BOMBARDIERI PRESTO: the bombers are for the factories (switch off: none kept out)
+    final Set<Unit> raiders =
+        BombardieriPresto.attiva(data, player)
+            ? new HashSet<>(
+                BombardamentoGermania.proprie(
+                    data, player, LeveAlleatiForti.Config.get().bombTipo()))
+            : Set.of();
     for (final Territory from : bases) {
       for (final Unit u : from.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsAir()))) {
         if (busy.contains(u.getId().toString())
+            || raiders.contains(u)
             || u.getUnitAttachment().getAttack(player) <= 0
             || u.getWasInCombat()) {
           continue;
