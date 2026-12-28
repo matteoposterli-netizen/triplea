@@ -3,6 +3,7 @@ package games.strategy.triplea.ai.proplus;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import games.strategy.engine.data.GameData;
@@ -338,7 +339,7 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
     SbarcoConcentrato.muovi(data, uk, del, List.of(ship), territory("109 Sea Zone"));
     final var sent =
         org.mockito.ArgumentCaptor.forClass(games.strategy.engine.data.MoveDescription.class);
-    org.mockito.Mockito.verify(del).performMove(sent.capture());
+    verify(del).performMove(sent.capture());
     assertThat(sent.getValue().getUnits()).containsExactly(ship);
   }
 
