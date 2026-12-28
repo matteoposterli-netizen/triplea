@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
@@ -316,6 +317,43 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
         ChangeFactory.addUnits(territory("91 Sea Zone"), create("transport", 5, usa)));
     assertThat(CoperturaUk.flottaAlleata(data, uk)).contains(fleet);
     assertThat(CoperturaUk.flottaAlleata(data, usa)).isEmpty();
+  }
+
+  @Test
+  void theTurnBeforeTheLandingTheConvoyWaitsWhereItReachesTheBeachesOfTheAlliedFleet() {
+    final Territory dead = territory("116 Sea Zone");
+    final Territory near = territory("108 Sea Zone");
+    final Territory other = territory("118 Sea Zone");
+    final Territory fleet = territory("104 Sea Zone");
+    final var stay = new CoperturaUk.Tappa(dead, 0, 3);
+    final var good = new CoperturaUk.Tappa(near, 10, 2);
+    final var safer = new CoperturaUk.Tappa(other, 0, 3);
+    final var joined = new CoperturaUk.Tappa(fleet, 20, 3);
+    // the most beaches, then the fleet, then the least risk; never above the limit
+    assertThat(CoperturaUk.pronta(List.of(stay, good, safer), Map.of(near, 3, other, 1), fleet, 40))
+        .contains(good);
+    assertThat(
+            CoperturaUk.pronta(
+                List.of(good, safer, joined), Map.of(near, 2, other, 2, fleet, 2), fleet, 40))
+        .contains(joined);
+    assertThat(CoperturaUk.pronta(List.of(good, safer), Map.of(near, 2, other, 2), fleet, 40))
+        .contains(safer);
+    assertThat(CoperturaUk.pronta(List.of(good), Map.of(near, 2), fleet, 5)).isEmpty();
+    assertThat(CoperturaUk.pronta(List.of(stay), Map.of(near, 2), fleet, 40)).isEmpty();
+
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    for (final String n : List.of("Normandy Bordeaux", "Holland Belgium")) {
+      data.performChange(ChangeFactory.changeOwner(territory(n), player("Germans")));
+    }
+    final List<Unit> ships = create("transport", 2, uk);
+    data.performChange(ChangeFactory.addUnits(dead, ships));
+    final Territory far = territory("107 Sea Zone");
+    // from 116 and 107 no beach is one turn away: the convoys that stopped there did not land
+    assertThat(CoperturaUk.spiaggeComuni(data, uk, ships, Set.of(dead, far, near, other), fleet))
+        .containsExactlyInAnyOrderEntriesOf(Map.of(near, 2, other, 2));
   }
 
   @Test

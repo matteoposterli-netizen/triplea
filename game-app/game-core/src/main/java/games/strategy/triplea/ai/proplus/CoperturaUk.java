@@ -399,9 +399,26 @@ final class CoperturaUk {
         final Optional<Tappa> alone = sosta(all, moves, steps.get(from), still, limit);
         // 28/12: in 30 games out of 62 they waited overseas until round 4: if they cannot be one
         // turn from home they go to the ally's fleet, which has its escort and lands in round 5
+        final Optional<Territory> ally =
+            loaded > 0 ? flottaAlleata(data, player) : Optional.empty();
+        // 28/12: the turn before the landing home is too far to land with the ally: a zone from
+        // which the beaches of its fleet are one turn away comes first
+        final Map<Territory, Integer> beaches =
+            ally.isPresent() && data.getSequence().getRound() >= SbarcoInsieme.round() - 1
+                ? spiaggeComuni(data, player, ships, zones, ally.get())
+                : Map.of();
+        final Optional<Tappa> ready =
+            pronta(
+                zones.stream()
+                    .filter(steps::containsKey)
+                    .map(z -> new Tappa(z, risk.getOrDefault(z, 100.0), steps.get(z)))
+                    .toList(),
+                beaches,
+                ally.orElse(null),
+                limit);
         final Optional<Territory> fleet =
-            loaded > 0 && alone.filter(x -> x.passi() <= moves).isEmpty()
-                ? flottaAlleata(data, player)
+            ready.isPresent() || alone.filter(x -> x.passi() <= moves).isEmpty()
+                ? ally
                 : Optional.empty();
         final Map<Territory, Integer> toFleet =
             fleet
@@ -419,8 +436,12 @@ final class CoperturaUk {
                 toFleet.containsKey(from) ? toFleet.get(from) + steps.get(from) : Integer.MAX_VALUE,
                 limit);
         final Optional<Tappa> to =
-            joined.map(x -> new Tappa(x.zona(), x.rischio(), steps.get(x.zona()))).or(() -> alone);
-        if (joined.isPresent() || fleet.filter(from::equals).isPresent()) {
+            ready.isPresent()
+                ? ready.filter(x -> !x.zona().equals(from))
+                : joined
+                    .map(x -> new Tappa(x.zona(), x.rischio(), steps.get(x.zona())))
+                    .or(() -> alone);
+        if (ready.isPresent() || joined.isPresent() || fleet.filter(from::equals).isPresent()) {
           ships.forEach(u -> CON_LA_FLOTTA.add(u.getId().toString()));
         }
         final List<Unit> moved =
@@ -445,7 +466,8 @@ final class CoperturaUk {
         fleet.ifPresent(
             z -> {
               row.addProperty("flotta_alleata", z.getName());
-              row.addProperty("verso_la_flotta", joined.isPresent());
+              row.addProperty("verso_la_flotta", ready.isPresent() || joined.isPresent());
+              row.addProperty("a_un_turno_dalle_spiagge", ready.isPresent());
               row.addProperty("passi_dalla_flotta", toFleet.getOrDefault(from, -1));
               final JsonObject seen = new JsonObject();
               zones.forEach(
@@ -454,6 +476,7 @@ final class CoperturaUk {
                     o.addProperty("rischio_pct", AlleatiR5.round1(risk.getOrDefault(x, 100.0)));
                     o.addProperty("passi_flotta", toFleet.getOrDefault(x, -1));
                     o.addProperty("passi_casa", steps.getOrDefault(x, -1));
+                    o.addProperty("spiagge", beaches.getOrDefault(x, 0));
                     seen.add(x.getName(), o);
                   });
               row.add("zone_viste", seen);
@@ -511,6 +534,68 @@ final class CoperturaUk {
             java.util.Comparator.<Territory>comparingInt(z -> -cargo.applyAsInt(z))
                 .thenComparingLong(z -> -z.getUnits().stream().filter(allied).count())
                 .thenComparing(Territory::getName));
+  }
+
+  /**
+   * For each of {@code zones}, how many enemy beaches of the joint landing both the transports from
+   * there and the ally's fleet (from {@code flotta}) reach next turn; the zones with none are left
+   * out.
+   */
+  static Map<Territory, Integer> spiaggeComuni(
+      final GameState data,
+      final GamePlayer player,
+      final List<Unit> transports,
+      final Set<Territory> zones,
+      final Territory flotta) {
+    final SbarcoUk.Config c = SbarcoUk.Config.get();
+    final java.util.function.Predicate<Territory> free = SbarcoConcentrato.libera(player);
+    final Set<Territory> reachable = spiagge(data, player, flotta, c.passiMare(), free);
+    reachable.removeIf(t -> c.escluse().contains(t.getName()));
+    final Map<Territory, Integer> out = new LinkedHashMap<>();
+    for (final Territory z : zones) {
+      final int moves =
+          transports.stream().mapToInt(u -> Portata.movimento(data, u, z)).min().orElse(0);
+      final Set<Territory> own = spiagge(data, player, z, moves, free);
+      own.retainAll(reachable);
+      if (!own.isEmpty()) {
+        out.put(z, own.size());
+      }
+    }
+    return out;
+  }
+
+  /** The enemy coasts next to a zone within {@code moves} of {@code from}. */
+  private static Set<Territory> spiagge(
+      final GameState data,
+      final GamePlayer player,
+      final Territory from,
+      final int moves,
+      final java.util.function.Predicate<Territory> free) {
+    final Set<Territory> out = new LinkedHashSet<>();
+    SbarcoConcentrato.distanze(data, List.of(from), moves, free).keySet().stream()
+        .filter(free)
+        .forEach(z -> out.addAll(data.getMap().getNeighbors(z, Matches.territoryIsLand())));
+    out.removeIf(t -> !player.isAtWar(t.getOwner()));
+    return out;
+  }
+
+  /**
+   * Where the convoy waits for the landing of the next turn (pure): among the safe zones with
+   * beaches in common ({@code spiagge}) the one with the most, then the ally's fleet, then the
+   * least risky. It can be the zone where the convoy already is. Empty: no such zone.
+   */
+  static Optional<Tappa> pronta(
+      final List<Tappa> all,
+      final Map<Territory, Integer> spiagge,
+      @Nullable final Territory flotta,
+      final double soglia) {
+    return all.stream()
+        .filter(x -> x.rischio() <= soglia && spiagge.getOrDefault(x.zona(), 0) > 0)
+        .min(
+            java.util.Comparator.<Tappa>comparingInt(x -> -spiagge.get(x.zona()))
+                .thenComparing(x -> !x.zona().equals(flotta))
+                .thenComparingDouble(Tappa::rischio)
+                .thenComparing(x -> x.zona().getName()));
   }
 
   /**
