@@ -379,6 +379,7 @@ final class CoperturaUk {
         if (moves <= 0 || steps.get(from) <= moves) {
           continue;
         }
+        ships.forEach(u -> CONVOGLIO.add(u.getId().toString()));
         if (salvi(proData, calc, from, ships)) {
           carica(data, player, del, ships, from, out);
         }
@@ -502,6 +503,14 @@ final class CoperturaUk {
   }
 
   private static final int PRIMA_META = 2;
+
+  /** The transports (ids) born overseas that loaded there or sailed from there. */
+  private static final Set<String> CONVOGLIO = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+  /** Whether {@code u} is a transport of the convoy from the overseas port. */
+  static boolean delConvoglio(final Unit u) {
+    return CONVOGLIO.contains(u.getId().toString());
+  }
 
   /** The transports (ids) that left for the ally's fleet. */
   private static final Set<String> CON_LA_FLOTTA =
@@ -647,6 +656,7 @@ final class CoperturaUk {
         empty.forEach(
             (z, ships) -> {
               if (!ships.isEmpty() && salvi(proData, calc, z, ships)) {
+                ships.forEach(u -> CONVOGLIO.add(u.getId().toString()));
                 carica(data, player, del, ships, z, used);
               }
             });

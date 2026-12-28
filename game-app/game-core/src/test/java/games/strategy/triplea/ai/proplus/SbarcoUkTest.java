@@ -320,6 +320,29 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void onlyTheConvoyBornOverseasTakesItsCargoAlong() {
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final Territory from = territory("119 Sea Zone");
+    final Unit ship = create("transport", 1, uk).get(0);
+    final Unit man = create("infantry", 1, uk).get(0);
+    data.performChange(ChangeFactory.addUnits(from, List.of(ship, man)));
+    data.performChange(
+        ChangeFactory.unitPropertyChange(man, ship, Unit.PropertyName.TRANSPORTED_BY));
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any())).thenReturn(Optional.empty());
+    assertThat(CoperturaUk.delConvoglio(ship)).isFalse();
+    // as with the switch off: the engine refuses it and the ship stays with the other rules
+    SbarcoConcentrato.muovi(data, uk, del, List.of(ship), territory("109 Sea Zone"));
+    final var sent =
+        org.mockito.ArgumentCaptor.forClass(games.strategy.engine.data.MoveDescription.class);
+    org.mockito.Mockito.verify(del).performMove(sent.capture());
+    assertThat(sent.getValue().getUnits()).containsExactly(ship);
+  }
+
+  @Test
   void theTurnBeforeTheLandingTheConvoyWaitsWhereItReachesTheBeachesOfTheAlliedFleet() {
     final Territory dead = territory("116 Sea Zone");
     final Territory near = territory("108 Sea Zone");
