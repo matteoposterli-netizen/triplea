@@ -1,17 +1,17 @@
-# Trial games of a lever from the branch 'convoglio-usa-cloud', apart from 'ProPlus Release':
-# its own concurrency group and its own release ('prova-convoglio'), so it neither cancels the run
+# Games of the check of all the levers from the branch 'verifica-leve', apart from 'ProPlus Release':
+# its own concurrency group and its own release ('prova-leve'), so it neither cancels the run
 # of 'proplus' nor touches 'proplus-latest' and 'autoplay-latest'.
 # Starts only with [prova-cloud] in the commit message; the games are in proplus/ci/prova-cloud.json.
-name: ProPlus Prova Cloud
+name: ProPlus Verifica Leve
 on:
   push:
     branches:
-      - convoglio-usa-cloud
+      - verifica-leve
 permissions:
   contents: write
   actions: read
 concurrency:
-  group: proplus-prova-cloud
+  group: proplus-verifica-leve
   cancel-in-progress: false
 jobs:
   prepare:
@@ -86,13 +86,13 @@ jobs:
           pattern: prova-*
           path: partite
           merge-multiple: true
-      - name: Publish release prova-convoglio
+      - name: Publish release prova-leve
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           zip -q -9 -r "partite-${GITHUB_RUN_NUMBER}.zip" partite
-          gh release view prova-convoglio >/dev/null 2>&1 || gh release create prova-convoglio \
-            --target "$GITHUB_SHA" --prerelease --title "Partite di prova: convoglio inglese" \
-            --notes "Partite AI contro AI per la leva trasporti_al_sicuro (spenta in produzione). Non e' la versione da giocare."
-          gh release upload prova-convoglio "partite-${GITHUB_RUN_NUMBER}.zip" --clobber
+          gh release view prova-leve >/dev/null 2>&1 || gh release create prova-leve \
+            --target "$GITHUB_SHA" --prerelease --title "Partite di verifica: tutte le leve in produzione" \
+            --notes "Partite AI contro AI con le due caselle consigliate, registro completo delle mosse. Non e' la versione da giocare."
+          gh release upload prova-leve "partite-${GITHUB_RUN_NUMBER}.zip" --clobber

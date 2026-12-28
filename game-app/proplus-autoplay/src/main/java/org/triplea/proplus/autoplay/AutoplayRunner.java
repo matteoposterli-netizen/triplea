@@ -148,6 +148,7 @@ public final class AutoplayRunner {
                   }
                 }));
     write(gameName, monitor, "in corso", false, false);
+    final RegistroMosse mosse = new RegistroMosse(data, output);
 
     final long limit = options.minuti() * 60_000L;
     String status = "completata";
@@ -179,6 +180,7 @@ public final class AutoplayRunner {
         tempi.step(
             stepNation, stepRound, step.getName(), (System.nanoTime() - stepStart) / 1_000_000);
         monitor.afterStep();
+        mosse.step(stepRound, step.getName(), stepNation);
         if (monitor.currentRound() != round) {
           round = monitor.currentRound();
           log.info("AUTOPLAY round {} after {} s", round, seconds());
@@ -212,6 +214,7 @@ public final class AutoplayRunner {
       monitor.snapshotPartialRound();
     }
     finished = true;
+    mosse.close();
     write(gameName, monitor, status, true, game.isGameOver());
     log.info("AUTOPLAY done in {} s: {}", seconds(), status);
     try {
