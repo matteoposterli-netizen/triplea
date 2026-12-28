@@ -79,11 +79,11 @@ class ScortaBombardieriTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyWithTheRaids() {
+  void offByDefaultInTheAlliesBoxAndOnlyWithTheRaids() {
     final StrategaInterruttori s = StrategaInterruttori.SCORTA_BOMBARDIERI;
     assertThat(s.predefinito()).isFalse();
     assertThat(StrategaInterruttori.of(s.id())).contains(s);
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(s);
     on(RAIDS);
     assertThat(ScortaBombardieri.attiva(data, british)).isFalse();

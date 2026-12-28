@@ -247,7 +247,9 @@ public enum StrategaInterruttori {
   EGITTO_LEGGERO("egitto_leggero", false),
   /** 27/12 (Matteo): no transports at home in a port that does not hold ({@link SbarcoUk}); off. */
   TRASPORTI_AL_SICURO("trasporti_al_sicuro", false),
-  /** 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); off. */
+  /**
+   * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
+   */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);
 
   public static final String KEY = "Pro+ stratega llm spento: ";

@@ -28,9 +28,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 
 /**
- * SCORTA BOMBARDIERI (27/12, Matteo), switch {@code scorta_bombardieri}, off, in no box; only with
- * {@link BombardamentoGermania} on. It buys nothing: it makes the fighters the nation has available
- * for the raids.
+ * SCORTA BOMBARDIERI (27/12, Matteo), switch {@code scorta_bombardieri}, in the Allies box (28/12);
+ * only with {@link BombardamentoGermania} on. It buys nothing: it makes the fighters the nation has
+ * available for the raids.
  *
  * <ol>
  *   <li><b>Non-combat move</b> ({@link #basi}): the free fighters land on the safe allied land from

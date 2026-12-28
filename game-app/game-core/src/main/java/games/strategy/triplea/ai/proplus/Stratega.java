@@ -178,7 +178,8 @@ public final class Stratega {
    * scramble_difesa} (23/12, Matteo: it corrects a computing error; 900 games: wins 21% vs 20%, no
    * effect) + the seven levers of the US and British landing (26/12, Matteo: 30 games with all
    * seven vs 80 with the first five: joint landing by R5 60% vs 5%, US+UK units in the west at R8
-   * 30 vs 19, Allied wins 30% vs 23%, not significant) + {@code rinforza_teste} (27/12, Matteo).
+   * 30 vs 19, Allied wins 30% vs 23%, not significant) + {@code rinforza_teste} (27/12, Matteo) +
+   * {@code scorta_bombardieri} (28/12, Matteo: 50 games, wins 46% vs 28%, error 19 points).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -209,7 +210,8 @@ public final class Stratega {
           StrategaInterruttori.SBARCO_PRESTO,
           StrategaInterruttori.SBARCO_INSIEME_R5,
           StrategaInterruttori.SCORTA_MINACCIA_USA,
-          StrategaInterruttori.RINFORZA_TESTE);
+          StrategaInterruttori.RINFORZA_TESTE,
+          StrategaInterruttori.SCORTA_BOMBARDIERI);
 
   /** 26/12 (Matteo): the levers of the US and British landing, all in the Allies box. */
   static final List<StrategaInterruttori> SBARCO_USA_UK =
@@ -221,7 +223,8 @@ public final class Stratega {
           StrategaInterruttori.SBARCO_PRESTO,
           StrategaInterruttori.SBARCO_INSIEME_R5,
           StrategaInterruttori.SCORTA_MINACCIA_USA,
-          StrategaInterruttori.RINFORZA_TESTE);
+          StrategaInterruttori.RINFORZA_TESTE,
+          StrategaInterruttori.SCORTA_BOMBARDIERI);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
