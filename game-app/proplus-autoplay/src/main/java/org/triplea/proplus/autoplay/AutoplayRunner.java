@@ -294,6 +294,12 @@ public final class AutoplayRunner {
         data.getProperties(), options.budgetOperazioni());
     // step P14: switches turned on for "Pro+ (Europe 1940)" on top of the boxes (aerei_corretti)
     for (final String alliance : monitor.alliances().keySet()) {
+      // 28/12: switches turned off for "Pro+ (Europe 1940)", also those of the boxes (the baseline)
+      if (AutoplayOptions.EUROPA1940.equals(options.tipo(alliance))
+          && !options.strategaSpento(alliance).isEmpty()) {
+        games.strategy.triplea.ai.proplus.StrategaInterruttori.set(
+            data.getProperties(), alliance, options.strategaSpento(alliance));
+      }
       if (AutoplayOptions.EUROPA1940.equals(options.tipo(alliance))
           && !options.strategaAcceso(alliance).isEmpty()) {
         games.strategy.triplea.ai.proplus.StrategaInterruttori.accendi(

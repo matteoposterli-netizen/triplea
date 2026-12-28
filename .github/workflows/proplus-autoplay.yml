@@ -353,17 +353,24 @@ jobs:
                   # SB / SC (27/12, Matteo; SC sceglie prima la fabbrica coperta dalla scorta): produzione (rt, nella casella dal 27/12) + caccia di scorta ai bombardieri; contro R4, stessi semi
                   # U6 / R4 (27/12, Matteo): trasporti inglesi al sicuro con la scorta in Quebec, per primi; R4 = rinforza_teste corretta da sola,
                   # senza bombardieri ne' Egitto; tutte e due contro E3 (e R3 = rinforza_teste vecchia), stessi semi
-                  catena = [("U7", rt + "+scorta_bombardieri+trasporti_al_sicuro", "Trasporti inglesi scortati", nuovi)]
+                  # OG / PR (28/12, Matteo): prova ampia. OG = Alleati consigliati di oggi (solo casella); PR = la stessa
+                  # casella senza le tredici leve del lavoro dal 23/12 (spente). 300 semi nuovi, 600 partite in tre blocchi
+                  largo = range(5700, 6000)
+                  prima = ("Allies=forza_stabile_usa+porto_sicuro_usa+fanteria_carri_usa+trasporti_ritorno_usa"
+                           "+quota_ovest_uk+sbarco_comune+tieni_testa+avanzata_massa+sbarco_presto+sbarco_insieme_r5"
+                           "+scorta_minaccia_usa+rinforza_teste+scorta_bombardieri")
+                  catena = [("OG", "+spola", "Alleati di oggi", largo, ""),
+                            ("PR", "+spola", "Alleati prima del 23/12", largo, prima)]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
                               "decisore": "", "ablazione": "", "operazione": "", "opllm": "",
                               "stratega": "", "budget": "", "tetto": "70",
-                              "spento": "", "regole": "", "acceso": "Axis=" + a + al,
+                              "spento": spento, "regole": "", "acceso": "Axis=" + a + al,
                               "completa": "si", "quota": "", "caselle": "Allies=si,Axis=no",
                               "veloce": "Axis=90", "tenuta": "",
-                              "blocco": 1}
-                             for (c, al, label, semi) in catena
+                              "blocco": 1 + (seed - semi[0]) // 100}
+                             for (c, al, label, semi, spento) in catena
                              for seed in semi]
                   include.sort(key=lambda g: (g["blocco"], g["seme"], g["id"]))
                   print("matrix=" + json.dumps({"include": include}))
