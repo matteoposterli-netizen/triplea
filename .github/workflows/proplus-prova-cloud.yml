@@ -1,0 +1,98 @@
+# Trial games of a lever from the branch 'convoglio-usa-cloud', apart from 'ProPlus Release':
+# its own concurrency group and its own release ('prova-convoglio'), so it neither cancels the run
+# of 'proplus' nor touches 'proplus-latest' and 'autoplay-latest'.
+# Starts only with [prova-cloud] in the commit message; the games are in proplus/ci/prova-cloud.json.
+name: ProPlus Prova Cloud
+on:
+  push:
+    branches:
+      - convoglio-usa-cloud
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: proplus-prova-cloud
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: contains(github.event.head_commit.message, '[prova-cloud]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      gruppi: ${{ steps.g.outputs.gruppi }}
+      paralleli: ${{ steps.g.outputs.paralleli }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build the autoplay runner
+        run: |
+          for i in 1 2 3 4 5; do ./gradlew --no-daemon --version && break; sleep $((i * 20)); done
+          ./gradlew --no-daemon :proplus-autoplay:installDist
+      - name: Kit
+        run: |
+          git clone --depth 1 https://github.com/triplea-maps/world_war_ii_europe.git map-repo
+          mkdir -p kit
+          cp map-repo/map/games/ww2eur40_2nd_edition.xml kit/
+          cp -r game-app/proplus-autoplay/build/install/proplus-autoplay kit/runner
+          cp proplus/ci/prova-cloud.json proplus/ci/prova-cloud.py kit/
+      - id: g
+        run: python3 proplus/ci/prova-cloud.py gruppi proplus/ci/prova-cloud.json >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kit-prova-cloud
+          path: kit
+          retention-days: 3
+  play:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJson(needs.prepare.outputs.paralleli) }}
+      matrix:
+        semi: ${{ fromJson(needs.prepare.outputs.gruppi) }}
+    steps:
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/download-artifact@v8
+        with:
+          name: kit-prova-cloud
+          path: kit
+      - name: Play
+        env:
+          SEMI: ${{ matrix.semi }}
+        run: |
+          chmod +x kit/runner/bin/proplus-autoplay
+          python3 kit/prova-cloud.py gioca kit/prova-cloud.json "$SEMI"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: prova-${{ strategy.job-index }}
+          path: partite
+          retention-days: 14
+  publish:
+    needs: [prepare, play]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: prova-*
+          path: partite
+          merge-multiple: true
+      - name: Publish release prova-convoglio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          zip -q -9 -r "partite-${GITHUB_RUN_NUMBER}.zip" partite
+          gh release view prova-convoglio >/dev/null 2>&1 || gh release create prova-convoglio \
+            --target "$GITHUB_SHA" --prerelease --title "Partite di prova: convoglio inglese" \
+            --notes "Partite AI contro AI per la leva trasporti_al_sicuro (spenta in produzione). Non e' la versione da giocare."
+          gh release upload prova-convoglio "partite-${GITHUB_RUN_NUMBER}.zip" --clobber

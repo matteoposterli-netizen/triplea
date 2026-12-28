@@ -438,6 +438,7 @@ final class CoperturaUk {
         row.addProperty("verso", home.get().getName());
         row.addProperty("trasporti", ships.size());
         row.addProperty("scorte", escort.size());
+        row.addProperty("movimento", moves);
         row.addProperty("unita_caricate", loaded);
         row.addProperty("mossi", moved.size());
         row.addProperty("rischio_da_fermi_pct", AlleatiR5.round1(still));
@@ -446,6 +447,16 @@ final class CoperturaUk {
               row.addProperty("flotta_alleata", z.getName());
               row.addProperty("verso_la_flotta", joined.isPresent());
               row.addProperty("passi_dalla_flotta", toFleet.getOrDefault(from, -1));
+              final JsonObject seen = new JsonObject();
+              zones.forEach(
+                  x -> {
+                    final JsonObject o = new JsonObject();
+                    o.addProperty("rischio_pct", AlleatiR5.round1(risk.getOrDefault(x, 100.0)));
+                    o.addProperty("passi_flotta", toFleet.getOrDefault(x, -1));
+                    o.addProperty("passi_casa", steps.getOrDefault(x, -1));
+                    seen.add(x.getName(), o);
+                  });
+              row.add("zone_viste", seen);
             });
         to.ifPresent(
             x -> {
