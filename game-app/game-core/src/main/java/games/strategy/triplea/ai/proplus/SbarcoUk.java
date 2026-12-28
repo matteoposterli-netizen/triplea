@@ -223,7 +223,7 @@ public final class SbarcoUk {
   }
 
   /**
-   * TRASPORTI AL SICURO (27/12, Matteo), switch {@code trasporti_al_sicuro}, off, in no box: the
+   * TRASPORTI AL SICURO (27/12, Matteo), switch {@code trasporti_al_sicuro}, Allies box: the
    * round's overseas port when no port at home holds. The transports are built there or not at all,
    * and its factory is not filled with defenders first. Measured before (280 games): in 165 the
    * transports of round 2 were built at home in a port that does not hold, and in half of them two

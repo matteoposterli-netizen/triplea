@@ -2230,10 +2230,12 @@ public final class SbarcoConcentrato {
       final List<Unit> ships = g.getValue().stream().filter(Matches.unitIsSea()).toList();
       final List<Unit> planes = g.getValue().stream().filter(Matches.unitIsAir()).toList();
       final Set<Unit> sailing = new LinkedHashSet<>(ships);
-      // TRASPORTI AL SICURO: the engine refuses a transport that leaves its cargo (switch off: as
-      // before, the loaded ones stay)
+      // TRASPORTI AL SICURO: the engine refuses a transport that leaves its cargo; only the convoy
+      // born overseas takes it along, the other loaded transports stay as with the switch off
       if (SbarcoUk.alSicuro(data, player)) {
-        ships.forEach(u -> sailing.addAll(u.getTransporting()));
+        ships.stream()
+            .filter(CoperturaUk::delConvoglio)
+            .forEach(u -> sailing.addAll(u.getTransporting()));
       }
       if (!ships.isEmpty()
           && del.performMove(new MoveDescription(List.copyOf(sailing), r.get())).isEmpty()) {

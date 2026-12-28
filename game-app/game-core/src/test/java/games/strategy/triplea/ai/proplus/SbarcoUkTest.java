@@ -3,6 +3,7 @@ package games.strategy.triplea.ai.proplus;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import games.strategy.engine.data.GameData;
@@ -24,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
@@ -286,6 +288,96 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
         .performMove(
             org.mockito.ArgumentMatchers.argThat(
                 m -> m.getRoute().getEnd().equals(from) && !m.getUnitsToSeaTransports().isEmpty()));
+  }
+
+  @Test
+  void withTheWayHomeClosedTheConvoyGoesToTheAlliedFleet() {
+    final var near = new CoperturaUk.Tappa(territory("106 Sea Zone"), 20, 5);
+    final var risky = new CoperturaUk.Tappa(territory("104 Sea Zone"), 80, 3);
+    assertThat(CoperturaUk.versoFlotta(List.of(near, risky), 8, 50)).contains(near);
+    assertThat(CoperturaUk.versoFlotta(List.of(near, risky), 5, 50)).isEmpty();
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final GamePlayer usa = player("Americans");
+    assertThat(CoperturaUk.flottaAlleata(data, uk)).isEmpty();
+    final Territory fleet = territory("101 Sea Zone");
+    final List<Unit> ships = create("transport", 2, usa);
+    final List<Unit> men = create("infantry", 2, usa);
+    data.performChange(ChangeFactory.addUnits(fleet, ships));
+    data.performChange(ChangeFactory.addUnits(fleet, men));
+    for (int i = 0; i < 2; i++) {
+      data.performChange(
+          ChangeFactory.unitPropertyChange(
+              men.get(i), ships.get(i), Unit.PropertyName.TRANSPORTED_BY));
+    }
+    assertThat(CoperturaUk.flottaAlleata(data, uk)).contains(fleet);
+    // empty transports count only when no ally has loaded ones
+    data.performChange(
+        ChangeFactory.addUnits(territory("91 Sea Zone"), create("transport", 5, usa)));
+    assertThat(CoperturaUk.flottaAlleata(data, uk)).contains(fleet);
+    assertThat(CoperturaUk.flottaAlleata(data, usa)).isEmpty();
+  }
+
+  @Test
+  void onlyTheConvoyBornOverseasTakesItsCargoAlong() {
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final Territory from = territory("119 Sea Zone");
+    final Unit ship = create("transport", 1, uk).get(0);
+    final Unit man = create("infantry", 1, uk).get(0);
+    data.performChange(ChangeFactory.addUnits(from, List.of(ship, man)));
+    data.performChange(
+        ChangeFactory.unitPropertyChange(man, ship, Unit.PropertyName.TRANSPORTED_BY));
+    final IMoveDelegate del = mock(IMoveDelegate.class);
+    when(del.performMove(any())).thenReturn(Optional.empty());
+    assertThat(CoperturaUk.delConvoglio(ship)).isFalse();
+    // as with the switch off: the engine refuses it and the ship stays with the other rules
+    SbarcoConcentrato.muovi(data, uk, del, List.of(ship), territory("109 Sea Zone"));
+    final var sent =
+        org.mockito.ArgumentCaptor.forClass(games.strategy.engine.data.MoveDescription.class);
+    verify(del).performMove(sent.capture());
+    assertThat(sent.getValue().getUnits()).containsExactly(ship);
+  }
+
+  @Test
+  void theTurnBeforeTheLandingTheConvoyWaitsWhereItReachesTheBeachesOfTheAlliedFleet() {
+    final Territory dead = territory("116 Sea Zone");
+    final Territory near = territory("108 Sea Zone");
+    final Territory other = territory("118 Sea Zone");
+    final Territory fleet = territory("104 Sea Zone");
+    final var stay = new CoperturaUk.Tappa(dead, 0, 3);
+    final var good = new CoperturaUk.Tappa(near, 10, 2);
+    final var safer = new CoperturaUk.Tappa(other, 0, 3);
+    final var joined = new CoperturaUk.Tappa(fleet, 20, 3);
+    // the most beaches, then the fleet, then the least risk; never above the limit
+    assertThat(CoperturaUk.pronta(List.of(stay, good, safer), Map.of(near, 3, other, 1), fleet, 40))
+        .contains(good);
+    assertThat(
+            CoperturaUk.pronta(
+                List.of(good, safer, joined), Map.of(near, 2, other, 2, fleet, 2), fleet, 40))
+        .contains(joined);
+    assertThat(CoperturaUk.pronta(List.of(good, safer), Map.of(near, 2, other, 2), fleet, 40))
+        .contains(safer);
+    assertThat(CoperturaUk.pronta(List.of(good), Map.of(near, 2), fleet, 5)).isEmpty();
+    assertThat(CoperturaUk.pronta(List.of(stay), Map.of(near, 2), fleet, 40)).isEmpty();
+
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    for (final String n : List.of("Normandy Bordeaux", "Holland Belgium")) {
+      data.performChange(ChangeFactory.changeOwner(territory(n), player("Germans")));
+    }
+    final List<Unit> ships = create("transport", 2, uk);
+    data.performChange(ChangeFactory.addUnits(dead, ships));
+    final Territory far = territory("107 Sea Zone");
+    // from 116 and 107 no beach is one turn away: the convoys that stopped there did not land
+    assertThat(CoperturaUk.spiaggeComuni(data, uk, ships, Set.of(dead, far, near, other), fleet))
+        .containsExactlyInAnyOrderEntriesOf(Map.of(near, 2, other, 2));
   }
 
   @Test
