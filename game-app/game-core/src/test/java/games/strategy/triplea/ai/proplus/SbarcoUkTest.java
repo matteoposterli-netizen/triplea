@@ -289,6 +289,36 @@ class SbarcoUkTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void withTheWayHomeClosedTheConvoyGoesToTheAlliedFleet() {
+    final var near = new CoperturaUk.Tappa(territory("106 Sea Zone"), 20, 5);
+    final var risky = new CoperturaUk.Tappa(territory("104 Sea Zone"), 80, 3);
+    assertThat(CoperturaUk.versoFlotta(List.of(near, risky), 8, 50)).contains(near);
+    assertThat(CoperturaUk.versoFlotta(List.of(near, risky), 5, 50)).isEmpty();
+    on("sbarco_insieme_r5,trasporti_al_sicuro");
+    atWar();
+    clearAxis();
+    final GamePlayer uk = player("British");
+    final GamePlayer usa = player("Americans");
+    assertThat(CoperturaUk.flottaAlleata(data, uk)).isEmpty();
+    final Territory fleet = territory("101 Sea Zone");
+    final List<Unit> ships = create("transport", 2, usa);
+    final List<Unit> men = create("infantry", 2, usa);
+    data.performChange(ChangeFactory.addUnits(fleet, ships));
+    data.performChange(ChangeFactory.addUnits(fleet, men));
+    for (int i = 0; i < 2; i++) {
+      data.performChange(
+          ChangeFactory.unitPropertyChange(
+              men.get(i), ships.get(i), Unit.PropertyName.TRANSPORTED_BY));
+    }
+    assertThat(CoperturaUk.flottaAlleata(data, uk)).contains(fleet);
+    // empty transports count only when no ally has loaded ones
+    data.performChange(
+        ChangeFactory.addUnits(territory("91 Sea Zone"), create("transport", 5, usa)));
+    assertThat(CoperturaUk.flottaAlleata(data, uk)).contains(fleet);
+    assertThat(CoperturaUk.flottaAlleata(data, usa)).isEmpty();
+  }
+
+  @Test
   void theyLoadAlsoWhenTheEnemyClosesTheWayHome() {
     on("sbarco_insieme_r5,trasporti_al_sicuro");
     atWar();

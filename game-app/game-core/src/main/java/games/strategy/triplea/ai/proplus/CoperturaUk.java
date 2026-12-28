@@ -354,9 +354,6 @@ final class CoperturaUk {
                   data, ForzaStabile.porti(data, SbarcoUk.portiLontani()), PRIMA_META, free)
               .keySet();
       for (final Territory from : List.copyOf(steps.keySet())) {
-        if (!region.contains(from)) {
-          continue;
-        }
         final List<Unit> ships =
             from
                 .getMatches(
@@ -364,6 +361,8 @@ final class CoperturaUk {
                         .and(Matches.unitIsSeaTransportButNotCombatSeaTransport()))
                 .stream()
                 .filter(u -> !done.contains(u) && !out.contains(u) && u.getUnloaded().isEmpty())
+                // or already sailing with the ally's fleet
+                .filter(u -> region.contains(from) || CON_LA_FLOTTA.contains(u.getId().toString()))
                 .toList();
         if (ships.isEmpty()) {
           continue;
@@ -387,16 +386,43 @@ final class CoperturaUk {
         final Map<Territory, Integer> reach =
             SbarcoConcentrato.distanze(data, List.of(from), moves, free);
         final Set<Territory> zones = new LinkedHashSet<>(reach.keySet());
-        zones.removeIf(z -> !free.test(z) || !steps.containsKey(z));
+        zones.removeIf(z -> !free.test(z));
         final Map<Territory, Double> risk =
             Spola.rischi(proData, calc, zones, escort.isEmpty() ? List.of() : group);
         final List<Tappa> all =
             zones.stream()
+                .filter(steps::containsKey)
                 .map(z -> new Tappa(z, risk.getOrDefault(z, 100.0), steps.get(z)))
                 .toList();
         final double still = risk.getOrDefault(from, 100.0);
         final double limit = soglia(escort);
-        final Optional<Tappa> to = sosta(all, moves, steps.get(from), still, limit);
+        final Optional<Tappa> alone = sosta(all, moves, steps.get(from), still, limit);
+        // 28/12: in 30 games out of 62 they waited overseas until round 4: if they cannot be one
+        // turn from home they go to the ally's fleet, which has its escort and lands in round 5
+        final Optional<Territory> fleet =
+            loaded > 0 && alone.filter(x -> x.passi() <= moves).isEmpty()
+                ? flottaAlleata(data, player)
+                : Optional.empty();
+        final Map<Territory, Integer> toFleet =
+            fleet
+                .map(z -> SbarcoConcentrato.distanze(data, List.of(z), MASSIMO_VIAGGIO, free))
+                .orElse(Map.of());
+        final Optional<Tappa> joined =
+            versoFlotta(
+                zones.stream()
+                    .filter(z -> toFleet.containsKey(z) && steps.containsKey(z))
+                    .map(
+                        z ->
+                            new Tappa(
+                                z, risk.getOrDefault(z, 100.0), toFleet.get(z) + steps.get(z)))
+                    .toList(),
+                toFleet.containsKey(from) ? toFleet.get(from) + steps.get(from) : Integer.MAX_VALUE,
+                limit);
+        final Optional<Tappa> to =
+            joined.map(x -> new Tappa(x.zona(), x.rischio(), steps.get(x.zona()))).or(() -> alone);
+        if (joined.isPresent() || fleet.filter(from::equals).isPresent()) {
+          ships.forEach(u -> CON_LA_FLOTTA.add(u.getId().toString()));
+        }
         final List<Unit> moved =
             to.isEmpty()
                 ? List.of()
@@ -415,6 +441,12 @@ final class CoperturaUk {
         row.addProperty("unita_caricate", loaded);
         row.addProperty("mossi", moved.size());
         row.addProperty("rischio_da_fermi_pct", AlleatiR5.round1(still));
+        fleet.ifPresent(
+            z -> {
+              row.addProperty("flotta_alleata", z.getName());
+              row.addProperty("verso_la_flotta", joined.isPresent());
+              row.addProperty("passi_dalla_flotta", toFleet.getOrDefault(from, -1));
+            });
         to.ifPresent(
             x -> {
               row.addProperty("tappa", x.zona().getName());
@@ -436,6 +468,52 @@ final class CoperturaUk {
   }
 
   private static final int PRIMA_META = 2;
+
+  /** The transports (ids) that left for the ally's fleet. */
+  private static final Set<String> CON_LA_FLOTTA =
+      java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+  /**
+   * The zone with the most loaded transports of an ally (two at least; ties: the most ships, then
+   * the name); before they load, the zone with the most transports.
+   */
+  static Optional<Territory> flottaAlleata(final GameState data, final GamePlayer player) {
+    return flottaAlleata(data, player, true).or(() -> flottaAlleata(data, player, false));
+  }
+
+  private static Optional<Territory> flottaAlleata(
+      final GameState data, final GamePlayer player, final boolean onlyLoaded) {
+    final java.util.function.Predicate<Unit> allied =
+        u -> !u.isOwnedBy(player) && player.isAllied(u.getOwner()) && Matches.unitIsSea().test(u);
+    final java.util.function.ToIntFunction<Territory> cargo =
+        z ->
+            (int)
+                z.getUnits().stream()
+                    .filter(allied)
+                    .filter(Matches.unitIsSeaTransportButNotCombatSeaTransport())
+                    .filter(u -> !onlyLoaded || u.isTransporting())
+                    .count();
+    return data.getMap().getTerritories().stream()
+        .filter(Territory::isWater)
+        .filter(z -> cargo.applyAsInt(z) >= 2)
+        .min(
+            java.util.Comparator.<Territory>comparingInt(z -> -cargo.applyAsInt(z))
+                .thenComparingLong(z -> -z.getUnits().stream().filter(allied).count())
+                .thenComparing(Territory::getName));
+  }
+
+  /**
+   * The stop towards the ally's fleet (pure; {@code passi} = zones to the fleet + zones to home):
+   * the nearest one, then the least risky, only if safe and nearer than now ({@code adesso}).
+   */
+  static Optional<Tappa> versoFlotta(final List<Tappa> all, final int adesso, final double soglia) {
+    return all.stream()
+        .filter(x -> x.rischio() <= soglia && x.passi() < adesso)
+        .min(
+            java.util.Comparator.comparingInt(Tappa::passi)
+                .thenComparingDouble(Tappa::rischio)
+                .thenComparing(x -> x.zona().getName()));
+  }
 
   /**
    * TRASPORTI AL SICURO: the empty transports next to the overseas port load the troops there, also
