@@ -89,7 +89,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 27/12, Matteo: the troops without a new target reinforce a bridgehead that holds
           "rinforza_teste",
           // 28/12, Matteo: the free fighters escort the raids
-          "scorta_bombardieri");
+          "scorta_bombardieri",
+          // 28/12, Matteo: the British transports built overseas sail with the US fleet
+          "trasporti_al_sicuro");
 
   private @TempDir Path profile;
 

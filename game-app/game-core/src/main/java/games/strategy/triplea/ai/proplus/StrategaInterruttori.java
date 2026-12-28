@@ -245,7 +245,10 @@ public enum StrategaInterruttori {
   EGITTO_UK("egitto_uk", false),
   /** 26/12 (Matteo): the base buys only on a threat before the landing ({@link EgittoUk}); off. */
   EGITTO_LEGGERO("egitto_leggero", false),
-  /** 27/12 (Matteo): no transports at home in a port that does not hold ({@link SbarcoUk}); off. */
+  /**
+   * 27/12 (Matteo): no transports at home in a port that does not hold ({@link SbarcoUk}); Allies
+   * box.
+   */
   TRASPORTI_AL_SICURO("trasporti_al_sicuro", false),
   /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
