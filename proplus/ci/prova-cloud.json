@@ -1,8 +1,8 @@
 {
-  "nome": "D2",
-  "semi": [5655, 5678],
-  "per_job": 4,
-  "paralleli": 6,
-  "round": 8,
+  "nome": "CV",
+  "semi": [6000, 6050],
+  "per_job": 3,
+  "paralleli": 17,
+  "round": 60,
   "acceso": "Axis=impegno+assedio+germania_veloce+guerra_russia_r3+riparazioni_misurate+caccia_intercettori+niente_neutrali+spola,Allies=trasporti_al_sicuro"
 }
