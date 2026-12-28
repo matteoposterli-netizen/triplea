@@ -103,6 +103,29 @@ class ScortaBombardieriTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theBombersGoFirstWhereTheFightersCoverThem() {
+    final List<Set<Integer>> both = List.of(Set.of(0, 1), Set.of(0, 1));
+    // the first target is worth more but has too many interceptors
+    assertThat(
+            ScortaBombardieri.ripartisci(
+                both, List.of(Set.of(1), Set.of(0)), new int[] {20, 10}, 5.5, 3))
+        .containsExactly(1, 1);
+    // no room left at the covered one: the second bomber tries the other
+    assertThat(
+            ScortaBombardieri.ripartisci(
+                both, List.of(Set.of(1), Set.of(0)), new int[] {20, 6}, 5.5, 3))
+        .containsExactly(1, 0);
+    // both covered, or none: the usual answer
+    assertThat(
+            ScortaBombardieri.ripartisci(both, List.of(Set.of(0, 1)), new int[] {20, 10}, 5.5, 3))
+        .containsExactly(0, 0);
+    assertThat(
+            ScortaBombardieri.ripartisci(
+                both, List.of(Set.of(), Set.of(0, 1)), new int[] {20, 10}, 5.5, 3))
+        .containsExactly(0, 0);
+  }
+
+  @Test
   void theFightersFlyToTheBaseAndNextTurnAreKeptForTheRaid() {
     on(ON);
     final MoveDelegate del = nonCombat();

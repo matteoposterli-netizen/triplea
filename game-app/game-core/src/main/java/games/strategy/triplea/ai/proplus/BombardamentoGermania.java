@@ -278,12 +278,18 @@ public final class BombardamentoGermania {
           Comparator.comparingInt((Unit u) -> reachOf.get(u).size())
               .thenComparing(u -> u.getId().toString()));
       final int[] capacity = targets.stream().mapToInt(Bersaglio::capacita).toArray();
+      final List<Set<Integer>> reach =
+          bombers.stream().map(reachOf::get).map(s -> (Set<Integer>) s).toList();
+      // SCORTA BOMBARDIERI: first the targets the fighters can cover (switch off: no change)
       final int[] choice =
-          ripartisci(
-              bombers.stream().map(reachOf::get).map(s -> (Set<Integer>) s).toList(),
-              capacity,
-              c.dannoMedio(),
-              c.capacitaMinima());
+          ScortaBombardieri.attiva(data, player)
+              ? ScortaBombardieri.ripartisci(
+                  reach,
+                  ScortaBombardieri.ordine(proData, targets, reach, committed),
+                  capacity,
+                  c.dannoMedio(),
+                  c.capacitaMinima())
+              : ripartisci(reach, capacity, c.dannoMedio(), c.capacitaMinima());
       final JsonArray rows = new JsonArray();
       final Set<Unit> escortsUsed = new HashSet<>(committed);
       for (int t = 0; t < targets.size(); t++) {

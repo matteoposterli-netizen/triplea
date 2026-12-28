@@ -16,6 +16,7 @@ import games.strategy.triplea.ai.pro.util.ProMatches;
 import games.strategy.triplea.ai.pro.util.ProOddsCalculator;
 import games.strategy.triplea.delegate.Matches;
 import games.strategy.triplea.delegate.remote.IMoveDelegate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -35,6 +36,7 @@ import javax.annotation.Nullable;
  *   <li><b>Non-combat move</b> ({@link #basi}): the free fighters land on the safe allied land from
  *       which next turn they reach a target factory and come back, up to the interceptors there.
  *       The fighters a beachhead, the capital or a threatened fleet needs do not move.
+ *   <li>The raids go first to the targets the fighters can cover ({@link #ripartisci}).
  *   <li><b>Combat move</b> ({@link #trattenute}): the fighters that reach a defended target
  *       together with a bomber stay out of the other attacks, up to the interceptors.
  *   <li>After the raid they do not go back to a carrier that is safe without them ({@link
@@ -69,6 +71,70 @@ final class ScortaBombardieri {
   }
 
   // ======================================================================== combat move
+
+  /**
+   * The targets in the order the bombers try them (indexes in {@code b}): first those with no more
+   * interceptors than fighters free to escort there, then those the bombers and the fighters
+   * together outnumber, then the rest.
+   */
+  static List<Set<Integer>> ordine(
+      final ProData proData,
+      final List<BombardamentoGermania.Bersaglio> b,
+      final List<Set<Integer>> reach,
+      final Set<Unit> committed) {
+    final GamePlayer player = proData.getPlayer();
+    final Set<Unit> used = new LinkedHashSet<>(committed);
+    final Set<Integer> covered = new LinkedHashSet<>();
+    final Set<Integer> possible = new LinkedHashSet<>();
+    final Set<Integer> rest = new LinkedHashSet<>();
+    for (int i = 0; i < b.size(); i++) {
+      final int target = i;
+      final Territory t = b.get(i).territorio();
+      final int n = intercettori(player, t);
+      final List<Unit> free =
+          n == 0
+              ? List.of()
+              : BombardamentoMosca.raggiungibili(
+                  proData, player, t, LeveAlleatiForti.Config.get().scortaTipo(), used);
+      if (n <= free.size()) {
+        covered.add(i);
+        used.addAll(free.subList(0, n));
+      } else if (n <= free.size() + reach.stream().filter(s -> s.contains(target)).count()) {
+        possible.add(i);
+      } else {
+        rest.add(i);
+      }
+    }
+    return List.of(covered, possible, rest);
+  }
+
+  /**
+   * The bombers over the targets (pure): the {@code groups} in order, each with the bombers that
+   * found no place in the ones before. Before (50 games) about 4 skipped raids in 10 left the other
+   * factory, without interceptors, alone.
+   */
+  static int[] ripartisci(
+      final List<Set<Integer>> reach,
+      final List<Set<Integer>> groups,
+      final int[] capacity,
+      final double damage,
+      final int minimum) {
+    final int[] out = new int[reach.size()];
+    java.util.Arrays.fill(out, -1);
+    for (final Set<Integer> group : groups) {
+      final List<Set<Integer>> left = new ArrayList<>();
+      for (int i = 0; i < out.length; i++) {
+        final Set<Integer> s = new LinkedHashSet<>(reach.get(i));
+        s.retainAll(out[i] < 0 ? group : Set.of());
+        left.add(s);
+      }
+      final int[] found = BombardamentoGermania.ripartisci(left, capacity, damage, minimum);
+      for (int i = 0; i < out.length; i++) {
+        out[i] = out[i] < 0 ? found[i] : out[i];
+      }
+    }
+    return out;
+  }
 
   /** The fighters kept out of the other attacks. Empty with the switch off. */
   static Set<Unit> trattenute(final ProData proData) {

@@ -349,10 +349,10 @@ jobs:
                   # RT; T3 = R3 + base leggera in Egitto, semi di E3 e R3
                   primi, nuovi = range(5559, 5589), range(5639, 5689)
                   rt = e2 + "+rinforza_teste"
-                  # SB (27/12, Matteo): produzione (rt, nella casella dal 27/12) + caccia di scorta ai bombardieri; contro R4, stessi semi
+                  # SB / SC (27/12, Matteo; SC sceglie prima la fabbrica coperta dalla scorta): produzione (rt, nella casella dal 27/12) + caccia di scorta ai bombardieri; contro R4, stessi semi
                   # U6 / R4 (27/12, Matteo): trasporti inglesi al sicuro con la scorta in Quebec, per primi; R4 = rinforza_teste corretta da sola,
                   # senza bombardieri ne' Egitto; tutte e due contro E3 (e R3 = rinforza_teste vecchia), stessi semi
-                  catena = [("SB", rt + "+scorta_bombardieri", "Caccia di scorta ai bombardieri", nuovi)]
+                  catena = [("SC", rt + "+scorta_bombardieri", "Caccia di scorta ai bombardieri", nuovi)]
                   include = [{"id": f"{c}-europa1940-spolafix-{c}-seme{seed}",
                               "nome": f"Spola corretta {c} ({label}) (seme {seed})",
                               "tipo": "Axis=europa1940,Allies=europa1940", "piano": "", "seme": seed,
