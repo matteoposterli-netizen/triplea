@@ -91,7 +91,10 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 28/12, Matteo: the free fighters escort the raids
           "scorta_bombardieri",
           // 28/12, Matteo: the British transports built overseas sail with the US fleet
-          "trasporti_al_sicuro");
+          "trasporti_al_sicuro",
+          // 29/12, Matteo: Hard's transports leave the garrisons; no advance into a sure retake
+          "guarnigioni_ferme",
+          "avanzata_prudente");
 
   private @TempDir Path profile;
 
