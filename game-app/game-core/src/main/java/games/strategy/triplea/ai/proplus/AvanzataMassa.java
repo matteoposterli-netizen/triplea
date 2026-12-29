@@ -56,6 +56,9 @@ import javax.annotation.Nullable;
  * <p>AVANZATA PRUDENTE (29/12), switch {@code avanzata_prudente}, off, in no box: no advance where
  * the enemy takes the place back almost surely at less than a high price, and only the ally's
  * troops that will really follow count.
+ *
+ * <p>PARTENZA DIFESA (29/12), switch {@code partenza_difesa}, off, in no box: {@link
+ * PartenzaDifesa}.
  */
 public final class AvanzataMassa {
   private AvanzataMassa() {}
@@ -75,7 +78,9 @@ public final class AvanzataMassa {
       int massimo,
       double ripresaCerta,
       double costoCerto,
-      boolean prudente) {
+      boolean prudente,
+      boolean partenzaDifesa,
+      double fattoreScambio) {
 
     private static @Nullable Config cache;
 
@@ -112,11 +117,22 @@ public final class AvanzataMassa {
           v(p, "bersagli_massimi").getAsInt(),
           v(p, "ripresa_quasi_certa").getAsDouble(),
           v(p, "costo_minimo_ripresa_certa_pct").getAsDouble(),
-          false);
+          false,
+          false,
+          v(p, "fattore_scambio").getAsDouble());
     }
 
     /** AVANZATA PRUDENTE: the same numbers with the stricter rule. */
     Config prudenti() {
+      return con(true, partenzaDifesa);
+    }
+
+    /** PARTENZA DIFESA: the same numbers, the places left are guarded. */
+    Config conPartenzaDifesa() {
+      return con(prudente, true);
+    }
+
+    private Config con(final boolean prudent, final boolean guarded) {
       return new Config(
           nazioni,
           sogliaVittoria,
@@ -129,7 +145,9 @@ public final class AvanzataMassa {
           massimo,
           ripresaCerta,
           costoCerto,
-          true);
+          prudent,
+          guarded,
+          fattoreScambio);
     }
 
     private static JsonElement v(final JsonObject o, final String key) {
@@ -146,9 +164,12 @@ public final class AvanzataMassa {
 
   /** The numbers of the turn: with {@code avanzata_prudente} (off, in no box) the stricter rule. */
   static Config config(final GameState data, final GamePlayer player) {
-    final Config c = Config.get();
-    return TrasportiUsa.acceso(data, player, StrategaInterruttori.AVANZATA_PRUDENTE)
-        ? c.prudenti()
+    Config c = Config.get();
+    if (TrasportiUsa.acceso(data, player, StrategaInterruttori.AVANZATA_PRUDENTE)) {
+      c = c.prudenti();
+    }
+    return TrasportiUsa.acceso(data, player, StrategaInterruttori.PARTENZA_DIFESA)
+        ? c.conPartenzaDifesa()
         : c;
   }
 
@@ -317,6 +338,18 @@ public final class AvanzataMassa {
       final ProOddsCalculator calc,
       final Territory t,
       final Collection<Unit> def) {
+    return risposta(proData, calc, t, def, inPortata(proData, calc, t, Set.of()));
+  }
+
+  /** Every enemy unit that reaches {@code t}. */
+  record Portata(List<Unit> attaccanti, List<Unit> bombardamento) {}
+
+  /** What reaches {@code t} in the enemy's turns, without {@code beaten}. */
+  static Portata inPortata(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Territory t,
+      final Set<Unit> beaten) {
     final GamePlayer player = proData.getPlayer();
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
     tm.populateEnemyAttackOptionsOfEveryEnemy(List.of(t), List.of(t));
@@ -327,28 +360,39 @@ public final class AvanzataMassa {
       att.addAll(max.getMaxUnits());
       att.addAll(max.getMaxAmphibUnits());
       // what defends the target now is beaten before
-      att.removeIf(u -> !player.isAtWar(u.getOwner()) || t.getUnits().contains(u));
+      att.removeIf(
+          u -> !player.isAtWar(u.getOwner()) || t.getUnits().contains(u) || beaten.contains(u));
       max.getMaxBombardUnits().stream()
           .filter(u -> player.isAtWar(u.getOwner()))
           .forEach(bombard::add);
     }
+    final List<Unit> attackers = new ArrayList<>(att);
+    attackers.sort(Comparator.comparing(u -> u.getId().toString()));
+    return new Portata(attackers, bombard);
+  }
+
+  static Risposta risposta(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Territory t,
+      final Collection<Unit> def,
+      final Portata reach) {
+    final List<Unit> att = reach.attaccanti();
     if (att.isEmpty()) {
       return new Risposta(0, 100, 0);
     }
     if (def.isEmpty()) {
       return new Risposta(100, 0, att.size());
     }
-    final List<Unit> attackers = new ArrayList<>(att);
-    attackers.sort(Comparator.comparing(u -> u.getId().toString()));
     final ProBattleResult r =
-        calc.calculateBattleResults(proData, t, attackers, new ArrayList<>(def), bombard);
+        calc.calculateBattleResults(proData, t, att, new ArrayList<>(def), reach.bombardamento());
     return new Risposta(
         r.getWinPercentage(),
         TieniTesta.costo(PonteRegnoUnito.tuv(proData, List.copyOf(def)), r.getTuvSwing()),
         att.size());
   }
 
-  private static List<Unit> terra(final Collection<Unit> units) {
+  static List<Unit> terra(final Collection<Unit> units) {
     return units.stream()
         .filter(Matches.unitIsLand().and(Matches.unitIsNotInfrastructure()))
         .toList();
@@ -467,7 +511,7 @@ public final class AvanzataMassa {
   }
 
   /** The fewest of {@code joining} (in order) with which the place holds as with all of them. */
-  private static List<Unit> servono(
+  static List<Unit> servono(
       final ProData proData,
       final ProOddsCalculator calc,
       final Territory t,
@@ -512,6 +556,7 @@ public final class AvanzataMassa {
       return kept;
     }
     st.rete.avanzata.clear();
+    st.rete.guardie.clear();
     try {
       final Config c = config(data, player);
       final Set<Unit> waiting = attese(proData, calc, st, c);
@@ -597,6 +642,21 @@ public final class AvanzataMassa {
             prenota(data, player, t, need);
           }
         }
+        if (c.partenzaDifesa()) {
+          // PARTENZA DIFESA: the places left keep the guard they need (switch off: nothing)
+          final PartenzaDifesa.Esito e =
+              PartenzaDifesa.attacco(
+                  proData, calc, t, all, servono(proData, calc, t, left, joining, r, c), c);
+          o.add("partenze", e.righe());
+          o.addProperty("guardie", all.size() - e.vanno().size());
+          if (!e.parte()) {
+            o.addProperty("esito", "scopre");
+            continue;
+          }
+          all.keySet().retainAll(e.vanno());
+          kept.addAll(e.guardie());
+          e.guardie().forEach(u -> st.rete.guardie.add(u.getId().toString()));
+        }
         chosen = t;
         go = all;
         break;
@@ -650,12 +710,17 @@ public final class AvanzataMassa {
     final Set<Unit> held = new LinkedHashSet<>();
     for (final Territory t : data.getMap().getTerritories()) {
       t.getUnits().stream()
-          .filter(u -> !t.isWater() && st.rete.avanzata.contains(u.getId().toString()))
+          .filter(
+              u ->
+                  !t.isWater()
+                      && (st.rete.avanzata.contains(u.getId().toString())
+                          || st.rete.guardie.contains(u.getId().toString())))
           .forEach(held::add);
     }
     final Map<Territory, Double> values = valori(proData, c);
     final Set<String> busy = new LinkedHashSet<>(st.comuni);
     busy.addAll(st.rete.avanzata);
+    busy.addAll(st.rete.guardie);
     for (final Territory t : conPrenotato(proData, fronti(values, c, c.nazioni()))) {
       final Seguito q = seguito(proData, calc, t, values, busy, c);
       if (q == null) {
@@ -667,6 +732,11 @@ public final class AvanzataMassa {
       final boolean go = q.regge();
       int n = 0;
       if (go) {
+        for (final Unit u : q.guardie()) {
+          held.add(u);
+          busy.add(u.getId().toString());
+          st.rete.guardie.add(u.getId().toString());
+        }
         for (final var e : f.entrySet()) {
           final Optional<String> err =
               del.performMove(new MoveDescription(List.of(e.getKey()), e.getValue()));
@@ -682,6 +752,9 @@ public final class AvanzataMassa {
       final JsonObject row = new JsonObject();
       row.addProperty("territorio", t.getName());
       row.addProperty("unita_in_arrivo", f.size());
+      if (q.partenze() != null) {
+        row.add("partenze", q.partenze());
+      }
       row.addProperty("unita_mosse", n);
       row.addProperty("ripresa_asse_prima", AlleatiR5.round1(alone.ripresa()));
       row.addProperty("ripresa_asse_dopo", AlleatiR5.round1(with.ripresa()));
@@ -751,7 +824,13 @@ public final class AvanzataMassa {
   }
 
   /** The own troops that can join {@code t} and what the enemy's answer becomes. */
-  private record Seguito(Map<Unit, Route> forza, Risposta sola, Risposta insieme, boolean regge) {}
+  private record Seguito(
+      Map<Unit, Route> forza,
+      Risposta sola,
+      Risposta insieme,
+      boolean regge,
+      Set<Unit> guardie,
+      @Nullable JsonArray partenze) {}
 
   /** Null when nobody can join or the force there holds alone. */
   private static @Nullable Seguito seguito(
@@ -781,9 +860,21 @@ public final class AvanzataMassa {
     if (alone.ripresa() <= c.sogliaTenuta()) {
       return null;
     }
+    final List<Unit> there = List.copyOf(def);
     def.addAll(f.keySet());
     final Risposta with = risposta(proData, calc, t, def);
-    return new Seguito(f, alone, with, regge(with.ripresa(), with.costo(), c));
+    final boolean holds = regge(with.ripresa(), with.costo(), c);
+    if (!holds || !c.partenzaDifesa()) {
+      return new Seguito(f, alone, with, holds, Set.of(), null);
+    }
+    // PARTENZA DIFESA: the guard stays, unless the force ahead needs it (switch off: nothing)
+    final PartenzaDifesa.Esito e = PartenzaDifesa.segue(proData, calc, t, there, f, with, c);
+    f.keySet().retainAll(e.vanno());
+    final List<Unit> joined = new ArrayList<>(there);
+    joined.addAll(f.keySet());
+    return f.isEmpty()
+        ? null
+        : new Seguito(f, alone, risposta(proData, calc, t, joined), true, e.guardie(), e.righe());
   }
 
   /**
@@ -815,9 +906,18 @@ public final class AvanzataMassa {
       }
       out.addAll(q.forza().keySet());
       q.forza().keySet().forEach(u -> busy.add(u.getId().toString()));
+      // PARTENZA DIFESA: the guards wait too (switch off: none)
+      for (final Unit u : q.guardie()) {
+        out.add(u);
+        busy.add(u.getId().toString());
+        st.rete.guardie.add(u.getId().toString());
+      }
       final JsonObject row = new JsonObject();
       row.addProperty("territorio", t.getName());
       row.addProperty("unita_tenute", q.forza().size());
+      if (q.partenze() != null) {
+        row.add("partenze", q.partenze());
+      }
       row.addProperty("ripresa_asse_prima", AlleatiR5.round1(q.sola().ripresa()));
       row.addProperty("ripresa_asse_dopo", AlleatiR5.round1(q.insieme().ripresa()));
       IndicazioniP6.registra(

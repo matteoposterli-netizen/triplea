@@ -283,6 +283,9 @@ public final class ReteSbarchi {
     /** AVANZATA IN MASSA: the ids of the units of the turn's mass attack. */
     final Set<String> avanzata = new HashSet<>();
 
+    /** PARTENZA DIFESA: the ids of the guards of the places left this round. */
+    final Set<String> guardie = new HashSet<>();
+
     boolean stallo(final int rounds) {
       return massimo > 0 && senzaCrescita >= rounds;
     }

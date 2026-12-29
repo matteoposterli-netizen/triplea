@@ -261,6 +261,11 @@ public enum StrategaInterruttori {
    */
   AVANZATA_PRUDENTE("avanzata_prudente", false),
   /**
+   * 29/12: the mass advance leaves behind the guard that keeps the place it starts from, unless the
+   * target is worth much more ({@link PartenzaDifesa}); off, in no box.
+   */
+  PARTENZA_DIFESA("partenza_difesa", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);

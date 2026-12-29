@@ -623,7 +623,10 @@ public final class ProPlusTuning implements ProTuning {
    */
   private Set<Unit> guarnigioni(final Set<Unit> held) {
     return held.stream()
-        .filter(u -> p6a.rete.tenuta.contains(u.getId().toString()))
+        .filter(
+            u ->
+                p6a.rete.tenuta.contains(u.getId().toString())
+                    || p6a.rete.guardie.contains(u.getId().toString()))
         .collect(java.util.stream.Collectors.toUnmodifiableSet());
   }
 

@@ -29,6 +29,10 @@
       "valore": 75,
       "perche": "solo con avanzata_prudente: con ripresa >= 90% e costo >= 75% i ripresi USA erano circa il 12%, quindi si puo' andare"
     },
+    "fattore_scambio": {
+      "valore": 2,
+      "perche": "solo con partenza_difesa (29/12, spento): si lascia scoperto un territorio che oggi regge solo se quello preso vale almeno il doppio (Parigi si', Olanda al posto della Normandia no). Scelto, non misurato"
+    },
     "guardia": {
       "valore": 2,
       "perche": "le unita' meno care che restano in ogni territorio lasciato"
