@@ -32,9 +32,9 @@ def gioca(c, semi):
             "--tetto-strategia", "70",
             "--profilo-caselle", c.get("caselle", "Allies=si,Axis=no"),
         ]
-        # without "acceso" the game is exactly the one of the two boxes of the panel
+        # the levers of "acceso" are added to the boxes; without it exactly the panel's game
         if c.get("acceso"):
-            args += ["--stratega-acceso", c["acceso"], "--quota-veloce", "Axis=90"]
+            args += ["--stratega-acceso", c["acceso"]]
         if c["round"] >= 60:
             args += ["--fino-a-vittoria", "si"]
         with open(out + "/partita.log", "wb") as log:

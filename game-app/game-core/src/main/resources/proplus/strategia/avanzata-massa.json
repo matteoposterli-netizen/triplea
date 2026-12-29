@@ -21,6 +21,14 @@
       "valore": 8,
       "perche": "e' una regola per la massa: i gruppi piccoli restano a Hard"
     },
+    "ripresa_quasi_certa": {
+      "valore": 90,
+      "perche": "solo con avanzata_prudente (29/12, spento): da qui in su l'Asse riprende quasi sempre, e serve un costo piu' alto. Su 400 partite: ripresa stimata >= 90% e costo sotto 75%, USA = 34% ripresi entro un round, contro 5% dove la presa regge"
+    },
+    "costo_minimo_ripresa_certa_pct": {
+      "valore": 75,
+      "perche": "solo con avanzata_prudente: con ripresa >= 90% e costo >= 75% i ripresi USA erano circa il 12%, quindi si puo' andare"
+    },
     "guardia": {
       "valore": 2,
       "perche": "le unita' meno care che restano in ogni territorio lasciato"
