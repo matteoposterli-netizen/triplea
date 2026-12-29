@@ -78,7 +78,7 @@ class GuarnigioniFermeTest extends AbstractClientSettingTestCase {
   @Test
   void offByDefaultAndNothingForHard() {
     assertThat(StrategaInterruttori.GUARNIGIONI_FERME.predefinito()).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(StrategaInterruttori.GUARNIGIONI_FERME);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(StrategaInterruttori.GUARNIGIONI_FERME);
     final ProData proData = new ProData(false, ProTuning.DEFAULT);
     assertThat(proData.getTuning().unloadableHeldUnits(proData)).isEmpty();
   }

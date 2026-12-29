@@ -8,5 +8,5 @@
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": "Allies=guarnigioni_ferme+partenza_difesa"
+  "acceso": "Allies=partenza_difesa"
 }

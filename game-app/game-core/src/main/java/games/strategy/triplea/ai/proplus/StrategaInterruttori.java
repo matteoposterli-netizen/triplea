@@ -252,12 +252,12 @@ public enum StrategaInterruttori {
   TRASPORTI_AL_SICURO("trasporti_al_sicuro", false),
   /**
    * 29/12: Hard's transports never load the garrisons {@code tieni_testa} keeps in place ({@code
-   * ProTuning.unloadableHeldUnits}, {@code amphibiousHeldUnits}); off, in no box.
+   * ProTuning.unloadableHeldUnits}, {@code amphibiousHeldUnits}); Allies box.
    */
   GUARNIGIONI_FERME("guarnigioni_ferme", false),
   /**
    * 29/12: the mass advance only where the enemy's retake is not almost sure, counting only the
-   * British that will follow, booked for it ({@link AvanzataMassa}); off, in no box.
+   * British that will follow, booked for it ({@link AvanzataMassa}); Allies box.
    */
   AVANZATA_PRUDENTE("avanzata_prudente", false),
   /**
