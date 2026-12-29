@@ -94,7 +94,11 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           "trasporti_al_sicuro",
           // 29/12, Matteo: Hard's transports leave the garrisons; no advance into a sure retake
           "guarnigioni_ferme",
-          "avanzata_prudente");
+          "avanzata_prudente",
+          // 29/12, Matteo: the advance leaves a guard; the free warships cover the British
+          // transports
+          "partenza_difesa",
+          "scorta_scarico");
 
   private @TempDir Path profile;
 

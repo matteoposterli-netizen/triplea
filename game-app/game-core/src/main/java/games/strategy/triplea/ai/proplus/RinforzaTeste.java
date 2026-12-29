@@ -392,6 +392,12 @@ final class RinforzaTeste {
     return new Viaggi(go, covered);
   }
 
+  /** Kept for the ally's landing, or a guard of a place left this turn (PARTENZA DIFESA). */
+  static boolean tenuta(final Unit u, final SbarcoConcentrato.Stato st) {
+    final String id = u.getId().toString();
+    return st.comuni.contains(id) || st.rete.guardie.contains(id);
+  }
+
   private static List<PonteRegnoUnito.Viaggio> liberi(
       @Nullable final List<PonteRegnoUnito.Viaggio> trips,
       final Set<Unit> busy,
@@ -404,9 +410,7 @@ final class RinforzaTeste {
             v ->
                 !busy.contains(v.trasporto)
                     && !st.comuni.contains(v.trasporto.getId().toString())
-                    && v.carico.stream()
-                        .noneMatch(
-                            u -> busy.contains(u) || st.comuni.contains(u.getId().toString())))
+                    && v.carico.stream().noneMatch(u -> busy.contains(u) || tenuta(u, st)))
         .toList();
   }
 

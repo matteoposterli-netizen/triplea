@@ -160,6 +160,7 @@ public final class RegistroDecisioni {
           "fronte_russo",
           "egitto_uk",
           "aerei_spiaggia",
+          "scorta_scarico",
           "avanzata_massa");
 
   /** The closed list of reason codes. */
@@ -340,6 +341,8 @@ public final class RegistroDecisioni {
           "TIENI_TESTA_NESSUN_RINFORZO",
           // AVANZATA IN MASSA
           "AVANZATA_ATTACCO",
+          "SCORTA_SCARICO",
+          "SCORTA_SCARICO_NESSUNA",
           "AVANZATA_RINUNCIA",
           "AVANZATA_ATTESA",
           "AVANZATA_SEGUE",

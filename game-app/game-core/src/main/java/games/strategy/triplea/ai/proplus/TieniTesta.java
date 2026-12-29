@@ -451,7 +451,10 @@ public final class TieniTesta {
     st.rete.tenuta.clear();
     final Set<Unit> done = new LinkedHashSet<>();
     try {
-      final Piano p = piano(proData, calc, st.comuni, kept);
+      final Set<String> busy = new LinkedHashSet<>(st.comuni);
+      // PARTENZA DIFESA: the guards of the places left stay there (switch off: none)
+      busy.addAll(st.rete.guardie);
+      final Piano p = piano(proData, calc, busy, kept);
       done.addAll(p.guarnigione());
       int ashore = 0;
       for (final var e : p.viaggi().entrySet()) {

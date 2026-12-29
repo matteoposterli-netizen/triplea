@@ -315,7 +315,12 @@ public class ProPlusAi extends ProAi {
     if (nonCombat) {
       playLevers(moveDel, data, player);
     }
+    final java.util.Set<games.strategy.engine.data.Unit> escorts =
+        nonCombat ? reserveUnloadEscorts(data, player) : java.util.Set.of();
     super.move(nonCombat, moveDel, data, player);
+    if (!escorts.isEmpty()) {
+      playUnloadEscorts(moveDel, data, player, escorts);
+    }
     if (nonCombat) {
       playPv1AfterHard(moveDel, data, player);
     } else {
@@ -840,6 +845,59 @@ public class ProPlusAi extends ProAi {
       }
     }
     return held;
+  }
+
+  /** SCORTA SCARICO: the free British warships that wait for the end of Hard's move. */
+  private java.util.Set<games.strategy.engine.data.Unit> reserveUnloadEscorts(
+      final GameData data, final GamePlayer player) {
+    if (!ScortaScarico.attiva(data, player)
+        || !(ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning tuning)) {
+      return java.util.Set.of();
+    }
+    try {
+      initializeData();
+      prepareData(data);
+      attendiCalcolatore(data, player);
+      initializeData();
+      final var ships = ScortaScarico.riserva(getProData(), tuning.heldUnits(getProData()));
+      if (!ships.isEmpty()) {
+        tuning.holdForOperation(data, player, ships);
+      }
+      return ships;
+    } catch (final RuntimeException e) {
+      ProLogger.warn(LOG_PREFIX + "scorta scarico, reserve failed: " + e);
+      return java.util.Set.of();
+    }
+  }
+
+  /** SCORTA SCARICO: the reserve covers the transports, then Hard moves the ships left alone. */
+  private void playUnloadEscorts(
+      final IMoveDelegate moveDel,
+      final GameData data,
+      final GamePlayer player,
+      final java.util.Set<games.strategy.engine.data.Unit> ships) {
+    if (!(ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning tuning)) {
+      return;
+    }
+    java.util.Set<games.strategy.engine.data.Unit> back = ships;
+    try {
+      initializeData();
+      prepareData(data);
+      attendiCalcolatore(data, player);
+      initializeData();
+      back = ScortaScarico.copri(getProData(), getCalc(), moveDel, ships);
+    } catch (final RuntimeException e) {
+      ProLogger.warn(LOG_PREFIX + "scorta scarico failed: " + e);
+    }
+    if (!back.isEmpty()) {
+      final java.util.Set<games.strategy.engine.data.Unit> still = new java.util.LinkedHashSet<>();
+      for (final var t : data.getMap().getTerritories()) {
+        still.addAll(t.getMatches(games.strategy.triplea.delegate.Matches.unitIsOwnedBy(player)));
+      }
+      still.removeAll(back);
+      tuning.hold(data, player, still);
+      super.move(true, moveDel, data, player);
+    }
   }
 
   /** Step PV1, after Hard's non-combat move: the US transports with British cargo sail (C1). */

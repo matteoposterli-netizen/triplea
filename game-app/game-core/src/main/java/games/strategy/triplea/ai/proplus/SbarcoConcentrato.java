@@ -318,11 +318,12 @@ public final class SbarcoConcentrato {
     // load)
     final Map<Unit, Carico> atBase = allaBase(data, player);
     // SBARCO COMUNE: the units kept for the ally's landing are not of this force
-    if (!st.comuni.isEmpty() || !st.rete.tenuta.isEmpty()) {
+    if (!st.comuni.isEmpty() || !st.rete.tenuta.isEmpty() || !st.rete.guardie.isEmpty()) {
       final Predicate<Unit> kept =
           u ->
               st.comuni.contains(u.getId().toString())
-                  || st.rete.tenuta.contains(u.getId().toString());
+                  || st.rete.tenuta.contains(u.getId().toString())
+                  || st.rete.guardie.contains(u.getId().toString());
       loaded.removeIf(kept);
       atBase
           .entrySet()
