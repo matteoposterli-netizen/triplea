@@ -256,6 +256,11 @@ public enum StrategaInterruttori {
    */
   GUARNIGIONI_FERME("guarnigioni_ferme", false),
   /**
+   * 29/12: the mass advance only where the enemy's retake is not almost sure, counting only the
+   * British that will follow, booked for it ({@link AvanzataMassa}); off, in no box.
+   */
+  AVANZATA_PRUDENTE("avanzata_prudente", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);

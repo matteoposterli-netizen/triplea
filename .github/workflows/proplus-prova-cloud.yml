@@ -9,6 +9,7 @@ on:
       - verifica-leve
       - avanzata-prudente
       - guarnigioni-ferme
+      - guarnigioni-e-prudente
 permissions:
   contents: write
   actions: read

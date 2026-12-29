@@ -491,9 +491,14 @@ public final class ReteSbarchi {
     }
     final GamePlayer uk = next.get();
     final List<Unit> out = new ArrayList<>();
+    // AVANZATA PRUDENTE: not those promised to the advance elsewhere (switch off: none)
+    final Set<String> booked = AvanzataMassa.prenotateAltrove(data, player, t);
     for (final Territory x : data.getMap().getNeighbors(t, Matches.territoryIsLand())) {
       if (!x.getOwner().isNull() && player.isAllied(x.getOwner())) {
-        x.getUnits().stream().filter(u -> u.isOwnedBy(uk) && combattente(u)).forEach(out::add);
+        x.getUnits().stream()
+            .filter(u -> u.isOwnedBy(uk) && combattente(u))
+            .filter(u -> !booked.contains(u.getId().toString()))
+            .forEach(out::add);
       }
     }
     final List<Territory> unload =
@@ -521,7 +526,11 @@ public final class ReteSbarchi {
             continue;
           }
           for (final Unit u : b.getUnits()) {
-            if (room > 0 && u.isOwnedBy(uk) && combattente(u) && used.add(u)) {
+            if (room > 0
+                && u.isOwnedBy(uk)
+                && combattente(u)
+                && !booked.contains(u.getId().toString())
+                && used.add(u)) {
               out.add(u);
               room--;
             }
