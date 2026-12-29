@@ -11,6 +11,7 @@ import games.strategy.engine.data.MoveDescription;
 import games.strategy.engine.data.Territory;
 import games.strategy.engine.data.Unit;
 import games.strategy.engine.data.changefactory.ChangeFactory;
+import games.strategy.triplea.ai.proplus.GuarnigioniProva;
 import games.strategy.triplea.ai.proplus.ProPlusAi;
 import games.strategy.triplea.ai.proplus.ProPlusTuning;
 import games.strategy.triplea.ai.proplus.Stratega;
@@ -44,6 +45,7 @@ class GuarnigioniFermeTest extends AbstractClientSettingTestCase {
   private final Territory normandy = data.getMap().getTerritoryOrThrow("Normandy Bordeaux");
   private @TempDir Path profile;
   private Set<Unit> garrison;
+  private boolean declared = true;
 
   @BeforeEach
   void setUp() {
@@ -107,9 +109,22 @@ class GuarnigioniFermeTest extends AbstractClientSettingTestCase {
     final ProData proData = new ProData(false, tuning);
     proData.initializeSimulation(new TestAi(proData), data, british);
     tuning.holdCombat(data, british, garrison);
+    GuarnigioniProva.dichiara(tuning, garrison);
     assertThat(tuning.amphibiousHeldUnits(proData)).isEmpty();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", SWITCH);
     assertThat(tuning.amphibiousHeldUnits(proData)).containsAll(garrison);
+  }
+
+  @Test
+  void switchOnTheUnitsOtherLeversHoldSailAsInProduction() {
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", SWITCH);
+    declared = false;
+    assertThat(leaving()).isNotEmpty();
+    final ProPlusTuning tuning = new ProPlusTuning();
+    final ProData proData = new ProData(false, tuning);
+    proData.initializeSimulation(new TestAi(proData), data, british);
+    tuning.holdCombat(data, british, garrison);
+    assertThat(tuning.amphibiousHeldUnits(proData)).isEmpty();
   }
 
   private List<Unit> leaving() {
@@ -124,6 +139,9 @@ class GuarnigioniFermeTest extends AbstractClientSettingTestCase {
     proData.initializeSimulation(ai, data, british);
     ai.prepareData(data);
     tuning.hold(data, british, garrison);
+    if (declared) {
+      GuarnigioniProva.dichiara(tuning, garrison);
+    }
     final List<Unit> moved = new ArrayList<>();
     final IMoveDelegate recording = mock(IMoveDelegate.class);
     when(recording.performMove(any()))

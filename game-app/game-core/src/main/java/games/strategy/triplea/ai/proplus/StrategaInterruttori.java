@@ -251,7 +251,7 @@ public enum StrategaInterruttori {
    */
   TRASPORTI_AL_SICURO("trasporti_al_sicuro", false),
   /**
-   * 29/12: Hard's transports never load the units a lever keeps in place ({@code
+   * 29/12: Hard's transports never load the garrisons {@code tieni_testa} keeps in place ({@code
    * ProTuning.unloadableHeldUnits}, {@code amphibiousHeldUnits}); off, in no box.
    */
   GUARNIGIONI_FERME("guarnigioni_ferme", false),
