@@ -413,6 +413,14 @@ public interface ProTuning {
   }
 
   /**
+   * Units the non-combat move never loads on a transport (Pro+, GUARNIGIONI FERME: the units held
+   * by {@link #heldUnits}, which the choice of the cargo by territory would take). None by default.
+   */
+  default Set<Unit> unloadableHeldUnits(final ProData proData) {
+    return Set.of();
+  }
+
+  /**
    * Units the combat move must not use: already sent into a battle before it by a hand-written
    * joint operation (Pro+, step PROVA DI VALORE). None by default.
    */

@@ -1,8 +1,12 @@
 {
-  "nome": "CW",
-  "semi": [6051, 6170],
-  "per_job": 3,
+  "nome": "GP",
+  "semi": [
+    7024,
+    7223
+  ],
+  "per_job": 4,
   "paralleli": 20,
   "round": 60,
-  "acceso": "Axis=impegno+assedio+germania_veloce+guerra_russia_r3+riparazioni_misurate+caccia_intercettori+niente_neutrali+spola,Allies=trasporti_al_sicuro"
+  "caselle": "Allies=si,Axis=si",
+  "acceso": "Allies=guarnigioni_ferme+avanzata_prudente"
 }

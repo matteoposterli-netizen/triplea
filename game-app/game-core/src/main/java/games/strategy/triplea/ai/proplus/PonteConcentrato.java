@@ -332,7 +332,8 @@ public final class PonteConcentrato {
     final List<Territory> ordered = new ArrayList<>(zones);
     ordered.sort(
         Comparator.comparingInt((Territory z) -> risk.get(z)).thenComparing(Territory::getName));
-    final Set<Unit> used = new HashSet<>();
+    // AVANZATA PRUDENTE: not the troops promised to the ally's advance (switch off: none)
+    final Set<Unit> used = new HashSet<>(AvanzataMassa.prenotateDaTenere(data, player, t));
     final List<PonteRegnoUnito.Viaggio> trips = new ArrayList<>();
     final Set<Unit> reached = new LinkedHashSet<>();
     for (final Unit tr : ForzaSbarco.trasporti(data, player)) {

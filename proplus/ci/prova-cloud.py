@@ -1,5 +1,6 @@
 """Games of 'ProPlus Prova Cloud': prova-cloud.json -> groups of seeds, and the games of a group."""
 
+import glob
 import json
 import os
 import subprocess
@@ -29,15 +30,18 @@ def gioca(c, semi):
             "--nome", f"{c['nome']} (seme {seme})",
             "--minuti", "110",
             "--tetto-strategia", "70",
-            "--stratega-acceso", c["acceso"],
-            "--profilo-caselle", "Allies=si,Axis=no",
-            "--quota-veloce", "Axis=90",
+            "--profilo-caselle", c.get("caselle", "Allies=si,Axis=no"),
         ]
+        # the levers of "acceso" are added to the boxes; without it exactly the panel's game
+        if c.get("acceso"):
+            args += ["--stratega-acceso", c["acceso"]]
         if c["round"] >= 60:
             args += ["--fino-a-vittoria", "si"]
         with open(out + "/partita.log", "wb") as log:
             code = subprocess.run(args, stdout=log, stderr=subprocess.STDOUT).returncode
         subprocess.run(["gzip", "-f", out + "/partita.log"], check=False)
+        for ombra in glob.glob(out + "/diario/*/*-ombra-R*.json"):
+            os.remove(ombra)
         print(seme, "uscita", code, flush=True)
         worst = max(worst, code)
     sys.exit(worst)
