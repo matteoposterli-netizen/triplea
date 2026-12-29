@@ -600,18 +600,31 @@ public final class ProPlusTuning implements ProTuning {
   @Override
   public Set<Unit> amphibiousHeldUnits(final ProData proData) {
     final GamePlayer player = proData.getPlayer();
-    return player != null
-            && (SbarcoCoordinato.attivo(proData.getData(), player)
-                || Compiti.attivo(proData.getData(), player)
-                || guarnigioniFerme(proData))
-        ? combatHeldUnits(proData)
-        : java.util.Set.of();
+    if (player == null) {
+      return java.util.Set.of();
+    }
+    if (SbarcoCoordinato.attivo(proData.getData(), player)
+        || Compiti.attivo(proData.getData(), player)) {
+      return combatHeldUnits(proData);
+    }
+    return guarnigioniFerme(proData) ? guarnigioni(combatHeldUnits(proData)) : java.util.Set.of();
   }
 
-  /** GUARNIGIONI FERME: the units held in the non-combat move never board (switch off: none). */
+  /** GUARNIGIONI FERME: the held garrisons never board in the non-combat move (off: none). */
   @Override
   public Set<Unit> unloadableHeldUnits(final ProData proData) {
-    return guarnigioniFerme(proData) ? heldUnits(proData) : java.util.Set.of();
+    return guarnigioniFerme(proData) ? guarnigioni(heldUnits(proData)) : java.util.Set.of();
+  }
+
+  /**
+   * Of the held units, those of the bridgeheads' plan ({@code tieni_testa}). Not the troops other
+   * levers keep waiting for a transport in Africa or Canada: without Hard's transports they stay
+   * idle and Cairo falls more often (200 games, 29/12).
+   */
+  private Set<Unit> guarnigioni(final Set<Unit> held) {
+    return held.stream()
+        .filter(u -> p6a.rete.tenuta.contains(u.getId().toString()))
+        .collect(java.util.stream.Collectors.toUnmodifiableSet());
   }
 
   private static boolean guarnigioniFerme(final ProData proData) {
