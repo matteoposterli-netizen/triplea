@@ -1,12 +1,12 @@
 {
-  "nome": "PD",
+  "nome": "SS",
   "semi": [
-    7436,
-    7635
+    7700,
+    7899
   ],
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": "Allies=partenza_difesa"
+  "acceso": "Allies=scorta_scarico"
 }

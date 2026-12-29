@@ -11,6 +11,7 @@ on:
       - guarnigioni-ferme
       - guarnigioni-e-prudente
       - partenza-difesa
+      - scorta-scarico
 permissions:
   contents: write
   actions: read
@@ -38,7 +39,7 @@ jobs:
           ./gradlew --no-daemon :proplus-autoplay:installDist
       - name: Tests of the levers
         run: |
-          ./gradlew --no-daemon :game-core:test --tests '*PartenzaDifesaTest' --tests '*GuarnigioniFermeTest' --tests '*AvanzataMassaTest' --tests '*PannelloConsigliatiTest' \
+          ./gradlew --no-daemon :game-core:test --tests '*ScortaScaricoTest' --tests '*PartenzaDifesaTest' --tests '*GuarnigioniFermeTest' --tests '*AvanzataMassaTest' --tests '*PannelloConsigliatiTest' \
             --tests '*SbarcoUkTest' --tests '*TieniTestaTest' --tests '*RinforzaTesteTest' --tests '*ReteSbarchiTest'
       - name: Kit
         run: |

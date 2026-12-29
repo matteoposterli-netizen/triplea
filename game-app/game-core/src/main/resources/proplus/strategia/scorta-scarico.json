@@ -1,0 +1,17 @@
+{
+  "descrizione": "Scorta dopo lo scarico (29/12, Matteo). Interruttore scorta_scarico, spento, in nessuna casella. Su 200 partite l'86% dei trasporti inglesi persi dopo uno scarico era quasi senza navi da guerra, spesso con navi libere in portata. Le navi da guerra libere aspettano la fine della mossa di Hard e poi vanno dove la perdita attesa cala di piu'; le altre tornano a Hard.",
+  "nazioni": {
+    "valore": ["British"],
+    "perche": "gli USA perdono meno dell'1% dei trasporti dopo lo sbarco"
+  },
+  "parametri": {
+    "quote_minaccia": {
+      "valore": [1.0, 0.5, 0.25],
+      "perche": "l'Asse non manda mai tutto cio' che arriva in portata: nel 75% dei casi ha attaccato una sola unita'. La perdita attesa e' la media di queste quote"
+    },
+    "guadagno_minimo": {
+      "valore": 3,
+      "perche": "PU: sotto, la differenza e' rumore della stima e le navi restano a Hard"
+    }
+  }
+}

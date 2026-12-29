@@ -8623,3 +8623,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - Qui il costo per il nemico non vale come tenuta: due fanterie costano sempre piu' del 50% di quanto valgono e il posto si perde lo stesso.
 - Le guardie decise non le muove piu' nessuno in quel turno (`ReteSbarchi.Stato.guardie`: ne' Hard, ne' i trasporti, ne' `SbarcoConcentrato`): prima Hard ne spostava 12 su 12 (partita 7434 R8).
 - Prova PD: `--stratega-acceso Allies=partenza_difesa` sopra la nuova produzione, 200 partite, semi 7436-7635, contro GP (stessa produzione senza la regola).
+
+### Step SCORTA SCARICO (2026-12-29, ramo `scorta-scarico` da `partenza-difesa`)
+- Difetto: su 200 partite GP, 1652 trasporti inglesi su 9830 persi nel round dopo lo scarico; 1418 (86%) in zone con meno di 9 PU di scorta e, di questi, 905 con navi inglesi libere in portata. Hard giudica la zona di scarico non tenibile e manda le navi altrove; bastano 1 o 2 aerei per affondare tutto. USA meno dell'1%.
+- Interruttore `scorta_scarico` (SPENTO, in nessuna casella; solo Regno Unito), classe `ScortaScarico`, dati `scorta-scarico.json`: (1) prima del non combattimento di Hard le navi da guerra di superficie libere (no portaerei, no sommergibili) che arrivano a una zona di scarico possibile sono trattenute; (2) dopo Hard, `copri` le manda dove la perdita attesa (media, per il nemico peggiore, del guadagno TUV con tutta, meta' e un quarto della sua forza in portata; scorta compresa) cala di almeno 3 PU; (3) le navi che non servono tornano a Hard con un secondo passaggio di `super.move(true, ...)` in cui tutto il resto e' trattenuto.
+- Registro tipo `scorta_scarico` (`SCORTA_SCARICO`, `SCORTA_SCARICO_NESSUNA`): per zona trasporti, minaccia, perdita attesa prima e dopo, navi.
+- Prova SS: `--stratega-acceso Allies=scorta_scarico`, 200 partite, semi 7700-7899, contro GP.

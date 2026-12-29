@@ -266,6 +266,11 @@ public enum StrategaInterruttori {
    */
   PARTENZA_DIFESA("partenza_difesa", false),
   /**
+   * 29/12 (Matteo): the free warships cover the British transports that unloaded ({@link
+   * ScortaScarico}); off, in no box.
+   */
+  SCORTA_SCARICO("scorta_scarico", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);
