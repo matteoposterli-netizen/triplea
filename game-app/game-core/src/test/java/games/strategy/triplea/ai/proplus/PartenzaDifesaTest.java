@@ -67,10 +67,10 @@ class PartenzaDifesaTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultAndInNoBox() {
+  void offByDefaultAndInTheAlliesBox() {
     final StrategaInterruttori s = StrategaInterruttori.PARTENZA_DIFESA;
     assertThat(s.predefinito()).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "avanzata_massa");
     assertThat(AvanzataMassa.config(data, british)).isEqualTo(AvanzataMassa.Config.get());
     StrategaInterruttori.accendi(data.getProperties(), "Allies", BOTH);

@@ -63,10 +63,10 @@ class ScortaScaricoTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyForTheBritish() {
+  void offByDefaultInTheAlliesBoxAndOnlyForTheBritish() {
     final StrategaInterruttori s = StrategaInterruttori.SCORTA_SCARICO;
     assertThat(s.predefinito()).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(ScortaScarico.attiva(data, british)).isFalse();
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "scorta_scarico");
     assertThat(ScortaScarico.attiva(data, british)).isTrue();

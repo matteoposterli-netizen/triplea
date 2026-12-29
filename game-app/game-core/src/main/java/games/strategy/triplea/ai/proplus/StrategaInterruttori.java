@@ -262,12 +262,12 @@ public enum StrategaInterruttori {
   AVANZATA_PRUDENTE("avanzata_prudente", false),
   /**
    * 29/12: the mass advance leaves behind the guard that keeps the place it starts from, unless the
-   * target is worth much more ({@link PartenzaDifesa}); off, in no box.
+   * target is worth much more ({@link PartenzaDifesa}); in the Allies box.
    */
   PARTENZA_DIFESA("partenza_difesa", false),
   /**
    * 29/12 (Matteo): the free warships cover the British transports that unloaded ({@link
-   * ScortaScarico}); off, in no box.
+   * ScortaScarico}); in the Allies box.
    */
   SCORTA_SCARICO("scorta_scarico", false),
   /**

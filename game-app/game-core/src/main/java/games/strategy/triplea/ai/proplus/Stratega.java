@@ -183,7 +183,10 @@ public final class Stratega {
    * trasporti_al_sicuro} (28/12, Matteo: 120 games vs 300, US+UK units in the west at R6 26.7 vs
    * 21.1 and R7 32.6 vs 27.7, even from R9; Allied wins 41% vs 31%, p 0.06) + {@code
    * guarnigioni_ferme} and {@code avanzata_prudente} (29/12, Matteo: 200 games vs 400, US+UK units
-   * in the west R5-R12 32.7 vs 28.2, Paris free by R12 40% vs 55%, Allied wins 40% vs 39%).
+   * in the west R5-R12 32.7 vs 28.2, Paris free by R12 40% vs 55%, Allied wins 40% vs 39%) + {@code
+   * partenza_difesa} and {@code scorta_scarico} (29/12, Matteo: 200 games each vs 200: places left
+   * and retaken at once 0.52 vs 0.86 per game; British transports lost R5-R12 31 vs 40 PU; Allied
+   * wins 42% and 46% vs 40%, not significant).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -218,7 +221,9 @@ public final class Stratega {
           StrategaInterruttori.SCORTA_BOMBARDIERI,
           StrategaInterruttori.TRASPORTI_AL_SICURO,
           StrategaInterruttori.GUARNIGIONI_FERME,
-          StrategaInterruttori.AVANZATA_PRUDENTE);
+          StrategaInterruttori.AVANZATA_PRUDENTE,
+          StrategaInterruttori.PARTENZA_DIFESA,
+          StrategaInterruttori.SCORTA_SCARICO);
 
   /** 26/12 (Matteo): the levers of the US and British landing, all in the Allies box. */
   static final List<StrategaInterruttori> SBARCO_USA_UK =
@@ -234,7 +239,9 @@ public final class Stratega {
           StrategaInterruttori.SCORTA_BOMBARDIERI,
           StrategaInterruttori.TRASPORTI_AL_SICURO,
           StrategaInterruttori.GUARNIGIONI_FERME,
-          StrategaInterruttori.AVANZATA_PRUDENTE);
+          StrategaInterruttori.AVANZATA_PRUDENTE,
+          StrategaInterruttori.PARTENZA_DIFESA,
+          StrategaInterruttori.SCORTA_SCARICO);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce
