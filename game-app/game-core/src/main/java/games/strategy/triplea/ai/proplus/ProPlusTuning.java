@@ -602,9 +602,22 @@ public final class ProPlusTuning implements ProTuning {
     final GamePlayer player = proData.getPlayer();
     return player != null
             && (SbarcoCoordinato.attivo(proData.getData(), player)
-                || Compiti.attivo(proData.getData(), player))
+                || Compiti.attivo(proData.getData(), player)
+                || guarnigioniFerme(proData))
         ? combatHeldUnits(proData)
         : java.util.Set.of();
+  }
+
+  /** GUARNIGIONI FERME: the units held in the non-combat move never board (switch off: none). */
+  @Override
+  public Set<Unit> unloadableHeldUnits(final ProData proData) {
+    return guarnigioniFerme(proData) ? heldUnits(proData) : java.util.Set.of();
+  }
+
+  private static boolean guarnigioniFerme(final ProData proData) {
+    return proData.getPlayer() != null
+        && TrasportiUsa.acceso(
+            proData.getData(), proData.getPlayer(), StrategaInterruttori.GUARNIGIONI_FERME);
   }
 
   /** Step R2c (B2): a forced attack checked with the units Hard really sends. */

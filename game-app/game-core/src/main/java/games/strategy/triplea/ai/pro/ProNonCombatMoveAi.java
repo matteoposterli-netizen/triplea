@@ -1192,6 +1192,8 @@ class ProNonCombatMoveAi {
               alreadyMovedUnits.addAll(t2.getUnits());
               alreadyMovedUnits.addAll(t2.getTempUnits());
             }
+            // Pro+: units held where they are are never loaded (none for Hard)
+            alreadyMovedUnits.addAll(proData.getTuning().unloadableHeldUnits(proData));
 
             // Find units that haven't moved and can be transported
             boolean addedAmphibUnits = false;
@@ -1526,6 +1528,8 @@ class ProNonCombatMoveAi {
           alreadyMovedUnits.addAll(t.getUnits());
           alreadyMovedUnits.addAll(t.getTempUnits());
         }
+        // Pro+: units held where they are are never loaded (none for Hard)
+        alreadyMovedUnits.addAll(proData.getTuning().unloadableHeldUnits(proData));
 
         // Transport amphib units to best land territory
         ProTerritory maxValueTerritory = null;

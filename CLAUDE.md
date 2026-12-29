@@ -8599,3 +8599,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
   Gli USA hanno 2,5 trasporti in meno al R5 nelle partite esposte: le truppe inglesi del Canada usano navi proprie e il ponte sui trasporti USA (`PonteAlleato`) non serve piu'. Atteso.
   28/12 sera, Matteo: IN PRODUZIONE. `trasporti_al_sicuro` in `Stratega.ALLEATI_CONSIGLIATI` e `SBARCO_USA_UK` (anche i profili salvati con la casella Alleati). Da qui `Allies=si` la comprende: una base senza vuole l'elenco esplicito o `--stratega-spento`. Riferimento della nuova produzione: CW, 41% su 120 partite (il 31% e' senza la leva).
   Aperto: in alcune partite il convoglio non trova una rotta sicura (6097).
+
+### Step GUARNIGIONI FERME (2026-12-29, ramo `guarnigioni-ferme` da `verifica-leve`)
+- Difetto (in produzione): `ProTuning.heldUnits` e `combatHeldUnits` tolgono le unita' dalle mosse di Hard, ma i trasporti scelgono il carico dal territorio (`ProTransportUtils.getUnitsToTransport...`) ed escludono solo le unita' gia' mosse: le guarnigioni di `tieni_testa` partivano via mare. TL, R5-R12: 1,15 unita' a partita nel non combattimento, 1,1 nel combattimento. Riprodotto in `GuarnigioniFermeTest`.
+- Interruttore `guarnigioni_ferme` (SPENTO, in nessuna casella): `ProTuning.unloadableHeldUnits` (default vuoto, Hard identica; due agganci in `ProNonCombatMoveAi`) e `ProPlusTuning.amphibiousHeldUnits` = `combatHeldUnits`. Autoplay: `--profilo-caselle Allies=si,Axis=si --stratega-acceso Allies=guarnigioni_ferme`.
+- Prova GF: 200 partite, semi 6820-7019, contro TL. Accensione: decide Matteo.
+- Prova AP (`avanzata_prudente`, ramo omonimo, PR 4, 200 partite, semi 6610-6809): avanzate a ripresa quasi certa 1003 -> 0, unita' perse dopo le avanzate 31 -> 8 a partita, truppe a ovest uguali, vittorie 39 -> 36,5%, Parigi libera entro R12 55 -> 41%. Resta spenta.

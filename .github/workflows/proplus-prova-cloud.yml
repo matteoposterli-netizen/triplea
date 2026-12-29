@@ -7,6 +7,8 @@ on:
   push:
     branches:
       - verifica-leve
+      - avanzata-prudente
+      - guarnigioni-ferme
 permissions:
   contents: write
   actions: read
@@ -32,6 +34,10 @@ jobs:
         run: |
           for i in 1 2 3 4 5; do ./gradlew --no-daemon --version && break; sleep $((i * 20)); done
           ./gradlew --no-daemon :proplus-autoplay:installDist
+      - name: Tests of the levers
+        run: |
+          ./gradlew --no-daemon :game-core:test --tests '*GuarnigioniFermeTest' --tests '*AvanzataMassaTest' --tests '*PannelloConsigliatiTest' \
+            --tests '*SbarcoUkTest' --tests '*TieniTestaTest' --tests '*RinforzaTesteTest' --tests '*ReteSbarchiTest'
       - name: Kit
         run: |
           git clone --depth 1 https://github.com/triplea-maps/world_war_ii_europe.git map-repo

@@ -1,8 +1,12 @@
 {
-  "nome": "TL",
-  "semi": [6200, 6599],
+  "nome": "GF",
+  "semi": [
+    6820,
+    7019
+  ],
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
-  "caselle": "Allies=si,Axis=si"
+  "caselle": "Allies=si,Axis=si",
+  "acceso": "Allies=guarnigioni_ferme"
 }
