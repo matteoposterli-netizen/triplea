@@ -75,6 +75,16 @@ class RinforzaTesteTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theGuardOfAPlaceLeftDoesNotBoard() {
+    final var state = new SbarcoConcentrato.Stato();
+    final var infantry =
+        data.getUnitTypeList().getUnitTypeOrThrow("infantry").create(2, player("British"));
+    state.rete.guardie.add(infantry.get(0).getId().toString());
+    assertThat(RinforzaTeste.tenuta(infantry.get(0), state)).isTrue();
+    assertThat(RinforzaTeste.tenuta(infantry.get(1), state)).isFalse();
+  }
+
+  @Test
   void aFactoryTakenThisTurnDoesNotProduce() {
     final GamePlayer us = player("Americans");
     final Territory own = data.getMap().getTerritoryOrThrow("Eastern United States");
