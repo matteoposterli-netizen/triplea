@@ -362,7 +362,7 @@ public final class AvanzataMassa {
   }
 
   /** The enemy's answer on {@code t} against {@code def}: retake % and its price %. */
-  record Risposta(double ripresa, double costo, int unita, @Nullable Double solaPiuForte) {
+  record Risposta(double ripresa, double costo, int unita, @Nullable Risposta solaPiuForte) {
     Risposta(final double ripresa, final double costo, final int unita) {
       this(ripresa, costo, unita, null);
     }
@@ -464,7 +464,7 @@ public final class AvanzataMassa {
           reach.ondate(),
           def,
           value,
-          r.getWinPercentage(),
+          new Risposta(r.getWinPercentage(), TieniTesta.costo(value, r.getTuvSwing()), att.size()),
           (w, left) ->
               calc.calculateBattleResults(
                   proData, t, w.attaccanti(), new ArrayList<>(left), w.bombardamento()));
@@ -480,7 +480,7 @@ public final class AvanzataMassa {
       final List<Portata> waves,
       final Collection<Unit> def,
       final double value,
-      final double strongest,
+      final Risposta strongest,
       final BiFunction<Portata, Collection<Unit>, ProBattleResult> battle) {
     double holds = 1;
     double swing = 0;
@@ -737,7 +737,8 @@ public final class AvanzataMassa {
         o.addProperty("unita_asse_in_portata", r.unita());
         o.addProperty("ripresa_asse", AlleatiR5.round1(r.ripresa()));
         if (r.solaPiuForte() != null) {
-          o.addProperty("ripresa_un_nemico", AlleatiR5.round1(r.solaPiuForte()));
+          o.addProperty("ripresa_un_nemico", AlleatiR5.round1(r.solaPiuForte().ripresa()));
+          o.addProperty("costo_un_nemico_pct", AlleatiR5.round1(r.solaPiuForte().costo()));
         }
         o.addProperty("costo_nemico_pct", AlleatiR5.round1(r.costo()));
         if (!avanza(win, r.ripresa(), r.costo(), c)) {

@@ -86,7 +86,7 @@ class StimaDueNemiciTest extends AbstractClientSettingTestCase {
     final AvanzataMassa.Risposta two = answer(both);
     assertThat(two.ripresa()).isGreaterThan(80);
     assertThat(two.unita()).isEqualTo(18);
-    assertThat(two.solaPiuForte()).isLessThan(50);
+    assertThat(two.solaPiuForte().ripresa()).isLessThan(50);
   }
 
   @Test
