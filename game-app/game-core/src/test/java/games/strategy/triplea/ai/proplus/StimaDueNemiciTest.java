@@ -2,8 +2,10 @@ package games.strategy.triplea.ai.proplus;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.google.gson.JsonObject;
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.Route;
 import games.strategy.engine.data.Territory;
 import games.strategy.engine.data.Unit;
 import games.strategy.engine.data.changefactory.ChangeFactory;
@@ -16,7 +18,9 @@ import games.strategy.triplea.odds.calculator.SeededBattleCalculator;
 import games.strategy.triplea.settings.AbstractClientSettingTestCase;
 import games.strategy.triplea.xml.TestMapGameData;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,6 +91,41 @@ class StimaDueNemiciTest extends AbstractClientSettingTestCase {
     assertThat(two.ripresa()).isGreaterThan(80);
     assertThat(two.unita()).isEqualTo(18);
     assertThat(two.solaPiuForte().ripresa()).isLessThan(50);
+  }
+
+  @Test
+  void theSecondEnemyNeverMakesTheAdvanceBolder() {
+    // a weak Italy that throws its units away does not make the German retake dear
+    add("Southern France", 3, italians);
+    add("France", 8, germans);
+    turn(ON);
+    final AvanzataMassa.Portata both = reach();
+    final AvanzataMassa.Risposta one = answer(both.unNemico());
+    final AvanzataMassa.Risposta two = answer(both);
+    assertThat(both.ondate()).hasSize(2);
+    assertThat(two.ripresa()).isGreaterThanOrEqualTo(one.ripresa());
+    assertThat(two.costo()).isLessThanOrEqualTo(one.costo());
+  }
+
+  @Test
+  void aPlaceThatFallsToTwoEnemiesIsNotLeftOpen() {
+    add("Southern France", 9, italians);
+    data.performChange(
+        ChangeFactory.changeOwner(data.getMap().getTerritoryOrNull("Holland Belgium"), germans));
+    add("Holland Belgium", 1, germans);
+    final Territory holland = data.getMap().getTerritoryOrNull("Holland Belgium");
+    turn(ON + ",partenza_difesa");
+    final Map<Unit, Route> force = new LinkedHashMap<>();
+    normandy.getMatches(Matches.unitIsOwnedBy(british)).stream()
+        .limit(7)
+        .forEach(u -> force.put(u, new Route(normandy, holland)));
+    final PartenzaDifesa.Esito e =
+        PartenzaDifesa.attacco(
+            proData, calc, holland, force, List.of(), AvanzataMassa.config(data, british));
+    final JsonObject row = e.righe().get(0).getAsJsonObject();
+    assertThat(row.get("ripresa_prima_due_nemici").getAsDouble()).isGreaterThan(50);
+    assertThat(row.get("ripresa_prima").getAsDouble()).isLessThan(50);
+    assertThat(row.get("esito").getAsString()).isNotEqualTo("non_reggeva");
   }
 
   @Test

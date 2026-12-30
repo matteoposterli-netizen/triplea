@@ -67,7 +67,7 @@ import javax.annotation.Nullable;
  *
  * <p>STIMA DUE NEMICI (30/12), switch {@code stima_due_nemici}, off, in no box: the answer of the
  * enemy ({@link #risposta}) is that of every enemy nation in turn order, each against what the one
- * before has left, not that of the strongest one alone.
+ * before has left, not that of the strongest one alone. It is never bolder than that one.
  */
 public final class AvanzataMassa {
   private AvanzataMassa() {}
@@ -384,6 +384,11 @@ public final class AvanzataMassa {
     Portata(final List<Unit> attaccanti, final List<Unit> bombardamento) {
       this(attaccanti, bombardamento, List.of());
     }
+
+    /** The strongest enemy alone. */
+    Portata unNemico() {
+      return new Portata(attaccanti, bombardamento);
+    }
   }
 
   /** What reaches {@code t} in the enemy's turns, without {@code beaten}. */
@@ -500,7 +505,13 @@ public final class AvanzataMassa {
       holds *= 1 - r.getWinPercentage() / 100;
       left = r.getAverageDefendersRemaining();
     }
-    return new Risposta(100 * (1 - holds), TieniTesta.costo(value, swing), units, strongest);
+    // never bolder than with the strongest enemy alone: the losses of a nation that may not attack
+    // don't make the retake dear
+    return new Risposta(
+        Math.max(100 * (1 - holds), strongest.ripresa()),
+        Math.min(TieniTesta.costo(value, swing), strongest.costo()),
+        units,
+        strongest);
   }
 
   static List<Unit> terra(final Collection<Unit> units) {
