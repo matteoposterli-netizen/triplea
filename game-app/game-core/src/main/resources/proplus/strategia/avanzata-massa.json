@@ -33,6 +33,10 @@
       "valore": 2,
       "perche": "solo con partenza_difesa (29/12, spento): si lascia scoperto un territorio che oggi regge solo se quello preso vale almeno il doppio (Parigi si', Olanda al posto della Normandia no). Scelto, non misurato"
     },
+    "fattore_scambio_basso": {
+      "valore": 1.5,
+      "perche": "solo con scambio_basso (30/12, spento): la Francia del Sud vale 1,5 volte la Normandia ed era sempre scartata, circa 300 volte in 200 partite, anche dove la forza vinceva e reggeva"
+    },
     "guardia": {
       "valore": 2,
       "perche": "le unita' meno care che restano in ogni territorio lasciato"

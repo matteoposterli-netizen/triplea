@@ -1,12 +1,12 @@
 {
-  "nome": "AD",
+  "nome": "SB2",
   "semi": [
-    8310,
-    8509
+    8514,
+    8713
   ],
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": "Allies=attacchi_concentrati"
+  "acceso": "Allies=scambio_basso"
 }

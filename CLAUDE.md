@@ -8643,3 +8643,9 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - Correzione: `cittaChiave` esclude anche le citta' della vittoria. Prova AD: 200 partite, semi 8310-8509, contro DR.
 - ESITO AD (regola corretta, 200 partite, semi 8310-8509, contro DR): VALIDA. 2865 attacchi fermati in 186 partite entro R12, 1 partito lo stesso, 0 verso capitali o citta' della vittoria (i distacchi), 1 scatto prima del R6. Prese piccole R5-R12 USA 2,15 -> 0,71, UK 2,37 -> 1,50; logoramenti USA persi 0,55 -> 0 a partita. AC+AD (400) contro DR a R12: USA a ovest 25,6 -> 30,7, UK 22,1 -> 26,5, Germania a ovest 57,6 -> 61,6, terra italiana 38,6 -> 45,3. Vittorie 104 (AC 100, DR 90 su 200: nel caso). Mosca all'Asse entro R15 50 -> 40%. Partite con 30+ unita' alleate distrutte in un round a ovest 75 -> 95 / 88 su 200. Il blocco in Normandia resta (forza ferma >= 5 round: DR 88, AC 110, AD 87).
 - PRODUZIONE dal 30/12 (scelta di Matteo): `attacchi_concentrati` in `ALLEATI_CONSIGLIATI` e `SBARCO_USA_UK` (35 leve). Nuovo riferimento = AD (104/200, semi 8310-8509).
+
+## Step SCAMBIO BASSO (30/12)
+- Tenuta 65/80% proposta e NON provata: su DR+AD nessun bersaglio scartato da AvanzataMassa ha ripresa tra 50 e 90% (dove e' in bilico passa gia' la clausola di costo). Negli sbarchi (`RETE_RINVIO`) solo 32-42 partite su 200.
+- Blocco in Normandia: viene da `partenza_difesa`. Forza ferma >= 5 round su 200 partite: senza GP 34, SS 38; con PD 88, DR 88, AC 110, AD 87. Esito `scopre` da Normandia a Francia del Sud (valore 1,5 volte) 275 volte in DR, 336 in AD, con ripresa del posto nuovo quasi sempre <= 50%.
+- Leva `scambio_basso`, spenta, in nessuna casella, vale con `avanzata_massa` + `partenza_difesa`: `fattore_scambio_basso` 1,5 al posto di 2. Olanda (0,75) resta fuori.
+- Prova SB2: 200 partite, semi 8514-8713, contro AD (produzione). Locali 8510-8513.

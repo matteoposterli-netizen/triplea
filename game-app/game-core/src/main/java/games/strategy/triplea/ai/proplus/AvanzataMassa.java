@@ -59,6 +59,9 @@ import javax.annotation.Nullable;
  *
  * <p>PARTENZA DIFESA (29/12), switch {@code partenza_difesa}, off, in no box: {@link
  * PartenzaDifesa}.
+ *
+ * <p>SCAMBIO BASSO (30/12), switch {@code scambio_basso}, off, in no box: with {@code
+ * partenza_difesa} the place left open may be worth two thirds of the target, not half.
  */
 public final class AvanzataMassa {
   private AvanzataMassa() {}
@@ -80,7 +83,8 @@ public final class AvanzataMassa {
       double costoCerto,
       boolean prudente,
       boolean partenzaDifesa,
-      double fattoreScambio) {
+      double fattoreScambio,
+      double fattoreScambioBasso) {
 
     private static @Nullable Config cache;
 
@@ -119,20 +123,26 @@ public final class AvanzataMassa {
           v(p, "costo_minimo_ripresa_certa_pct").getAsDouble(),
           false,
           false,
-          v(p, "fattore_scambio").getAsDouble());
+          v(p, "fattore_scambio").getAsDouble(),
+          v(p, "fattore_scambio_basso").getAsDouble());
     }
 
     /** AVANZATA PRUDENTE: the same numbers with the stricter rule. */
     Config prudenti() {
-      return con(true, partenzaDifesa);
+      return con(true, partenzaDifesa, fattoreScambio);
     }
 
     /** PARTENZA DIFESA: the same numbers, the places left are guarded. */
     Config conPartenzaDifesa() {
-      return con(prudente, true);
+      return con(prudente, true, fattoreScambio);
     }
 
-    private Config con(final boolean prudent, final boolean guarded) {
+    /** SCAMBIO BASSO: a place is left open for less. */
+    Config conScambioBasso() {
+      return con(prudente, partenzaDifesa, fattoreScambioBasso);
+    }
+
+    private Config con(final boolean prudent, final boolean guarded, final double trade) {
       return new Config(
           nazioni,
           sogliaVittoria,
@@ -147,7 +157,8 @@ public final class AvanzataMassa {
           costoCerto,
           prudent,
           guarded,
-          fattoreScambio);
+          trade,
+          fattoreScambioBasso);
     }
 
     private static JsonElement v(final JsonObject o, final String key) {
@@ -167,6 +178,9 @@ public final class AvanzataMassa {
     Config c = Config.get();
     if (TrasportiUsa.acceso(data, player, StrategaInterruttori.AVANZATA_PRUDENTE)) {
       c = c.prudenti();
+    }
+    if (TrasportiUsa.acceso(data, player, StrategaInterruttori.SCAMBIO_BASSO)) {
+      c = c.conScambioBasso();
     }
     return TrasportiUsa.acceso(data, player, StrategaInterruttori.PARTENZA_DIFESA)
         ? c.conPartenzaDifesa()

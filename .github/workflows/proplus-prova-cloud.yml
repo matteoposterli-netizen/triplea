@@ -13,6 +13,7 @@ on:
       - partenza-difesa
       - scorta-scarico
       - attacchi-piccoli
+      - scambio-basso
 permissions:
   contents: write
   actions: read

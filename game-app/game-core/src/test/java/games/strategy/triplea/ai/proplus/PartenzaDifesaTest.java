@@ -119,6 +119,24 @@ class PartenzaDifesaTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theLowTradeAcceptsSouthernFranceForNormandyAndNotHolland() {
+    final StrategaInterruttori s = StrategaInterruttori.SCAMBIO_BASSO;
+    assertThat(s.predefinito()).isFalse();
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", BOTH);
+    assertThat(AvanzataMassa.config(data, british).fattoreScambio()).isEqualTo(2);
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", BOTH + ",scambio_basso");
+    final AvanzataMassa.Config c = AvanzataMassa.config(data, british);
+    assertThat(c.fattoreScambio()).isEqualTo(1.5);
+    assertThat(c.partenzaDifesa()).isTrue();
+    final double normandy = PartenzaDifesa.valore(territory("Normandy Bordeaux"));
+    final double south = PartenzaDifesa.valore(territory("Southern France"));
+    final double holland = PartenzaDifesa.valore(territory("Holland Belgium"));
+    assertThat(PartenzaDifesa.conviene(south, normandy, c.fattoreScambio())).isTrue();
+    assertThat(PartenzaDifesa.conviene(holland, normandy, c.fattoreScambio())).isFalse();
+  }
+
+  @Test
   void switchOnTheWholeForceGoesFromAPlaceNobodyCanTakeBack() {
     StrategaInterruttori.accendi(data.getProperties(), "Allies", BOTH);
     final Territory paris = territory("France");

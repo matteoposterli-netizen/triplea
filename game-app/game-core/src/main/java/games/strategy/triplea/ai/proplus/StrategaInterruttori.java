@@ -276,6 +276,11 @@ public enum StrategaInterruttori {
    */
   ATTACCHI_CONCENTRATI("attacchi_concentrati", false),
   /**
+   * 30/12: with {@code partenza_difesa} a place is left open for one worth 1.5 times it, not twice
+   * ({@link AvanzataMassa}); off, in no box.
+   */
+  SCAMBIO_BASSO("scambio_basso", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);
