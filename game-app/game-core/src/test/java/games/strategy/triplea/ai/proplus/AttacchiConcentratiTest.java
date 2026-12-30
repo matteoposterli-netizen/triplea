@@ -96,6 +96,12 @@ class AttacchiConcentratiTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theRegisterKnowsBothRows() {
+    assertThat(RegistroDecisioni.TIPI).contains(AttacchiConcentrati.TIPO);
+    assertThat(RegistroDecisioni.MOTIVI).contains("LOGORAMENTO_FERMATO", "DISTACCO_FERMATO");
+  }
+
+  @Test
   void aCapitalAndABigAttackAreLeftToHard() {
     accendi();
     final List<Unit> force = add(FORCE, "infantry", 16);

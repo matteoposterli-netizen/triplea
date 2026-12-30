@@ -344,6 +344,8 @@ public final class RegistroDecisioni {
           "AVANZATA_ATTACCO",
           "SCORTA_SCARICO",
           "SCORTA_SCARICO_NESSUNA",
+          "LOGORAMENTO_FERMATO",
+          "DISTACCO_FERMATO",
           "AVANZATA_RINUNCIA",
           "AVANZATA_ATTESA",
           "AVANZATA_SEGUE",
