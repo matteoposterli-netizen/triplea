@@ -8647,5 +8647,5 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 ## Step SCAMBIO BASSO (30/12)
 - Tenuta 65/80% proposta e NON provata: su DR+AD nessun bersaglio scartato da AvanzataMassa ha ripresa tra 50 e 90% (dove e' in bilico passa gia' la clausola di costo). Negli sbarchi (`RETE_RINVIO`) solo 32-42 partite su 200.
 - Blocco in Normandia: viene da `partenza_difesa`. Forza ferma >= 5 round su 200 partite: senza GP 34, SS 38; con PD 88, DR 88, AC 110, AD 87. Esito `scopre` da Normandia a Francia del Sud (valore 1,5 volte) 275 volte in DR, 336 in AD, con ripresa del posto nuovo quasi sempre <= 50%.
-- Leva `scambio_basso`, spenta, in nessuna casella, vale con `avanzata_massa` + `partenza_difesa`: `fattore_scambio_basso` 1,5 al posto di 2. Olanda (0,75) resta fuori.
+- Leva `scambio_basso`, spenta, in nessuna casella, vale con `avanzata_massa` + `partenza_difesa`: `fattore_scambio_basso` 1,5 al posto di 2, solo se il posto nuovo regge (ripresa <= `soglia_tenuta`; `Config.perRipresa`). Prima versione senza questa condizione: nel seme 8510 R7 lasciava la Normandia (ripresa 0%) per la Francia del Sud (85%). Olanda (0,75) resta fuori.
 - Prova SB2: 200 partite, semi 8514-8713, contro AD (produzione). Locali 8510-8513.

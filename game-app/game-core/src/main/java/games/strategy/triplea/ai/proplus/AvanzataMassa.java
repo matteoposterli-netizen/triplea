@@ -61,7 +61,8 @@ import javax.annotation.Nullable;
  * PartenzaDifesa}.
  *
  * <p>SCAMBIO BASSO (30/12), switch {@code scambio_basso}, off, in no box: with {@code
- * partenza_difesa} the place left open may be worth two thirds of the target, not half.
+ * partenza_difesa} the place left open may be worth two thirds of the target, not half, if the
+ * target then holds.
  */
 public final class AvanzataMassa {
   private AvanzataMassa() {}
@@ -84,7 +85,8 @@ public final class AvanzataMassa {
       boolean prudente,
       boolean partenzaDifesa,
       double fattoreScambio,
-      double fattoreScambioBasso) {
+      double fattoreScambioBasso,
+      boolean scambioBasso) {
 
     private static @Nullable Config cache;
 
@@ -124,25 +126,34 @@ public final class AvanzataMassa {
           false,
           false,
           v(p, "fattore_scambio").getAsDouble(),
-          v(p, "fattore_scambio_basso").getAsDouble());
+          v(p, "fattore_scambio_basso").getAsDouble(),
+          false);
     }
 
     /** AVANZATA PRUDENTE: the same numbers with the stricter rule. */
     Config prudenti() {
-      return con(true, partenzaDifesa, fattoreScambio);
+      return con(true, partenzaDifesa, fattoreScambio, scambioBasso);
     }
 
     /** PARTENZA DIFESA: the same numbers, the places left are guarded. */
     Config conPartenzaDifesa() {
-      return con(prudente, true, fattoreScambio);
+      return con(prudente, true, fattoreScambio, scambioBasso);
     }
 
-    /** SCAMBIO BASSO: a place is left open for less. */
+    /** SCAMBIO BASSO: a place is left open for less, if the new one holds. */
     Config conScambioBasso() {
-      return con(prudente, partenzaDifesa, fattoreScambioBasso);
+      return con(prudente, partenzaDifesa, fattoreScambio, true);
     }
 
-    private Config con(final boolean prudent, final boolean guarded, final double trade) {
+    /** The numbers for a target that the enemy takes back {@code ripresa}% of the time. */
+    Config perRipresa(final double ripresa) {
+      return scambioBasso && ripresa <= sogliaTenuta
+          ? con(prudente, partenzaDifesa, fattoreScambioBasso, true)
+          : this;
+    }
+
+    private Config con(
+        final boolean prudent, final boolean guarded, final double trade, final boolean low) {
       return new Config(
           nazioni,
           sogliaVittoria,
@@ -158,7 +169,8 @@ public final class AvanzataMassa {
           prudent,
           guarded,
           trade,
-          fattoreScambioBasso);
+          fattoreScambioBasso,
+          low);
     }
 
     private static JsonElement v(final JsonObject o, final String key) {
@@ -660,7 +672,12 @@ public final class AvanzataMassa {
           // PARTENZA DIFESA: the places left keep the guard they need (switch off: nothing)
           final PartenzaDifesa.Esito e =
               PartenzaDifesa.attacco(
-                  proData, calc, t, all, servono(proData, calc, t, left, joining, r, c), c);
+                  proData,
+                  calc,
+                  t,
+                  all,
+                  servono(proData, calc, t, left, joining, r, c),
+                  c.perRipresa(r.ripresa()));
           o.add("partenze", e.righe());
           o.addProperty("guardie", all.size() - e.vanno().size());
           if (!e.parte()) {

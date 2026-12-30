@@ -126,7 +126,10 @@ class PartenzaDifesaTest extends AbstractClientSettingTestCase {
     StrategaInterruttori.accendi(data.getProperties(), "Allies", BOTH);
     assertThat(AvanzataMassa.config(data, british).fattoreScambio()).isEqualTo(2);
     StrategaInterruttori.accendi(data.getProperties(), "Allies", BOTH + ",scambio_basso");
-    final AvanzataMassa.Config c = AvanzataMassa.config(data, british);
+    final AvanzataMassa.Config all = AvanzataMassa.config(data, british);
+    // only where the new place holds
+    assertThat(all.perRipresa(85).fattoreScambio()).isEqualTo(2);
+    final AvanzataMassa.Config c = all.perRipresa(50);
     assertThat(c.fattoreScambio()).isEqualTo(1.5);
     assertThat(c.partenzaDifesa()).isTrue();
     final double normandy = PartenzaDifesa.valore(territory("Normandy Bordeaux"));

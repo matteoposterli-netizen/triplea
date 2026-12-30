@@ -196,7 +196,8 @@ public final class FronteRusso {
         c.prudente(),
         c.partenzaDifesa(),
         c.fattoreScambio(),
-        c.fattoreScambioBasso());
+        c.fattoreScambioBasso(),
+        c.scambioBasso());
   }
 
   // ======================================================================== the first landing
