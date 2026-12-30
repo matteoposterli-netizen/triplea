@@ -1797,6 +1797,13 @@ public class ProCombatMoveAi {
           dropReason = "amphibious_strafe";
           break;
         }
+        final Optional<String> dropWeak = proData.getTuning().dropsWeakAttack(proData, patd, worth);
+        if (dropWeak.isPresent()) {
+          proData.getRecorder().attackWorth(proData, patd, worth, null);
+          territoryToRemove = patd;
+          dropReason = dropWeak.get();
+          break;
+        }
         if (!patd.isStrafing() && patd.getAmphibAttackMap().isEmpty() && !t.isWater()) {
           final Optional<String> dropAttack = proData.getTuning().dropsLandAttack(proData, worth);
           if (dropAttack.isPresent()) {

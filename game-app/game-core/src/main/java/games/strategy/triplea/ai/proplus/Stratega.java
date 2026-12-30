@@ -186,7 +186,9 @@ public final class Stratega {
    * in the west R5-R12 32.7 vs 28.2, Paris free by R12 40% vs 55%, Allied wins 40% vs 39%) + {@code
    * partenza_difesa} and {@code scorta_scarico} (29/12, Matteo: 200 games each vs 200: places left
    * and retaken at once 0.52 vs 0.86 per game; British transports lost R5-R12 31 vs 40 PU; Allied
-   * wins 42% and 46% vs 40%, not significant).
+   * wins 42% and 46% vs 40%, not significant) + {@code attacchi_concentrati} (30/12, Matteo: 200
+   * games vs 200, small US captures in the west R5-R12 0.7 vs 2.2 per game, US+UK units in the west
+   * at R12 55 vs 48; Allied wins 52% vs 45%, not significant).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -223,7 +225,8 @@ public final class Stratega {
           StrategaInterruttori.GUARNIGIONI_FERME,
           StrategaInterruttori.AVANZATA_PRUDENTE,
           StrategaInterruttori.PARTENZA_DIFESA,
-          StrategaInterruttori.SCORTA_SCARICO);
+          StrategaInterruttori.SCORTA_SCARICO,
+          StrategaInterruttori.ATTACCHI_CONCENTRATI);
 
   /** 26/12 (Matteo): the levers of the US and British landing, all in the Allies box. */
   static final List<StrategaInterruttori> SBARCO_USA_UK =
@@ -241,7 +244,8 @@ public final class Stratega {
           StrategaInterruttori.GUARNIGIONI_FERME,
           StrategaInterruttori.AVANZATA_PRUDENTE,
           StrategaInterruttori.PARTENZA_DIFESA,
-          StrategaInterruttori.SCORTA_SCARICO);
+          StrategaInterruttori.SCORTA_SCARICO,
+          StrategaInterruttori.ATTACCHI_CONCENTRATI);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce

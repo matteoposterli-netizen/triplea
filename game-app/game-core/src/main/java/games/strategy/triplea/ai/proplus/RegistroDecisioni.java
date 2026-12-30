@@ -161,6 +161,7 @@ public final class RegistroDecisioni {
           "egitto_uk",
           "aerei_spiaggia",
           "scorta_scarico",
+          "attacchi_concentrati",
           "avanzata_massa");
 
   /** The closed list of reason codes. */
@@ -343,6 +344,8 @@ public final class RegistroDecisioni {
           "AVANZATA_ATTACCO",
           "SCORTA_SCARICO",
           "SCORTA_SCARICO_NESSUNA",
+          "LOGORAMENTO_FERMATO",
+          "DISTACCO_FERMATO",
           "AVANZATA_RINUNCIA",
           "AVANZATA_ATTESA",
           "AVANZATA_SEGUE",

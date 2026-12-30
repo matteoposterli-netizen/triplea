@@ -106,6 +106,11 @@ public final class Italian {
               "Ritardo: ritirata combattuta, si contrattaccano solo stack nemici isolati (win%"
                   + " sotto la desiderata o contrattacco nemico oltre la soglia)"),
           Map.entry(
+              "logoramento_senza_speranza",
+              "logoramento che le proprie unita' non vincono: l'alleato quasi mai lo completa"),
+          Map.entry(
+              "distacco_piccolo", "pochi pezzi via dalla forza verso un posto che l'Asse riprende"),
+          Map.entry(
               "amphibious_strafe",
               "logoramento con sbarco sotto la soglia minima: le unita' sbarcate non possono"
                   + " ritirarsi"),

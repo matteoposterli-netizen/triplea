@@ -271,6 +271,11 @@ public enum StrategaInterruttori {
    */
   SCORTA_SCARICO("scorta_scarico", false),
   /**
+   * 30/12: no hopeless attack and no small detachment out of the place where the US or British
+   * force gathers ({@link AttacchiConcentrati}); in the Allies box.
+   */
+  ATTACCHI_CONCENTRATI("attacchi_concentrati", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);

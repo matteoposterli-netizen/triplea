@@ -1,12 +1,12 @@
 {
-  "nome": "DR",
+  "nome": "AD",
   "semi": [
-    7900,
-    8099
+    8310,
+    8509
   ],
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": ""
+  "acceso": "Allies=attacchi_concentrati"
 }

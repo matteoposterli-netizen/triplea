@@ -1,0 +1,29 @@
+{
+  "descrizione": "Attacchi concentrati (30/12). Interruttore attacchi_concentrati, nella casella Alleati (scelta di Matteo del 30/12). Hard non fa partire attacchi senza speranza, ne' piccoli distacchi dal posto dove si accumula la forza verso territori che l'Asse riprende subito (mai verso capitali e citta' della vittoria).",
+  "nazioni": {
+    "valore": ["Americans", "British"],
+    "perche": "le due nazioni che accumulano forza a ovest"
+  },
+  "parametri": {
+    "soglia_vittoria_logoramento": {
+      "valore": 75,
+      "perche": "come avanzata_massa. Hard logora contando sull'alleato che finisce il lavoro, ma l'alleato segue 18 volte su 397; su 200 partite 105 attacchi USA su 110 partono con stima 0% e costano 15 PU a partita"
+    },
+    "distacco_massimo": {
+      "valore": 6,
+      "perche": "le prese con al massimo 6 unita' di terra sono riprese subito nell'83% (USA) e 87% (UK) dei casi; gli attacchi piu' grandi restano a Hard"
+    },
+    "forza_minima": {
+      "valore": 8,
+      "perche": "come avanzata_massa: sotto non c'e' una forza da tenere unita"
+    },
+    "quota_massima": {
+      "valore": 0.5,
+      "perche": "un distacco e' meno di meta' della forza del posto; se parte la meta' o di piu' decide Hard"
+    },
+    "soglia_ripresa": {
+      "valore": 50,
+      "perche": "come tieni_testa: sopra il posto preso non regge"
+    }
+  }
+}

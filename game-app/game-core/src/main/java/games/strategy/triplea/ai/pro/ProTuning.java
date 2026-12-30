@@ -219,6 +219,16 @@ public interface ProTuning {
     return Optional.empty();
   }
 
+  /**
+   * Whether the combat move drops {@code attack} (strafing or not) in its last check, because of
+   * the units it takes away (Pro+, ATTACCHI CONCENTRATI). Returns the drop reason, or empty to go
+   * on as Hard does. Empty by default.
+   */
+  default Optional<String> dropsWeakAttack(
+      final ProData proData, final ProTerritory attack, final ProAttackWorth worth) {
+    return Optional.empty();
+  }
+
   default Optional<String> keepsBridgehead(
       final ProData proData,
       final ProOddsCalculator calc,
