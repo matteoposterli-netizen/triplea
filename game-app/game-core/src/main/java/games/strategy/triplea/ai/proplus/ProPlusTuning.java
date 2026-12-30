@@ -1661,6 +1661,13 @@ public final class ProPlusTuning implements ProTuning {
     return strongEnough && isolated ? Optional.empty() : Optional.of(DROP_NOT_ISOLATED);
   }
 
+  /** ATTACCHI CONCENTRATI (30/12). */
+  @Override
+  public Optional<String> dropsWeakAttack(
+      final ProData proData, final ProTerritory attack, final ProAttackWorth worth) {
+    return AttacchiConcentrati.ferma(proData, attack, worth);
+  }
+
   @Override
   public Optional<String> dropsLanding(
       final ProData proData,

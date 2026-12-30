@@ -12,6 +12,7 @@ on:
       - guarnigioni-e-prudente
       - partenza-difesa
       - scorta-scarico
+      - attacchi-piccoli
 permissions:
   contents: write
   actions: read
