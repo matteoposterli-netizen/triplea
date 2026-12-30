@@ -1,8 +1,8 @@
 {
-  "nome": "AC",
+  "nome": "AD",
   "semi": [
-    8110,
-    8309
+    8310,
+    8509
   ],
   "per_job": 4,
   "paralleli": 20,

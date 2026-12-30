@@ -33,7 +33,7 @@ import javax.annotation.Nullable;
  *   <li>a strafe the own units do not win: Hard counts on the ally to finish, who almost never
  *       does;
  *   <li>a small detachment by land, out of a place that keeps most of its force, into a territory
- *       that is no capital and that the enemy takes back.
+ *       that is no capital nor victory city and that the enemy takes back.
  * </ol>
  */
 final class AttacchiConcentrati {
@@ -114,6 +114,16 @@ final class AttacchiConcentrati {
                 p -> p.forza() >= c.forzaMinima() && p.partono() < c.quotaMassima() * p.forza());
   }
 
+  /**
+   * A capital or a victory city is worth a detachment even for one round: the Axis wins by holding
+   * eight of them.
+   */
+  static boolean cittaChiave(final Territory t) {
+    return TerritoryAttachment.get(t)
+        .map(a -> a.isCapital() || a.getVictoryCity() > 0)
+        .orElse(false);
+  }
+
   /** Why Hard's planned attack is dropped, or empty. */
   static Optional<String> ferma(
       final ProData proData, final ProTerritory attack, final ProAttackWorth worth) {
@@ -147,7 +157,7 @@ final class AttacchiConcentrati {
       why =
           attack.getAmphibAttackMap().isEmpty()
                   && worth.counterWinPercentage() >= c.sogliaRipresa()
-                  && !TerritoryAttachment.get(t).map(TerritoryAttachment::isCapital).orElse(false)
+                  && !cittaChiave(t)
                   && distacco(partenze, c)
               ? DISTACCO
               : null;

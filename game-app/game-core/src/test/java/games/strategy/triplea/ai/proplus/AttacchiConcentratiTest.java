@@ -113,6 +113,18 @@ class AttacchiConcentratiTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void aVictoryCityMayBeTakenBackByADetachment() {
+    accendi();
+    own("Egypt", germans);
+    final List<Unit> force = add("Anglo Egyptian Sudan", "infantry", 15);
+    final ProData proData = proData();
+    final ProTerritory cairo = attack(proData, "Egypt", force.subList(0, 6));
+    assertThat(AttacchiConcentrati.cittaChiave(territory("Egypt"))).isTrue();
+    assertThat(AttacchiConcentrati.cittaChiave(territory(NEXT))).isFalse();
+    assertThat(tuning.dropsWeakAttack(proData, cairo, worth(cairo, 97, 100))).isEmpty();
+  }
+
+  @Test
   void theHopelessStrafeIsDroppedWhateverItsSizeAndTheWonOneIsNot() {
     accendi();
     final List<Unit> force = add(FORCE, "infantry", 16);

@@ -1,5 +1,5 @@
 {
-  "descrizione": "Attacchi concentrati (30/12). Interruttore attacchi_concentrati, spento, in nessuna casella. Hard non fa partire attacchi senza speranza, ne' piccoli distacchi dal posto dove si accumula la forza verso territori che l'Asse riprende subito.",
+  "descrizione": "Attacchi concentrati (30/12). Interruttore attacchi_concentrati, spento, in nessuna casella. Hard non fa partire attacchi senza speranza, ne' piccoli distacchi dal posto dove si accumula la forza verso territori che l'Asse riprende subito (mai verso capitali e citta' della vittoria).",
   "nazioni": {
     "valore": ["Americans", "British"],
     "perche": "le due nazioni che accumulano forza a ovest"
