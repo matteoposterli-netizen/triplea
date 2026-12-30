@@ -122,6 +122,9 @@ class AttacchiConcentratiTest extends AbstractClientSettingTestCase {
     assertThat(tuning.dropsWeakAttack(proData, paris, worth(paris, 0, 90)))
         .contains(AttacchiConcentrati.LOGORAMENTO);
     assertThat(tuning.dropsWeakAttack(proData, paris, worth(paris, 80, 90))).isEmpty();
+    final ProTerritory empty = attack(proData, "France", List.of());
+    empty.setStrafing(true);
+    assertThat(tuning.dropsWeakAttack(proData, empty, worth(empty, 0, 90))).isEmpty();
   }
 
   @Test

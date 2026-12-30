@@ -120,7 +120,8 @@ final class AttacchiConcentrati {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
     final Territory t = attack.getTerritory();
-    if (t.isWater() || !attiva(data, player)) {
+    // an attack left without units is none: Hard forgets it on its own
+    if (t.isWater() || attack.getUnits().isEmpty() || !attiva(data, player)) {
       return Optional.empty();
     }
     final Config c = Config.get();
