@@ -202,6 +202,12 @@ final class PartenzaDifesa {
       o.addProperty("restano", stay.size());
       o.addProperty("ripresa_prima", AlleatiR5.round1(before.ripresa()));
       o.addProperty("ripresa_dopo", AlleatiR5.round1(after.ripresa()));
+      if (after.solaPiuForte() != null) {
+        o.addProperty("ripresa_dopo_un_nemico", AlleatiR5.round1(after.solaPiuForte()));
+      }
+      if (before.solaPiuForte() != null) {
+        o.addProperty("ripresa_prima_un_nemico", AlleatiR5.round1(before.solaPiuForte()));
+      }
       rows.add(o);
       // the ally that left just before counted on these troops to stay at the edge of the threshold
       final double limit =
