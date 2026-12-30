@@ -8656,3 +8656,4 @@ Prossimi candidati: perche' i convogli carichi non sbarcano (raduno/soglia 70%) 
 - Prova DN: `stima_due_nemici` da sola sulla produzione, 200 partite, semi 8740-8939, contro AD. Locali 8720-8721 (DN), 8724-8725 (con scambio_basso); prossimo seme libero 8940.
 - Prova DN NON VALIDA (vittorie 68/200 contro 104): il costo sommato delle due nazioni faceva passare 503 avanzate con ripresa certa. Corretto: la stima a due nemici non e' mai piu' permissiva di quella a uno (ripresa = massimo, costo = minimo) e un posto di partenza che cade contro due nemici e' giudicato come con uno (`Portata.unNemico`, riga `ripresa_prima_due_nemici`), non lasciato aperto.
 - Prova DB: `stima_due_nemici+scambio_basso` con la stima corretta, 200 partite, semi 8944-9143, contro AD.
+- Prova DN2: `stima_due_nemici` con la stima corretta, 200 partite, semi 9144-9343, contro AD.

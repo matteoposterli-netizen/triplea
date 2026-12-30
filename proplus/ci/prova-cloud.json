@@ -1,12 +1,12 @@
 {
-  "nome": "DB",
+  "nome": "DN2",
   "semi": [
-    8944,
-    9143
+    9144,
+    9343
   ],
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": "Allies=stima_due_nemici+scambio_basso"
+  "acceso": "Allies=stima_due_nemici"
 }
