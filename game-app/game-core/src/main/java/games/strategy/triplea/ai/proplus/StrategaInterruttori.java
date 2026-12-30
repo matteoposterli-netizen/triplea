@@ -272,7 +272,7 @@ public enum StrategaInterruttori {
   SCORTA_SCARICO("scorta_scarico", false),
   /**
    * 30/12: no hopeless attack and no small detachment out of the place where the US or British
-   * force gathers ({@link AttacchiConcentrati}); off, in no box.
+   * force gathers ({@link AttacchiConcentrati}); in the Allies box.
    */
   ATTACCHI_CONCENTRATI("attacchi_concentrati", false),
   /**

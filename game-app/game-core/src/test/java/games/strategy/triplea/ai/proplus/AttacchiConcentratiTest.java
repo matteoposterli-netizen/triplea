@@ -60,10 +60,10 @@ class AttacchiConcentratiTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void offByDefaultInNoBoxAndOnlyForTheTwoWesternNations() {
+  void offByDefaultInTheAlliesBoxAndOnlyForTheTwoWesternNations() {
     final StrategaInterruttori s = StrategaInterruttori.ATTACCHI_CONCENTRATI;
     assertThat(s.predefinito()).isFalse();
-    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).contains(s);
     assertThat(Stratega.ASSE_CONSIGLIATO).doesNotContain(s);
     assertThat(AttacchiConcentrati.attiva(data, americans)).isFalse();
     accendi();

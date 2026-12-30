@@ -25,7 +25,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
 /**
- * ATTACCHI CONCENTRATI (30/12), switch {@code attacchi_concentrati}, off, in no box, US and
+ * ATTACCHI CONCENTRATI (30/12), switch {@code attacchi_concentrati}, in the Allies box, US and
  * British: when the mass advance waits, Hard still sends pieces of the force away. Two attacks are
  * dropped:
  *

@@ -98,7 +98,8 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // 29/12, Matteo: the advance leaves a guard; the free warships cover the British
           // transports
           "partenza_difesa",
-          "scorta_scarico");
+          "scorta_scarico",
+          "attacchi_concentrati");
 
   private @TempDir Path profile;
 
