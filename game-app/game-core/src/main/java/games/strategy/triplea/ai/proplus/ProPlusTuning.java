@@ -1903,7 +1903,8 @@ public final class ProPlusTuning implements ProTuning {
   /** Step P7 (A): no attack on the land of the true neutrals (switch "niente_neutrali"). */
   @Override
   public boolean excludesAttackTarget(final ProData proData, final Territory target) {
-    return IndicazioniP7.escluso(proData, target) || RientroNord.escluso(proData, target)
+    return IndicazioniP7.escluso(proData, target)
+        || RientroNord.escluso(proData, target)
         || Leningrado.escluso(proData, target);
   }
 

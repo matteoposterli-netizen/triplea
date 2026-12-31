@@ -193,9 +193,7 @@ public final class SbarcoComune {
 
   /** No transport of {@code usa} in {@code z} has troops on board or unloaded this turn. */
   static boolean soloVuoti(final Territory z, final GamePlayer usa) {
-    return z
-        .getMatches(Matches.unitIsOwnedBy(usa).and(Matches.unitIsSeaTransport()))
-        .stream()
+    return z.getMatches(Matches.unitIsOwnedBy(usa).and(Matches.unitIsSeaTransport())).stream()
         .noneMatch(Unit::isTransporting);
   }
 

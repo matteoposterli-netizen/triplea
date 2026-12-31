@@ -62,7 +62,8 @@ final class CasaUsa {
               JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
                   .getAsJsonObject()
                   .getAsJsonObject("parametri");
-          cache = new Config(
+          cache =
+              new Config(
                   (int) numero(p, "passi_terra"),
                   (int) numero(p, "passi_mare"),
                   numero(p, "rapporto"),
@@ -130,16 +131,13 @@ final class CasaUsa {
                 Territory::isWater)
             .keySet());
     final List<Unit> out = new ArrayList<>();
-    near.forEach(
-        t -> out.addAll(t.getMatches(TERRA.and(u -> player.isAtWar(u.getOwner())))));
+    near.forEach(t -> out.addAll(t.getMatches(TERRA.and(u -> player.isAtWar(u.getOwner())))));
     return out;
   }
 
   private static List<Unit> nostri(final GameState data, final GamePlayer player) {
     final List<Unit> out = new ArrayList<>();
-    casa(data)
-        .forEach(
-            t -> out.addAll(t.getMatches(TERRA.and(Matches.unitIsOwnedBy(player)))));
+    casa(data).forEach(t -> out.addAll(t.getMatches(TERRA.and(Matches.unitIsOwnedBy(player)))));
     return out;
   }
 
@@ -207,8 +205,7 @@ final class CasaUsa {
       casa(data)
           .forEach(
               t ->
-                  out.addAll(
-                      t.getMatches(Matches.unitIsAir().and(Matches.unitIsOwnedBy(player)))));
+                  out.addAll(t.getMatches(Matches.unitIsAir().and(Matches.unitIsOwnedBy(player)))));
     }
     final JsonObject row = new JsonObject();
     row.addProperty("nemici_pu", enemies);
@@ -253,7 +250,8 @@ final class CasaUsa {
     return ForzaStabile.porti(data, ForzaStabile.Config.get().casa()).stream()
         .filter(z -> free.test(z) && d.containsKey(z))
         .filter(z -> terra(data, player, z) != null)
-        .sorted(Comparator.comparingInt((Territory z) -> d.get(z)).thenComparing(Territory::getName))
+        .sorted(
+            Comparator.comparingInt((Territory z) -> d.get(z)).thenComparing(Territory::getName))
         .toList();
   }
 

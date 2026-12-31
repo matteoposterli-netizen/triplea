@@ -74,7 +74,8 @@ class PartitaVeraTest extends AbstractClientSettingTestCase {
     assertThat(CasaUsa.ferme(data, us)).isEmpty();
     final Territory home = data.getMap().getTerritoryOrThrow("Central United States");
     final Territory next =
-        data.getMap()
+        data
+            .getMap()
             .getNeighbors(home, games.strategy.triplea.delegate.Matches.territoryIsLand())
             .stream()
             .filter(t -> !t.getName().contains("United States"))

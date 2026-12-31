@@ -155,10 +155,13 @@ final class AttacchiConcentrati {
     final boolean home = CasaUsa.attiva(data, player) && CasaUsa.casa(data, t);
     if (attack.isStrafing()) {
       why =
-          worth.winPercentage() < (home ? CasaUsa.Config.get().sogliaVittoria() : c.sogliaVittoria())
+          worth.winPercentage()
+                  < (home ? CasaUsa.Config.get().sogliaVittoria() : c.sogliaVittoria())
               ? LOGORAMENTO
               : null;
-      if (home && why == null && worth.winPercentage() < c.sogliaVittoria()
+      if (home
+          && why == null
+          && worth.winPercentage() < c.sogliaVittoria()
           && !proData.isSimulation()) {
         CasaUsa.contrattacco(data, player, t, worth.winPercentage());
       }

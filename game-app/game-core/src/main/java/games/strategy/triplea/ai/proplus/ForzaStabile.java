@@ -294,9 +294,7 @@ public final class ForzaStabile {
     final int ordered =
         Math.min(
             Math.max(0, guardiaServe(data, player) - guards),
-            costs.getOrDefault("destroyer", 0) <= 0
-                ? 0
-                : (pus - homePus) / costs.get("destroyer"));
+            costs.getOrDefault("destroyer", 0) <= 0 ? 0 : (pus - homePus) / costs.get("destroyer"));
     if (ordered > 0) {
       mandatory.add(
           new ProPurchaseOrders.Mandatory(

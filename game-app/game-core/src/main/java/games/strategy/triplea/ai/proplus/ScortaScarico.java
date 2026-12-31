@@ -214,7 +214,8 @@ final class ScortaScarico {
                 .keySet());
       }
     }
-    // SCORTA CARICHI: and those that can cover the empty American ones afterwards (switch off: none)
+    // SCORTA CARICHI: and those that can cover the empty American ones afterwards (switch off:
+    // none)
     zones.addAll(SbarcoComune.zoneVuoti(data, player).keySet());
     final Set<Unit> out = new LinkedHashSet<>();
     for (final Territory t : data.getMap().getTerritories()) {

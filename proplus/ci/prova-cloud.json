@@ -1,12 +1,19 @@
 {
-  "nome": "SP",
-  "semi": [
-    9360,
-    9559
-  ],
+  "nome": "LG-CS",
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": "Allies=scorta_proporzionata+navi_per_truppe"
+  "prove": [
+    {
+      "nome": "LG",
+      "semi": [9560, 9759],
+      "acceso": "Allies=leningrado_non_in_carelia"
+    },
+    {
+      "nome": "CS",
+      "semi": [9760, 9959],
+      "acceso": "Allies=scorta_carichi+spola_navi_comprate+difesa_casa_usa"
+    }
+  ]
 }

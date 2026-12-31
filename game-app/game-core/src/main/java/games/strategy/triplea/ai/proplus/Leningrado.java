@@ -37,8 +37,8 @@ import javax.annotation.Nullable;
  * the nation of {@link LeveP15}, data {@value #RESOURCE}. When the city can fall Hard sends its
  * army into Karelia, that has no other way back: in 105 of 200 games at least 6 units (about 20)
  * were cut off so. While the city can fall Hard does not attack that pocket, and before Hard's
- * non-combat move the army stays where it holds, otherwise it goes where the enemy gains less:
- * the city itself or the open road to the capital.
+ * non-combat move the army stays where it holds, otherwise it goes where the enemy gains less: the
+ * city itself or the open road to the capital.
  */
 final class Leningrado {
   private Leningrado() {}
@@ -74,7 +74,8 @@ final class Leningrado {
               JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
                   .getAsJsonObject()
                   .getAsJsonObject("parametri");
-          cache = new Config(
+          cache =
+              new Config(
                   p.getAsJsonObject("citta").get("valore").getAsString(),
                   Set.copyOf(nomi(p, "sacca")),
                   nomi(p, "ritirata"),
@@ -144,7 +145,11 @@ final class Leningrado {
         row.addProperty("tuv_nemico_vicino", enemies);
         row.addProperty("tuv_in_citta", ours);
         LeveP15.registra(
-            data, player, TIPO, "LENINGRADO_ESCLUSO", "bersaglio senza rientro: citta' a rischio",
+            data,
+            player,
+            TIPO,
+            "LENINGRADO_ESCLUSO",
+            "bersaglio senza rientro: citta' a rischio",
             row);
       }
       return true;
@@ -202,8 +207,7 @@ final class Leningrado {
               || !data.getMap().getNeighbors(city).contains(t)) {
             continue;
           }
-          final Posto p =
-              posto(proData, calc, t, LeveItalia.minaccia(proData, calc, t), walkers);
+          final Posto p = posto(proData, calc, t, LeveItalia.minaccia(proData, calc, t), walkers);
           final JsonObject o = new JsonObject();
           o.addProperty("verso", n);
           o.addProperty("vittoria_nemica", LeveP15.r1(p.vittoria()));
@@ -217,8 +221,7 @@ final class Leningrado {
       }
       if (best == stay) {
         held.addAll(army);
-        LeveP15.registra(
-            data, player, TIPO, "LENINGRADO_RESTA", "l'esercito resta in citta'", row);
+        LeveP15.registra(data, player, TIPO, "LENINGRADO_RESTA", "l'esercito resta in citta'", row);
         return held;
       }
       held.addAll(army.subList(0, c.guardia()));
@@ -267,8 +270,7 @@ final class Leningrado {
       return new Posto(t, 0, 0);
     }
     final ProBattleResult r =
-        calc.calculateBattleResults(
-            proData, t, threat.attaccanti(), def, threat.bombardamento());
+        calc.calculateBattleResults(proData, t, threat.attaccanti(), def, threat.bombardamento());
     return new Posto(t, r.getWinPercentage(), r.getTuvSwing());
   }
 }
