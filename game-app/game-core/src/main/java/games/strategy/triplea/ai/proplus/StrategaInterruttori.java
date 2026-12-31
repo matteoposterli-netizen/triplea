@@ -281,6 +281,11 @@ public enum StrategaInterruttori {
    */
   SCAMBIO_BASSO("scambio_basso", false),
   /**
+   * 30/12: the hold estimate of the advance counts every enemy in turn order (Italy, then Germany),
+   * not only the strongest one ({@link AvanzataMassa}); off, in no box.
+   */
+  STIMA_DUE_NEMICI("stima_due_nemici", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);

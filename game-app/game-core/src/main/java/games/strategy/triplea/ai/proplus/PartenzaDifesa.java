@@ -193,8 +193,14 @@ final class PartenzaDifesa {
       final List<Unit> stay = new ArrayList<>(now);
       stay.removeAll(leaving);
       stay.removeAll(followers);
-      final Portata reach = AvanzataMassa.inPortata(proData, calc, s, beaten);
-      final Risposta before = AvanzataMassa.risposta(proData, calc, s, now, reach);
+      final Portata every = AvanzataMassa.inPortata(proData, calc, s, beaten);
+      final Risposta first = AvanzataMassa.risposta(proData, calc, s, now, every);
+      // STIMA DUE NEMICI: a place that falls to two enemies is judged as with one, not left open
+      final boolean one =
+          first.solaPiuForte() != null
+              && first.ripresa() > c.sogliaTenuta() + TieniTesta.Config.get().margineConferma();
+      final Portata reach = one ? every.unNemico() : every;
+      final Risposta before = one ? AvanzataMassa.risposta(proData, calc, s, now, reach) : first;
       final Risposta after = AvanzataMassa.risposta(proData, calc, s, stay, reach);
       final JsonObject o = new JsonObject();
       o.addProperty("da", s.getName());
@@ -202,6 +208,15 @@ final class PartenzaDifesa {
       o.addProperty("restano", stay.size());
       o.addProperty("ripresa_prima", AlleatiR5.round1(before.ripresa()));
       o.addProperty("ripresa_dopo", AlleatiR5.round1(after.ripresa()));
+      if (after.solaPiuForte() != null) {
+        o.addProperty("ripresa_dopo_un_nemico", AlleatiR5.round1(after.solaPiuForte().ripresa()));
+      }
+      if (one) {
+        o.addProperty("ripresa_prima_due_nemici", AlleatiR5.round1(first.ripresa()));
+      }
+      if (before.solaPiuForte() != null) {
+        o.addProperty("ripresa_prima_un_nemico", AlleatiR5.round1(before.solaPiuForte().ripresa()));
+      }
       rows.add(o);
       // the ally that left just before counted on these troops to stay at the edge of the threshold
       final double limit =

@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
@@ -63,6 +64,10 @@ import javax.annotation.Nullable;
  * <p>SCAMBIO BASSO (30/12), switch {@code scambio_basso}, off, in no box: with {@code
  * partenza_difesa} the place left open may be worth two thirds of the target, not half, if the
  * target then holds.
+ *
+ * <p>STIMA DUE NEMICI (30/12), switch {@code stima_due_nemici}, off, in no box: the answer of the
+ * enemy ({@link #risposta}) is that of every enemy nation in turn order, each against what the one
+ * before has left, not that of the strongest one alone. It is never bolder than that one.
  */
 public final class AvanzataMassa {
   private AvanzataMassa() {}
@@ -357,7 +362,11 @@ public final class AvanzataMassa {
   }
 
   /** The enemy's answer on {@code t} against {@code def}: retake % and its price %. */
-  record Risposta(double ripresa, double costo, int unita) {}
+  record Risposta(double ripresa, double costo, int unita, @Nullable Risposta solaPiuForte) {
+    Risposta(final double ripresa, final double costo, final int unita) {
+      this(ripresa, costo, unita, null);
+    }
+  }
 
   static Risposta risposta(
       final ProData proData,
@@ -367,8 +376,20 @@ public final class AvanzataMassa {
     return risposta(proData, calc, t, def, inPortata(proData, calc, t, Set.of()));
   }
 
-  /** Every enemy unit that reaches {@code t}. */
-  record Portata(List<Unit> attaccanti, List<Unit> bombardamento) {}
+  /**
+   * Every unit of the strongest enemy that reaches {@code t}. {@code ondate}: with {@code
+   * stima_due_nemici} what each enemy brings, in turn order; else empty.
+   */
+  record Portata(List<Unit> attaccanti, List<Unit> bombardamento, List<Portata> ondate) {
+    Portata(final List<Unit> attaccanti, final List<Unit> bombardamento) {
+      this(attaccanti, bombardamento, List.of());
+    }
+
+    /** The strongest enemy alone. */
+    Portata unNemico() {
+      return new Portata(attaccanti, bombardamento);
+    }
+  }
 
   /** What reaches {@code t} in the enemy's turns, without {@code beaten}. */
   static Portata inPortata(
@@ -379,7 +400,37 @@ public final class AvanzataMassa {
     final GamePlayer player = proData.getPlayer();
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
     tm.populateEnemyAttackOptionsOfEveryEnemy(List.of(t), List.of(t));
-    final ProTerritory max = tm.getEnemyAttackOptions().getMax(t);
+    final Portata strongest = portata(player, t, beaten, tm.getEnemyAttackOptions().getMax(t));
+    if (!dueNemici(proData.getData(), player)) {
+      return strongest;
+    }
+    final Map<GamePlayer, Portata> each = new LinkedHashMap<>();
+    for (final ProTerritory p : tm.getEnemyAttackOptions().getAll(t)) {
+      final Portata w = portata(player, t, beaten, p);
+      if (!w.attaccanti().isEmpty()) {
+        each.put(w.attaccanti().get(0).getOwner(), w);
+      }
+    }
+    final List<Portata> waves =
+        ProUtils.getEnemyPlayersInTurnOrder(player).stream()
+            .filter(each::containsKey)
+            .map(each::get)
+            .toList();
+    return waves.size() < 2
+        ? strongest
+        : new Portata(strongest.attaccanti(), strongest.bombardamento(), waves);
+  }
+
+  static boolean dueNemici(final GameState data, final GamePlayer player) {
+    return Config.get().nazioni().contains(player.getName())
+        && TrasportiUsa.acceso(data, player, StrategaInterruttori.STIMA_DUE_NEMICI);
+  }
+
+  private static Portata portata(
+      final GamePlayer player,
+      final Territory t,
+      final Set<Unit> beaten,
+      final @Nullable ProTerritory max) {
     final Set<Unit> att = new LinkedHashSet<>();
     final List<Unit> bombard = new ArrayList<>();
     if (max != null) {
@@ -412,10 +463,55 @@ public final class AvanzataMassa {
     }
     final ProBattleResult r =
         calc.calculateBattleResults(proData, t, att, new ArrayList<>(def), reach.bombardamento());
+    final double value = PonteRegnoUnito.tuv(proData, List.copyOf(def));
+    if (!reach.ondate().isEmpty()) {
+      return inSuccessione(
+          reach.ondate(),
+          def,
+          value,
+          new Risposta(r.getWinPercentage(), TieniTesta.costo(value, r.getTuvSwing()), att.size()),
+          (w, left) ->
+              calc.calculateBattleResults(
+                  proData, t, w.attaccanti(), new ArrayList<>(left), w.bombardamento()));
+    }
+    return new Risposta(r.getWinPercentage(), TieniTesta.costo(value, r.getTuvSwing()), att.size());
+  }
+
+  /**
+   * STIMA DUE NEMICI: each enemy attacks what the one before has left (pure). The place is lost if
+   * any of them wins; what a later one loses counts only as often as it has to attack.
+   */
+  static Risposta inSuccessione(
+      final List<Portata> waves,
+      final Collection<Unit> def,
+      final double value,
+      final Risposta strongest,
+      final BiFunction<Portata, Collection<Unit>, ProBattleResult> battle) {
+    double holds = 1;
+    double swing = 0;
+    int units = 0;
+    Collection<Unit> left = def;
+    for (final Portata w : waves) {
+      units += w.attaccanti().size();
+      if (holds <= 0) {
+        continue;
+      }
+      if (left.isEmpty()) {
+        holds = 0;
+        continue;
+      }
+      final ProBattleResult r = battle.apply(w, left);
+      swing += holds * r.getTuvSwing();
+      holds *= 1 - r.getWinPercentage() / 100;
+      left = r.getAverageDefendersRemaining();
+    }
+    // never bolder than with the strongest enemy alone: the losses of a nation that may not attack
+    // don't make the retake dear
     return new Risposta(
-        r.getWinPercentage(),
-        TieniTesta.costo(PonteRegnoUnito.tuv(proData, List.copyOf(def)), r.getTuvSwing()),
-        att.size());
+        Math.max(100 * (1 - holds), strongest.ripresa()),
+        Math.min(TieniTesta.costo(value, swing), strongest.costo()),
+        units,
+        strongest);
   }
 
   static List<Unit> terra(final Collection<Unit> units) {
@@ -651,6 +747,10 @@ public final class AvanzataMassa {
         o.addProperty("alleati_che_seguono", joining.size());
         o.addProperty("unita_asse_in_portata", r.unita());
         o.addProperty("ripresa_asse", AlleatiR5.round1(r.ripresa()));
+        if (r.solaPiuForte() != null) {
+          o.addProperty("ripresa_un_nemico", AlleatiR5.round1(r.solaPiuForte().ripresa()));
+          o.addProperty("costo_un_nemico_pct", AlleatiR5.round1(r.solaPiuForte().costo()));
+        }
         o.addProperty("costo_nemico_pct", AlleatiR5.round1(r.costo()));
         if (!avanza(win, r.ripresa(), r.costo(), c)) {
           o.addProperty(

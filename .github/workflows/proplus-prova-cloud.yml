@@ -14,6 +14,7 @@ on:
       - scorta-scarico
       - attacchi-piccoli
       - scambio-basso
+      - stima-due-nemici
 permissions:
   contents: write
   actions: read

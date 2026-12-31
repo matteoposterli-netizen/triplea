@@ -37,7 +37,8 @@ public class ProOtherMoveOptions {
     return maxMoveMap.get(t);
   }
 
-  List<ProTerritory> getAll(final Territory t) {
+  /** The options on {@code t}, one for each player that reaches it. */
+  public List<ProTerritory> getAll(final Territory t) {
     final List<ProTerritory> result = moveMaps.get(t);
     if (result != null) {
       return result;
