@@ -281,18 +281,28 @@ public final class ForzaStabile {
     final Map<String, Integer> wanted = obiettivo(c, threat ? 1 : round);
     final Map<String, Integer> owned = posseduti(data, player, wanted.keySet());
     final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
+    // DIFESA CASA USA: with enemy troops next to home the infantry it lacks first (off: none)
+    final int home = CasaUsa.fanterie(data, player, costs, pus);
+    if (home > 0) {
+      mandatory.add(
+          new ProPurchaseOrders.Mandatory(
+              "truppe_casa", List.of("infantry"), home, c.casa().get(0)));
+    }
+    final int homePus = home * costs.getOrDefault("infantry", 0);
     // PORTO SICURO: the home port first, its guards are not part of the force
     final int guards = guardiaPorto(data, player).size();
     final int ordered =
         Math.min(
             Math.max(0, guardiaServe(data, player) - guards),
-            costs.getOrDefault("destroyer", 0) <= 0 ? 0 : pus / costs.get("destroyer"));
+            costs.getOrDefault("destroyer", 0) <= 0
+                ? 0
+                : (pus - homePus) / costs.get("destroyer"));
     if (ordered > 0) {
       mandatory.add(
           new ProPurchaseOrders.Mandatory(
               "guardia_porto", List.of("destroyer"), ordered, c.casa().get(0)));
     }
-    final int guardPus = ordered * costs.getOrDefault("destroyer", 0);
+    final int guardPus = homePus + ordered * costs.getOrDefault("destroyer", 0);
     owned.computeIfPresent(
         "destroyer",
         (k, n) ->
@@ -650,6 +660,26 @@ public final class ForzaStabile {
                 .thenComparing(PER_ID))
         .limit(needed)
         .toList();
+  }
+
+  /** The destroyers bought this turn that the home port gets as its guard (switch off: none). */
+  static List<Unit> guardieComprate(final GameState data, final GamePlayer player) {
+    if (!TrasportiUsa.acceso(data, player, StrategaInterruttori.SPOLA_NAVI_COMPRATE)) {
+      return List.of();
+    }
+    final int missing = guardiaServe(data, player) - guardiaPorto(data, player).size();
+    return missing <= 0
+        ? List.of()
+        : player.getUnitCollection().getUnits().stream()
+            .filter(u -> "destroyer".equals(u.getType().getName()))
+            .sorted(PER_ID)
+            .limit(missing)
+            .toList();
+  }
+
+  /** The home sea zone where the guards are placed: next to the first home factory. */
+  static Set<Territory> portoGuardie(final GameState data) {
+    return porti(data, Config.get().casa().subList(0, 1));
   }
 
   /** An enemy warship is in a home port. */

@@ -835,6 +835,17 @@ public class ProPlusAi extends ProAi {
         ProLogger.warn(LOG_PREFIX + "rientro nord failed: " + e);
       }
     }
+    if (Leningrado.attiva(data, player)) {
+      try {
+        initializeData();
+        prepareData(data);
+        attendiCalcolatore(data, player);
+        initializeData();
+        held.addAll(Leningrado.nonCombattimento(getProData(), getCalc(), moveDel));
+      } catch (final RuntimeException e) {
+        ProLogger.warn(LOG_PREFIX + "leningrado failed: " + e);
+      }
+    }
     if (UcrainaPresidio.attivo(data, player)) {
       try {
         initializeData();

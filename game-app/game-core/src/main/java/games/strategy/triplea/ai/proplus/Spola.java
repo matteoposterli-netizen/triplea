@@ -378,6 +378,15 @@ public final class Spola {
       row.addProperty("arrivati_al_porto", arrived);
       row.addProperty("fermi", stayed);
       row.addProperty("tappa_rischiosa", risky);
+      final int counted = ForzaStabile.guardieComprate(data, player).size();
+      if (counted > 0) {
+        row.addProperty("navi_comprate_contate", counted);
+        final JsonObject rj = new JsonObject();
+        ForzaStabile.portoGuardie(data).stream()
+            .filter(risk::containsKey)
+            .forEach(z -> rj.addProperty(z.getName(), AlleatiR5.round1(risk.get(z))));
+        row.add("rischio_porto", rj);
+      }
       row.addProperty("caricati", loadedNow.size());
       row.addProperty("unita_caricate", loadedUnits);
       row.addProperty("carica", carica);
@@ -507,6 +516,10 @@ public final class Spola {
     final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
     tm.populateEnemyAttackOptionsOfEveryEnemy(zones, zones);
     final Unit sample = ForzaSbarco.trasporti(data, player).stream().findFirst().orElse(null);
+    // SPOLA E NAVI COMPRATE: the guards bought this turn will be in the home port when the enemy
+    // moves (switch off: none)
+    final List<Unit> bought = ForzaStabile.guardieComprate(data, player);
+    final Set<Territory> home = bought.isEmpty() ? Set.of() : ForzaStabile.portoGuardie(data);
     for (final Territory z : zones) {
       final List<Unit> att = ForzaSbarco.minaccia(tm, z, enemies);
       if (att.isEmpty()) {
@@ -515,6 +528,9 @@ public final class Spola {
       }
       final Set<Unit> def = new LinkedHashSet<>(gruppo);
       def.addAll(difensori(player, gruppo.isEmpty() ? sample : null, z));
+      if (home.contains(z)) {
+        def.addAll(bought);
+      }
       out.put(z, ForzaSbarco.vittoria(proData, calc, z, att, new ArrayList<>(def)));
     }
     return out;

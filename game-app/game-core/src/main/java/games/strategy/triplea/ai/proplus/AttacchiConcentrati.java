@@ -151,11 +151,21 @@ final class AttacchiConcentrati {
                         e.getKey().getMatches(TERRA.and(Matches.unitIsOwnedBy(player))).size()))
             .toList();
     final String why;
+    // DIFESA CASA USA: whoever is next to the capital is attacked if it is worth it at all
+    final boolean home = CasaUsa.attiva(data, player) && CasaUsa.casa(data, t);
     if (attack.isStrafing()) {
-      why = worth.winPercentage() < c.sogliaVittoria() ? LOGORAMENTO : null;
+      why =
+          worth.winPercentage() < (home ? CasaUsa.Config.get().sogliaVittoria() : c.sogliaVittoria())
+              ? LOGORAMENTO
+              : null;
+      if (home && why == null && worth.winPercentage() < c.sogliaVittoria()
+          && !proData.isSimulation()) {
+        CasaUsa.contrattacco(data, player, t, worth.winPercentage());
+      }
     } else {
       why =
-          attack.getAmphibAttackMap().isEmpty()
+          !home
+                  && attack.getAmphibAttackMap().isEmpty()
                   && worth.counterWinPercentage() >= c.sogliaRipresa()
                   && !cittaChiave(t)
                   && distacco(partenze, c)

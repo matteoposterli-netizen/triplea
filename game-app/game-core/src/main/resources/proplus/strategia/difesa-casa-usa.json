@@ -1,0 +1,11 @@
+{
+  "descrizione": "Difesa di casa USA (31/12). Interruttore difesa_casa_usa, spento, in nessuna casella. Con truppe nemiche accanto a casa: prima la fanteria che manca, le truppe che servono restano, il contrattacco in casa parte da una stima piu' bassa e il convoglio carico vicino torna e sbarca. Origine: partita vera del 31/12, italiani in Messico e Stati Uniti centrali dal R10 al R13.",
+  "parametri": {
+    "passi_terra": {"valore": 1, "perche": "chi confina con una fabbrica di casa la attacca nel suo turno"},
+    "passi_mare": {"valore": 1, "perche": "truppe a bordo nella zona di mare di casa o in quella accanto: sbarcano nel loro turno"},
+    "rapporto": {"valore": 1.5, "perche": "truppe a casa per una volta e mezza il valore di quelle nemiche: la difesa della fanteria e' il doppio dell'attacco, ma il nemico ha anche aerei e cannoni navali. Scelta ragionata, non misurata"},
+    "fanterie_massime": {"valore": 10, "perche": "produzione di una fabbrica grande in un turno"},
+    "soglia_vittoria": {"valore": 40, "perche": "contrattacco del R13 al 48,4% fermato dalla soglia 75; sotto il 40% si perdono i difensori della capitale"},
+    "passi_richiamo": {"valore": 4, "perche": "due turni di mare: piu' lontano arriverebbe tardi"}
+  }
+}
