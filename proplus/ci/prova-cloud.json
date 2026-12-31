@@ -1,12 +1,12 @@
 {
-  "nome": "AD",
+  "nome": "SP",
   "semi": [
-    8310,
-    8509
+    9360,
+    9559
   ],
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": "Allies=attacchi_concentrati"
+  "acceso": "Allies=scorta_proporzionata+navi_per_truppe"
 }

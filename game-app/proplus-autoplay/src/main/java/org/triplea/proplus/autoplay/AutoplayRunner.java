@@ -95,7 +95,12 @@ public final class AutoplayRunner {
     final Path output = options.output().toAbsolutePath();
     Files.createDirectories(output);
     setUp(output.resolve(DIARY_FOLDER));
-    final GameData data = GameParser.parse(options.mappa(), false).orElseThrow();
+    // a saved game (.tsvg) goes on from where it was, with the players and switches given here
+    final GameData data =
+        options.mappa().toString().endsWith(".tsvg")
+            ? games.strategy.engine.framework.GameDataManager.loadGame(options.mappa())
+                .orElseThrow()
+            : GameParser.parse(options.mappa(), false).orElseThrow();
     final Monitor monitor = new Monitor(data);
     configure(data, monitor);
     vittoria = options.finoAVittoria() ? new Vittoria(data, monitor::allianceOf) : null;

@@ -8,15 +8,24 @@ import sys
 
 
 def gruppi(c):
-    s = list(range(c["semi"][0], c["semi"][1] + 1))
+    """One group of seeds a job; with "prove" (several tests in one run) in the tests' order."""
     n = c["per_job"]
-    print("gruppi=" + json.dumps([" ".join(map(str, s[i : i + n])) for i in range(0, len(s), n)]))
+    out = []
+    for prova in c.get("prove", [c]):
+        s = list(range(prova["semi"][0], prova["semi"][1] + 1))
+        out += [" ".join(map(str, s[i : i + n])) for i in range(0, len(s), n)]
+    print("gruppi=" + json.dumps(out))
     print("paralleli=" + str(c["paralleli"]))
 
 
 def gioca(c, semi):
     worst = 0
+    base = c
     for seme in semi.split():
+        # the test of this seed: its name and levers over the common settings
+        for prova in base.get("prove", []):
+            if prova["semi"][0] <= int(seme) <= prova["semi"][1]:
+                c = {**base, **prova}
         out = f"partite/{c['nome']}-seme{seme}"
         os.makedirs(out, exist_ok=True)
         args = [
