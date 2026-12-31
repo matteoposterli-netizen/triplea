@@ -126,6 +126,7 @@ public class ProPlusAi extends ProAi {
           prepareData(data);
           attendiCalcolatore(data, player);
           initializeData();
+          MemoriaSbarchi.leggi(data, player, tuning.p6a());
           ScortaMinaccia.prepara(getProData(), getCalc(), tuning.p6a().ultimoRaduno);
         } catch (final RuntimeException e) {
           ProLogger.warn(LOG_PREFIX + "scorta minaccia failed: " + e);
@@ -640,6 +641,7 @@ public class ProPlusAi extends ProAi {
       }
       // step P6 (A): last round's landings after the enemy's turn
       if (SbarcoConcentrato.attivo(data, player)) {
+        MemoriaSbarchi.leggi(data, player, tuning.p6a());
         SbarcoConcentrato.inizioTurno(data, player, tuning.p6a());
       }
       // step CATENA DI SBARCHI: last round's attempts and the sector of the round (real board)
@@ -1039,6 +1041,7 @@ public class ProPlusAi extends ProAi {
         initializeData();
         held.addAll(
             SbarcoConcentrato.nonCombattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
+        MemoriaSbarchi.scrivi(data, player, tuning.p6a());
       } catch (final RuntimeException e) {
         ProLogger.warn(LOG_PREFIX + "P6 non-combat failed: " + e);
       }
@@ -1396,6 +1399,7 @@ public class ProPlusAi extends ProAi {
       prepareData(data);
       attendiCalcolatore(data, player);
       initializeData();
+      MemoriaSbarchi.leggi(data, player, tuning.p6a());
       tuning.p6a().ovest.trattenuti = 0;
       // SBARCO COMUNE: what joins the USA's landing is out of the own landings and Hard's attacks
       final java.util.Set<games.strategy.engine.data.Unit> joint =
@@ -1427,6 +1431,7 @@ public class ProPlusAi extends ProAi {
       final java.util.Set<games.strategy.engine.data.Unit> moved =
           new java.util.LinkedHashSet<>(
               SbarcoConcentrato.combattimento(getProData(), getCalc(), moveDel, tuning.p6a()));
+      MemoriaSbarchi.scrivi(data, player, tuning.p6a());
       moved.addAll(joint);
       // step ORCHESTRATORE OVEST: the phase of the round (pressure or landing) and why
       if (FronteOvest.attivo(data, player)) {

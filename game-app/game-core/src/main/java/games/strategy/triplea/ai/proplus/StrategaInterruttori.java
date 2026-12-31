@@ -276,6 +276,16 @@ public enum StrategaInterruttori {
    */
   ATTACCHI_CONCENTRATI("attacchi_concentrati", false),
   /**
+   * 31/12 (Matteo): the escort the USA buy above the minimum never costs more than what it protects
+   * and each enemy unit asks for it once ({@link ScortaMinaccia}); in no box.
+   */
+  SCORTA_PROPORZIONATA("scorta_proporzionata", false),
+  /**
+   * 31/12 (Matteo): the USA buy ships only for the troops that exist or are bought this turn, not
+   * for those of the next turns ({@link ForzaStabile}); in no box.
+   */
+  NAVI_PER_TRUPPE("navi_per_truppe", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);

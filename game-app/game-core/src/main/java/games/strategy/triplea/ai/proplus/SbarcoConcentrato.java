@@ -279,6 +279,9 @@ public final class SbarcoConcentrato {
 
     int round = -1;
 
+    /** The memory saved in the game was read (or there was none): once per AI. */
+    boolean letta;
+
     void inizio(final int r) {
       if (r != round) {
         round = r;

@@ -61,7 +61,8 @@ final class ScortaMinaccia {
       int puNaviPrima,
       int puNavi,
       Map<String, Integer> navi,
-      int incursione) {
+      int incursione,
+      double fattoreValore) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -94,7 +95,8 @@ final class ScortaMinaccia {
                   p.getAsJsonObject("pu_navi_prima").get("valore").getAsInt(),
                   p.getAsJsonObject("pu_navi_minimi").get("valore").getAsInt(),
                   numeri(p, "navi_minime"),
-                  p.getAsJsonObject("incursione").get("valore").getAsInt());
+                  p.getAsJsonObject("incursione").get("valore").getAsInt(),
+                  p.getAsJsonObject("fattore_valore").get("valore").getAsDouble());
         } catch (final IOException e) {
           throw new IllegalStateException("File della scorta non valido: " + e, e);
         }
@@ -118,7 +120,8 @@ final class ScortaMinaccia {
               puNaviPrima,
               puNaviPrima,
               navi,
-              incursione);
+              incursione,
+              fattoreValore);
     }
   }
 
@@ -142,6 +145,20 @@ final class ScortaMinaccia {
   static boolean attiva(@Nullable final GameState data, @Nullable final GamePlayer player) {
     return ForzaStabile.attiva(data, player)
         && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_MINACCIA_USA);
+  }
+
+  static boolean proporzionata(final GameState data, final GamePlayer player) {
+    return attiva(data, player)
+        && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_PROPORZIONATA);
+  }
+
+  /**
+   * SCORTA PROPORZIONATA (pure): the escort of a point, owned plus bought, is worth buying only if
+   * it costs at most {@code factor} times the transports and the troops it protects.
+   */
+  static boolean conviene(
+      final int owned, final double bought, final int value, final double factor) {
+    return owned + bought <= factor * value;
   }
 
   /**
@@ -359,8 +376,12 @@ final class ScortaMinaccia {
       final JsonObject zones = new JsonObject();
       final Map<String, Integer> extra = new LinkedHashMap<>();
       double spent = 0;
+      // SCORTA PROPORZIONATA: an enemy unit attacks one point a turn, so it asks for new ships once
+      final boolean capped = proporzionata(data, player);
+      final Set<Unit> counted = new LinkedHashSet<>();
       for (final Territory z : order) {
-        final List<Unit> att = ForzaSbarco.minaccia(tm, z, enemies);
+        final List<Unit> all0 = ForzaSbarco.minaccia(tm, z, enemies);
+        final List<Unit> att = all0.stream().filter(u -> !counted.contains(u)).toList();
         final Set<Unit> def = new LinkedHashSet<>(convoys.get(z));
         z
             .getMatches(
@@ -415,6 +436,18 @@ final class ScortaMinaccia {
           }
         }
         free.removeAll(escort);
+        final int protectedValue = valore(convoys.get(z), costs);
+        final int escortValue =
+            escort.stream().mapToInt(u -> costs.getOrDefault(u.getType().getName(), 0)).sum();
+        final double asked = cost;
+        if (capped && cost > 0) {
+          if (conviene(escortValue, cost, protectedValue, Config.get().fattoreValore())) {
+            counted.addAll(att);
+          } else {
+            bought.clear();
+            cost = 0;
+          }
+        }
         bought.forEach(u -> extra.merge(u.getType().getName(), 1, Integer::sum));
         spent += cost;
         final JsonObject o = new JsonObject();
@@ -426,6 +459,12 @@ final class ScortaMinaccia {
         o.add("scorta_dalla_forza", TrasportiProtetti.perTipo(escort));
         o.add("scorta_da_comprare", TrasportiProtetti.perTipo(bought));
         o.addProperty("pu_necessari", cost);
+        if (capped) {
+          o.addProperty("valore_protetto", protectedValue);
+          o.addProperty("scorta_posseduta_pu", escortValue);
+          o.addProperty("pu_chiesti", asked);
+          o.addProperty("nemici_gia_contati", all0.size() - att.size());
+        }
         zones.add(z.getName(), o);
       }
       final JsonObject row = new JsonObject();

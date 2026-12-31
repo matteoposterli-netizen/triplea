@@ -226,6 +226,18 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theShipsOnlyForTheTroopsOfThisTurn() {
+    // the real game, round 4: with the troops of the next turns many ships and hardly a troop
+    final List<Integer> troops = List.of(3, 4);
+    final var future = ForzaStabile.coppie(70, 0, new int[] {2, 2, 2}, 7, 1, 2, 7, troops);
+    final var now = ForzaStabile.coppie(70, 0, new int[] {2, 2, 2}, 0, 1, 2, 7, troops);
+    assertThat(now.trasporti()).isPositive().isLessThan(future.trasporti());
+    assertThat(now.truppe()).isGreaterThan(future.truppe());
+    // no troop is left without a place
+    assertThat(now.trasporti() * 2 + 2).isGreaterThanOrEqualTo(now.truppe());
+  }
+
+  @Test
   void theMainConvoyIsTheBiggest() {
     assertThat(ForzaStabile.principale(Map.of("a", 20.0, "b", 40.0))).contains("b");
     assertThat(ForzaStabile.principale(Map.of("b", 40.0, "a", 40.0))).contains("a");

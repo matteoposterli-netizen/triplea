@@ -376,7 +376,12 @@ public final class ForzaStabile {
     final int[] back = byTurn ? trasportiPerTurno(data, player, c) : new int[] {near};
     // the troops of a turn that also buys their ships
     final double each = troopCost + (double) transportCost / per;
-    final int perTurn = byTurn && each > 0 ? (int) Math.round(Math.max(0, left) / each) : 0;
+    // NAVI PER TRUPPE: no ship for the troops of the next turns, still to be bought (switch off:
+    // they count)
+    final boolean onlyReal =
+        TrasportiUsa.acceso(data, player, StrategaInterruttori.NAVI_PER_TRUPPE);
+    final int perTurn =
+        byTurn && each > 0 && !onlyReal ? (int) Math.round(Math.max(0, left) / each) : 0;
     final Coppie wantedPairs =
         coppie(
             Math.max(0, left),
