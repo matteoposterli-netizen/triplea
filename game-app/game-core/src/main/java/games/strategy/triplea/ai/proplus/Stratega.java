@@ -190,7 +190,11 @@ public final class Stratega {
    * games vs 200, small US captures in the west R5-R12 0.7 vs 2.2 per game, US+UK units in the west
    * at R12 55 vs 48; Allied wins 52% vs 45%, not significant) + {@code navi_per_truppe} (1/1,
    * Matteo: 200 games vs 400, orders of 5+ transports at R4 10% vs 70%, empty ones at home at R5 4
-   * vs 7.5, troops landed by R8 23.3 vs 22.0; Allied wins 50% vs 48%, not significant).
+   * vs 7.5, troops landed by R8 23.3 vs 22.0; Allied wins 50% vs 48%, not significant) + {@code
+   * scorta_proporzionata} (1/1, Matteo: 400 games vs 600, 575 of 1370 escort orders cut, US PU lost
+   * at sea R5-R16 37 vs 33, Allied wins 47% vs 49%) and {@code spola_navi_comprate} (1/1, Matteo:
+   * 200 games vs 600, transports kept in port on guard turns 14% vs 30%, Allied wins 46% vs 49%),
+   * both not significant.
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -229,7 +233,9 @@ public final class Stratega {
           StrategaInterruttori.PARTENZA_DIFESA,
           StrategaInterruttori.SCORTA_SCARICO,
           StrategaInterruttori.ATTACCHI_CONCENTRATI,
-          StrategaInterruttori.NAVI_PER_TRUPPE);
+          StrategaInterruttori.NAVI_PER_TRUPPE,
+          StrategaInterruttori.SCORTA_PROPORZIONATA,
+          StrategaInterruttori.SPOLA_NAVI_COMPRATE);
 
   /** 26/12 (Matteo): the levers of the US and British landing, all in the Allies box. */
   static final List<StrategaInterruttori> SBARCO_USA_UK =
@@ -249,7 +255,9 @@ public final class Stratega {
           StrategaInterruttori.PARTENZA_DIFESA,
           StrategaInterruttori.SCORTA_SCARICO,
           StrategaInterruttori.ATTACCHI_CONCENTRATI,
-          StrategaInterruttori.NAVI_PER_TRUPPE);
+          StrategaInterruttori.NAVI_PER_TRUPPE,
+          StrategaInterruttori.SCORTA_PROPORZIONATA,
+          StrategaInterruttori.SPOLA_NAVI_COMPRATE);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce

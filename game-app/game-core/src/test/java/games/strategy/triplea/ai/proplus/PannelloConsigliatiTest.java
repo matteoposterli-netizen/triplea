@@ -101,7 +101,10 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           "scorta_scarico",
           "attacchi_concentrati",
           // 1/1, Matteo: transports only for the troops that exist (200 games)
-          "navi_per_truppe");
+          "navi_per_truppe",
+          // 1/1, Matteo: escort capped by what is at sea (400 games), guard ships counted (200)
+          "scorta_proporzionata",
+          "spola_navi_comprate");
 
   private @TempDir Path profile;
 

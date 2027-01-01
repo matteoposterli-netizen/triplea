@@ -277,7 +277,7 @@ public enum StrategaInterruttori {
   ATTACCHI_CONCENTRATI("attacchi_concentrati", false),
   /**
    * 31/12 (Matteo): the force the USA buy above the minimum never costs more than what is at sea
-   * and each enemy unit asks for it once ({@link ScortaMinaccia}); in no box.
+   * and each enemy unit asks for it once ({@link ScortaMinaccia}); in the Allies box since 1/1.
    */
   SCORTA_PROPORZIONATA("scorta_proporzionata", false),
   /**
@@ -294,7 +294,7 @@ public enum StrategaInterruttori {
   SCORTA_CARICHI("scorta_carichi", false),
   /**
    * 31/12 (Matteo): the shuttle counts the warships bought this turn for the home port ({@link
-   * Spola}); in no box.
+   * Spola}); in the Allies box since 1/1.
    */
   SPOLA_NAVI_COMPRATE("spola_navi_comprate", false),
   /** 31/12 (Matteo): the army of Leningrad does not go into Karelia ({@link Leningrado}). */
