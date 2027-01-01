@@ -73,7 +73,7 @@
       ],
       "perche": "si sceglie la combinazione che abbassa di piu' il rischio per PU: i cacciatorpediniere contro i sottomarini, portaerei e caccia contro gli aerei. I massimi (144 PU) servono solo al tempo di calcolo"
     },
-    "fattore_valore": {"valore": 1.0, "perche": "interruttore scorta_proporzionata (31/12, Matteo): la scorta cresce con la minaccia, senza un numero fisso di PU, ma quella di un punto (posseduta piu' comprata) non costa mai piu' dei trasporti e delle truppe che protegge. Partita vera del 31/12: R7-R13 78% della spesa USA in navi e aerei, forza 56 -> 308 PU, convoglio mai sbarcato"},
+    "fattore_valore": {"valore": 1.0, "perche": "interruttore scorta_proporzionata (31/12, Matteo): la scorta cresce con la minaccia, senza un numero fisso di PU, ma la forza intera (posseduta piu' comprata) non costa mai piu' di tutti i trasporti e le truppe in mare. Fino all'1/1 il limite era punto per punto: 200 partite, 49 PU persi in mare invece di 39. Partita vera del 31/12: R7-R13 78% della spesa USA in navi e aerei, forza 56 -> 308 PU, convoglio mai sbarcato"},
     "incursione": {
       "valore": 2,
       "perche": "dove nemmeno tutta la scorta regge l'attacco intero si copre il punto almeno da un'incursione di 2 aerei o navi, se la scorta vale meno dei trasporti. 30 partite del 26/12: 83 dei 132 trasporti USA affondati entro il R12 erano in questi punti, molte volte da un aereo solo"
