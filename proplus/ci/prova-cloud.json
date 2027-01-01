@@ -1,12 +1,23 @@
 {
-  "nome": "AD",
-  "semi": [
-    8310,
-    8509
-  ],
+  "nome": "CO-NT-PR",
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
-  "acceso": "Allies=attacchi_concentrati"
+  "prove": [
+    {
+      "nome": "CO",
+      "semi": [9965, 10164]
+    },
+    {
+      "nome": "NT",
+      "semi": [10165, 10364],
+      "acceso": "Allies=navi_per_truppe"
+    },
+    {
+      "nome": "PR",
+      "semi": [10365, 10564],
+      "acceso": "Allies=scorta_proporzionata"
+    }
+  ]
 }

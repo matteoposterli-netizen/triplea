@@ -40,6 +40,7 @@ import javax.annotation.Nullable;
  *                      operation per alliance (default: the data file, 70)
  * --stratega-regole S  step R1: "si" = the strategist answers with the rule-based baseline
  *                      (StrategaRegole, no network, cost 0) instead of the LLM
+ * --mappa FILE         the map XML, or a saved game (.tsvg) that goes on from where it was
  * --seme N             seed of the game dice (default 1; the AI's own simulations stay random)
  * --output DIR         output folder (default autoplay-output)
  * --minuti N           wall-clock limit; the game stops and the summary is partial (default 55)

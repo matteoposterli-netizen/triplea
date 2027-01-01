@@ -226,6 +226,35 @@ class ForzaStabileTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theShipsOnlyForTheTroopsOfThisTurn() {
+    // the real game, round 4: with the troops of the next turns many ships and hardly a troop
+    final List<Integer> troops = List.of(3, 4);
+    final var future = ForzaStabile.coppie(70, 0, new int[] {2, 2, 2}, 7, 1, 2, 7, troops);
+    final var now = ForzaStabile.coppie(70, 0, new int[] {2, 2, 2}, 0, 1, 2, 7, troops);
+    assertThat(now.trasporti()).isPositive().isLessThan(future.trasporti());
+    assertThat(now.truppe()).isGreaterThan(future.truppe());
+    // no troop is left without a place
+    assertThat(now.trasporti() * 2 + 2).isGreaterThanOrEqualTo(now.truppe());
+  }
+
+  @Test
+  void theTroopsThatExistHaveAPlaceNextTurn() {
+    // round 5 of SP: 2 ships back next turn, 5 within two: 13 troops, half of them stayed home
+    final List<Integer> troops = List.of(3, 6);
+    final int[] back = {2, 5, 5};
+    final int[] places = java.util.Arrays.stream(back).map(n -> n * 2).toArray();
+    final var later = ForzaStabile.coppie(62, 5, places, 0, 1, 2, 7, troops);
+    final var next = ForzaStabile.coppie(62, 5, places, 0, 0, 2, 7, troops);
+    assertThat(next.trasporti()).isGreaterThan(later.trasporti());
+    assertThat(next.trasporti() * 2 + places[0]).isGreaterThanOrEqualTo(5 + next.truppe());
+    // the British that board the US ships are troops that exist: one ship more for two of them
+    assertThat(ForzaStabile.coppie(62, 7, places, 0, 0, 2, 7, troops).trasporti())
+        .isGreaterThanOrEqualTo(next.trasporti());
+    assertThat(PonteAlleato.senzaNave(6, 1, 2)).isEqualTo(4);
+    assertThat(PonteAlleato.senzaNave(2, 3, 2)).isZero();
+  }
+
+  @Test
   void theMainConvoyIsTheBiggest() {
     assertThat(ForzaStabile.principale(Map.of("a", 20.0, "b", 40.0))).contains("b");
     assertThat(ForzaStabile.principale(Map.of("b", 40.0, "a", 40.0))).contains("a");

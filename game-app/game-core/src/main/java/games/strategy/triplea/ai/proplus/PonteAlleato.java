@@ -96,6 +96,41 @@ public final class PonteAlleato {
     return out;
   }
 
+  /**
+   * The UK's land units in America that need a US ship: those without a place on the UK's own empty
+   * transports next to America. 0 with the bridge off.
+   */
+  static int inAttesa(final GameState data, final GamePlayer us, final int perTransport) {
+    final LevePv1.Config cfg = LevePv1.Config.get();
+    final GamePlayer uk = nazione(data, cfg.ponteNazione());
+    if (uk == null || !attivo(data, us)) {
+      return 0;
+    }
+    final Set<Territory> zones = new LinkedHashSet<>();
+    for (final String n : cfg.america()) {
+      final Territory t = data.getMap().getTerritoryOrNull(n);
+      if (t != null) {
+        zones.addAll(data.getMap().getNeighbors(t, Matches.territoryIsWater()));
+      }
+    }
+    final int own =
+        zones.stream()
+            .mapToInt(
+                z ->
+                    z.getMatches(
+                            Matches.unitIsOwnedBy(uk)
+                                .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
+                                .and(u -> !u.isTransporting()))
+                        .size())
+            .sum();
+    return senzaNave(inAmerica(data, uk).size(), own, perTransport);
+  }
+
+  /** The troops without a place on {@code ships} empty ships (pure). */
+  static int senzaNave(final int troops, final int ships, final int perTransport) {
+    return Math.max(0, troops - ships * perTransport);
+  }
+
   private static Predicate<Unit> terra(final GamePlayer player) {
     return Matches.unitIsOwnedBy(player)
         .and(Matches.unitIsLand())

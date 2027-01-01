@@ -99,7 +99,9 @@ class PannelloConsigliatiTest extends AbstractClientSettingTestCase {
           // transports
           "partenza_difesa",
           "scorta_scarico",
-          "attacchi_concentrati");
+          "attacchi_concentrati",
+          // 1/1, Matteo: transports only for the troops that exist (200 games)
+          "navi_per_truppe");
 
   private @TempDir Path profile;
 

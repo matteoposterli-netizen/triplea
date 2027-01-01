@@ -214,6 +214,9 @@ final class ScortaScarico {
                 .keySet());
       }
     }
+    // SCORTA CARICHI: and those that can cover the empty American ones afterwards (switch off:
+    // none)
+    zones.addAll(SbarcoComune.zoneVuoti(data, player).keySet());
     final Set<Unit> out = new LinkedHashSet<>();
     for (final Territory t : data.getMap().getTerritories()) {
       if (!t.isWater()) {
@@ -275,8 +278,13 @@ final class ScortaScarico {
         targets.add(t);
       }
     }
+    final boolean loadedFirst = SbarcoComune.caricatiPrima(data, player);
     if (from.isEmpty() || targets.isEmpty()) {
-      return from.keySet();
+      final Set<Unit> rest = new LinkedHashSet<>(from.keySet());
+      if (loadedFirst) {
+        rest.removeAll(SbarcoComune.copriVuoti(proData, calc, del, rest));
+      }
+      return rest;
     }
     final Map<Unit, Set<Territory>> reach = new LinkedHashMap<>();
     from.forEach(
@@ -308,7 +316,12 @@ final class ScortaScarico {
                         .toList(),
                 k ->
                     perdita(
-                        proData, calc, z, threat.get(z), difensori(data, player, z, from, ships)));
+                        proData,
+                        calc,
+                        z,
+                        threat.get(z),
+                        difensori(data, player, z, from, ships),
+                        loadedFirst ? carico(proData, z) : 0));
     final Map<Unit, Territory> plan = assegna(from, reach, targets, loss, cfg.guadagnoMinimo());
 
     final Set<Unit> used = new LinkedHashSet<>();
@@ -331,6 +344,9 @@ final class ScortaScarico {
       row.addProperty(
           "trasporti",
           z.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsSeaTransport())).size());
+      if (loadedFirst) {
+        row.addProperty("carico_a_bordo", carico(proData, z));
+      }
       row.addProperty("minaccia", threat.get(z).stream().mapToInt(List::size).max().orElse(0));
       row.addProperty("perdita_prima", AlleatiR5.round1(loss.applyAsDouble(z, before)));
       row.addProperty("perdita_dopo", AlleatiR5.round1(loss.applyAsDouble(z, stay)));
@@ -353,6 +369,9 @@ final class ScortaScarico {
             ? "nessuna nave libera riduce la perdita attesa dei trasporti"
             : "le navi libere restano con i trasporti dove la perdita attesa cala di piu'",
         o);
+    if (loadedFirst) {
+      back.removeAll(SbarcoComune.copriVuoti(proData, calc, del, back));
+    }
     return back;
   }
 
@@ -401,13 +420,26 @@ final class ScortaScarico {
     return List.copyOf(out);
   }
 
+  /** The value of the own troops on board in {@code z}: lost with their transports. */
+  private static double carico(final ProData proData, final Territory z) {
+    return PonteRegnoUnito.tuv(
+        proData,
+        z
+            .getMatches(
+                Matches.unitIsOwnedBy(proData.getPlayer()).and(Matches.unitIsSeaTransport()))
+            .stream()
+            .flatMap(t -> t.getTransporting().stream())
+            .toList());
+  }
+
   /** The TUV the worst enemy is expected to gain in {@code z}: the mean over the shares. */
   private static double perdita(
       final ProData proData,
       final ProOddsCalculator calc,
       final Territory z,
       final List<List<Unit>> threats,
-      final List<Unit> def) {
+      final List<Unit> def,
+      final double cargo) {
     if (def.isEmpty()) {
       return 0;
     }
@@ -417,7 +449,7 @@ final class ScortaScarico {
       for (final double share : Config.get().quote()) {
         final ProBattleResult r =
             calc.calculateBattleResults(proData, z, quota(all, share), def, List.of());
-        sum += Math.max(0, r.getTuvSwing());
+        sum += Math.max(0, r.getTuvSwing()) + cargo * r.getWinPercentage() / 100;
       }
       worst = Math.max(worst, sum / Config.get().quote().size());
     }

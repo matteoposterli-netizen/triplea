@@ -13,6 +13,7 @@ on:
       - partenza-difesa
       - scorta-scarico
       - attacchi-piccoli
+      - spesa-usa
 permissions:
   contents: write
   actions: read
@@ -41,7 +42,7 @@ jobs:
       - name: Tests of the levers
         run: |
           ./gradlew --no-daemon :game-core:test --tests '*ScortaScaricoTest' --tests '*PartenzaDifesaTest' --tests '*GuarnigioniFermeTest' --tests '*AvanzataMassaTest' --tests '*PannelloConsigliatiTest' \
-            --tests '*SbarcoUkTest' --tests '*TieniTestaTest' --tests '*RinforzaTesteTest' --tests '*ReteSbarchiTest'
+            --tests '*SbarcoUkTest' --tests '*TieniTestaTest' --tests '*RinforzaTesteTest' --tests '*ReteSbarchiTest' --tests '*PartitaVeraTest' --tests '*MemoriaSbarchiTest' --tests '*ScortaMinacciaTest' --tests '*ForzaStabileTest'
       - name: Kit
         run: |
           git clone --depth 1 https://github.com/triplea-maps/world_war_ii_europe.git map-repo

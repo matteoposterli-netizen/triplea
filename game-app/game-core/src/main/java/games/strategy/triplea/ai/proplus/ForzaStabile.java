@@ -281,18 +281,26 @@ public final class ForzaStabile {
     final Map<String, Integer> wanted = obiettivo(c, threat ? 1 : round);
     final Map<String, Integer> owned = posseduti(data, player, wanted.keySet());
     final List<ProPurchaseOrders.Mandatory> mandatory = new ArrayList<>();
+    // DIFESA CASA USA: with enemy troops next to home the infantry it lacks first (off: none)
+    final int home = CasaUsa.fanterie(data, player, costs, pus);
+    if (home > 0) {
+      mandatory.add(
+          new ProPurchaseOrders.Mandatory(
+              "truppe_casa", List.of("infantry"), home, c.casa().get(0)));
+    }
+    final int homePus = home * costs.getOrDefault("infantry", 0);
     // PORTO SICURO: the home port first, its guards are not part of the force
     final int guards = guardiaPorto(data, player).size();
     final int ordered =
         Math.min(
             Math.max(0, guardiaServe(data, player) - guards),
-            costs.getOrDefault("destroyer", 0) <= 0 ? 0 : pus / costs.get("destroyer"));
+            costs.getOrDefault("destroyer", 0) <= 0 ? 0 : (pus - homePus) / costs.get("destroyer"));
     if (ordered > 0) {
       mandatory.add(
           new ProPurchaseOrders.Mandatory(
               "guardia_porto", List.of("destroyer"), ordered, c.casa().get(0)));
     }
-    final int guardPus = ordered * costs.getOrDefault("destroyer", 0);
+    final int guardPus = homePus + ordered * costs.getOrDefault("destroyer", 0);
     owned.computeIfPresent(
         "destroyer",
         (k, n) ->
@@ -373,17 +381,25 @@ public final class ForzaStabile {
     final int per = c.truppePerTrasporto();
     final boolean byTurn =
         TrasportiUsa.acceso(data, player, StrategaInterruttori.TRASPORTI_RITORNO_USA);
-    final int[] back = byTurn ? trasportiPerTurno(data, player, c) : new int[] {near};
+    // NAVI PER TRUPPE: no ship for the troops of the next turns, still to be bought (switch off:
+    // they count); the troops that exist have a place next turn, the ships back later do not count
+    final boolean onlyReal =
+        TrasportiUsa.acceso(data, player, StrategaInterruttori.NAVI_PER_TRUPPE);
+    final int[] back = byTurn ? trasportiPerTurno(data, player, c, !onlyReal) : new int[] {near};
     // the troops of a turn that also buys their ships
     final double each = troopCost + (double) transportCost / per;
-    final int perTurn = byTurn && each > 0 ? (int) Math.round(Math.max(0, left) / each) : 0;
+    final int perTurn =
+        byTurn && each > 0 && !onlyReal ? (int) Math.round(Math.max(0, left) / each) : 0;
+    // the British troops in America take the empty US ships in their own turn (ponte_alleato):
+    // they exist, so their places are ordered too
+    final int british = onlyReal ? PonteAlleato.inAttesa(data, player, per) : 0;
     final Coppie wantedPairs =
         coppie(
             Math.max(0, left),
-            waiting,
+            waiting + british,
             java.util.Arrays.stream(back).map(n -> n * per).toArray(),
             perTurn,
-            byTurn ? 1 : 0,
+            byTurn && !onlyReal ? 1 : 0,
             per,
             transportCost,
             troopCosts);
@@ -416,6 +432,7 @@ public final class ForzaStabile {
     row.addProperty("forza_ordinata_pu", forcePus);
     row.add("truppe_fabbriche_fuori", abroad);
     row.addProperty("truppe_in_costa", waiting);
+    row.addProperty("inglesi_in_attesa", british);
     row.addProperty("guardia_porto", guards);
     row.addProperty("guardia_porto_ordinata", ordered);
     row.add("tipi_truppe", new Gson().toJsonTree(troops));
@@ -527,6 +544,15 @@ public final class ForzaStabile {
    * back: element {@code k} = those in port within {@code k + 1} turns.
    */
   static int[] trasportiPerTurno(final GameState data, final GamePlayer player, final Config c) {
+    return trasportiPerTurno(data, player, c, true);
+  }
+
+  /**
+   * As above; without {@code portBonus} the ships in a far port do not count one zone more: those
+   * of a landing of this turn are often still away the next one (NAVI PER TRUPPE).
+   */
+  static int[] trasportiPerTurno(
+      final GameState data, final GamePlayer player, final Config c, final boolean portBonus) {
     final int[] out = new int[TURNI_RITORNO];
     final Set<Territory> ports = porti(data, c.casa());
     final Map<Territory, Integer> steps =
@@ -541,7 +567,11 @@ public final class ForzaStabile {
                   Matches.unitIsOwnedBy(player)
                       .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
                       .and(t -> !t.isTransporting()))) {
-        final int turn = turno(z.getValue(), Portata.movimento(data, u, z.getKey()));
+        final int movement =
+            portBonus
+                ? Portata.movimento(data, u, z.getKey())
+                : u.getUnitAttachment().getMovement(player);
+        final int turn = turno(z.getValue(), movement);
         for (int k = turn - 1; k < out.length; k++) {
           out[k]++;
         }
@@ -645,6 +675,26 @@ public final class ForzaStabile {
                 .thenComparing(PER_ID))
         .limit(needed)
         .toList();
+  }
+
+  /** The destroyers bought this turn that the home port gets as its guard (switch off: none). */
+  static List<Unit> guardieComprate(final GameState data, final GamePlayer player) {
+    if (!TrasportiUsa.acceso(data, player, StrategaInterruttori.SPOLA_NAVI_COMPRATE)) {
+      return List.of();
+    }
+    final int missing = guardiaServe(data, player) - guardiaPorto(data, player).size();
+    return missing <= 0
+        ? List.of()
+        : player.getUnitCollection().getUnits().stream()
+            .filter(u -> "destroyer".equals(u.getType().getName()))
+            .sorted(PER_ID)
+            .limit(missing)
+            .toList();
+  }
+
+  /** The home sea zone where the guards are placed: next to the first home factory. */
+  static Set<Territory> portoGuardie(final GameState data) {
+    return porti(data, Config.get().casa().subList(0, 1));
   }
 
   /** An enemy warship is in a home port. */

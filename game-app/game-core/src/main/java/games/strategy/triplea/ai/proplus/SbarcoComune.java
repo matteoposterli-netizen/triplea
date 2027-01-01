@@ -186,6 +186,89 @@ public final class SbarcoComune {
     }
   }
 
+  /** SCORTA CARICHI on: the empty American transports come after the British ones. */
+  static boolean caricatiPrima(final GameState data, final GamePlayer player) {
+    return TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_CARICHI);
+  }
+
+  /** No transport of {@code usa} in {@code z} has troops on board or unloaded this turn. */
+  static boolean soloVuoti(final Territory z, final GamePlayer usa) {
+    return z.getMatches(Matches.unitIsOwnedBy(usa).and(Matches.unitIsSeaTransport())).stream()
+        .noneMatch(Unit::isTransporting);
+  }
+
+  /** The zones with only empty American transports, at least the data's minimum. */
+  static Map<Territory, Integer> zoneVuoti(final GameState data, final GamePlayer player) {
+    final GamePlayer usa = data.getPlayerList().getPlayerId(Config.get().usa());
+    final Map<Territory, Integer> out = new LinkedHashMap<>();
+    if (usa == null || !inglese(data, player) || !caricatiPrima(data, player)) {
+      return out;
+    }
+    for (final Territory z : data.getMap().getTerritories()) {
+      if (z.isWater() && SbarcoConcentrato.libera(player).test(z)) {
+        final int n =
+            z.getMatches(Matches.unitIsOwnedBy(usa).and(Matches.unitIsSeaTransport())).size();
+        if (n >= Config.get().trasportiMinimi() && soloVuoti(z, usa)) {
+          out.put(z, n);
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * SCORTA CARICHI, after the own transports are covered: the ships {@code left} cover the empty
+   * American transports, the biggest convoy first. Returns the ships used.
+   */
+  static Set<Unit> copriVuoti(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final IMoveDelegate del,
+      final Set<Unit> left) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    final Map<Territory, Integer> zones = zoneVuoti(data, player);
+    final Set<Unit> used = new LinkedHashSet<>();
+    if (zones.isEmpty() || left.isEmpty()) {
+      return used;
+    }
+    final Set<GamePlayer> enemies = new LinkedHashSet<>();
+    data.getPlayerList().getPlayers().stream().filter(player::isAtWar).forEach(enemies::add);
+    final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
+    tm.populateEnemyAttackOptionsOfEveryEnemy(zones.keySet(), zones.keySet());
+    final Set<Unit> busy = new HashSet<>();
+    for (final Territory t : data.getMap().getTerritories()) {
+      t.getMatches(Matches.unitIsOwnedBy(player)).stream()
+          .filter(u -> !left.contains(u))
+          .forEach(busy::add);
+    }
+    final JsonArray rows = new JsonArray();
+    final List<Territory> order = new ArrayList<>(zones.keySet());
+    order.sort(
+        Comparator.comparingInt((Territory z) -> -zones.get(z)).thenComparing(Territory::getName));
+    for (final Territory z : order) {
+      final JsonObject o = new JsonObject();
+      o.addProperty("zona", z.getName());
+      o.addProperty("trasporti_usa", zones.get(z));
+      final Map<Territory, List<Unit>> escort = new LinkedHashMap<>();
+      if (copri(proData, calc, tm, enemies, z, List.of(), escort, busy, o)) {
+        used.addAll(SbarcoConcentrato.muovi(data, player, del, escort.get(z), z));
+      }
+      rows.add(o);
+    }
+    final JsonObject row = new JsonObject();
+    row.add("zone", rows);
+    row.add("navi", TrasportiProtetti.perTipo(List.copyOf(used)));
+    IndicazioniP6.registra(
+        data,
+        player,
+        TIPO,
+        "SCORTA_VUOTI_DOPO",
+        "trasporti USA vuoti coperti con le navi rimaste dopo i trasporti inglesi",
+        row);
+    return used;
+  }
+
   /** An enemy factory within {@code steps} land moves of {@code t}: the troops have work there. */
   private static boolean versoFabbrica(
       final GameState data, final GamePlayer player, final Territory t, final int steps) {
@@ -253,10 +336,20 @@ public final class SbarcoComune {
                     targets.stream().noneMatch(t -> data.getMap().getNeighbors(z).contains(t)))
             .thenComparingInt(z -> -convoys.get(z))
             .thenComparing(Territory::getName));
+    final boolean loadedFirst = caricatiPrima(data, player);
     for (final Territory z : order) {
       final JsonObject o = new JsonObject();
       o.addProperty("zona", z.getName());
       o.addProperty("trasporti_usa", convoys.get(z));
+      if (loadedFirst
+          && usa != null
+          && soloVuoti(z, usa)
+          && targets.stream().noneMatch(t -> data.getMap().getNeighbors(z).contains(t))) {
+        // SCORTA CARICHI: after the own transports, with the ships that are left
+        o.addProperty("rinviata_vuoti", true);
+        zj.add(o);
+        continue;
+      }
       copri(proData, calc, tm, enemies, z, List.of(), escort, busy, o);
       zj.add(o);
     }

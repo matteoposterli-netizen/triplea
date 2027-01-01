@@ -1,0 +1,13 @@
+{
+  "descrizione": "Leningrado (31/12). Interruttore leningrado_non_in_carelia, spento, in nessuna casella, solo Russia. Quando la citta' puo' cadere l'esercito non va in Carelia, da dove non si rientra.",
+  "parametri": {
+    "citta": {"valore": "Novgorod", "perche": "Leningrado sulla mappa"},
+    "sacca": {"valore": ["Karelia", "Vyborg", "Finland"], "perche": "via terra rientrano solo da Leningrado"},
+    "ritirata": {"valore": ["Archangel", "Belarus"], "perche": "i territori accanto che portano a Mosca"},
+    "raggio_nemico": {"valore": 2, "perche": "carri e meccanizzati arrivano da due passi"},
+    "rapporto_rischio": {"valore": 0.7, "perche": "sotto, l'esercito in citta' regge largamente. Scelta ragionata, non misurata"},
+    "soglia_tenuta": {"valore": 50, "perche": "come nelle altre leve: sopra il posto non regge"},
+    "guardia": {"valore": 1, "perche": "un'unita' ferma i carri e i meccanizzati in citta'"},
+    "forza_minima": {"valore": 5, "perche": "sotto non c'e' un esercito da salvare"}
+  }
+}

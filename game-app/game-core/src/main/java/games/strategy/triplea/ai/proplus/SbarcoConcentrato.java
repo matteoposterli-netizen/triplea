@@ -279,6 +279,9 @@ public final class SbarcoConcentrato {
 
     int round = -1;
 
+    /** The memory saved in the game was read (or there was none): once per AI. */
+    boolean letta;
+
     void inizio(final int r) {
       if (r != round) {
         round = r;
@@ -952,6 +955,8 @@ public final class SbarcoConcentrato {
     st.rete.tenuta.stream().map(byId::get).filter(java.util.Objects::nonNull).forEach(held::add);
     // PORTO SICURO: and the guards of the home port
     held.addAll(ForzaStabile.guardiaPorto(data, player));
+    // DIFESA CASA USA: the troops the home needs against who is next to it (switch off: none)
+    held.addAll(CasaUsa.ferme(data, player));
     // the troops waiting at a base stay there
     for (final String id : st.truppeBase) {
       final Unit u = byId.get(id);
@@ -1032,7 +1037,9 @@ public final class SbarcoConcentrato {
     }
     // step RINFORZO A TERRA (22/12, Matteo): the force left on board unloads on an allied
     // bridgehead next to the targets instead of waiting at sea (not in the orchestrator's pressure)
-    if (RinforzoATerra.attiva(data, player)
+    final List<Territory> home = CasaUsa.richiamo(data, player, onBoard);
+    if (home.isEmpty()
+        && RinforzoATerra.attiva(data, player)
         && !(FronteOvest.attivo(data, player) && FronteOvest.inPressione(data, st.ovest))) {
       onBoard.removeAll(RinforzoATerra.esegui(proData, calc, del, onBoard, held));
     }
@@ -1048,6 +1055,10 @@ public final class SbarcoConcentrato {
         gather = b;
         atBase = true;
       }
+    }
+    // DIFESA CASA USA: the convoy goes back to the home port and lands there
+    if (!home.isEmpty()) {
+      gather = Optional.of(new Raduno(home, Map.of()));
     }
     final Set<Territory> threatened = new LinkedHashSet<>(unloadZones);
     gather.ifPresent(
@@ -1204,6 +1215,10 @@ public final class SbarcoConcentrato {
       }
       row.addProperty("trasporti_arrivati", arrived);
       row.addProperty("trasporti_in_viaggio", transit);
+      if (!home.isEmpty()) {
+        row.addProperty("richiamo_casa", true);
+        row.addProperty("unita_sbarcate_a_casa", CasaUsa.sbarca(data, player, del, there, z));
+      }
       if (safe) {
         row.addProperty("fermati_per_rischio", heldBack);
       }

@@ -188,7 +188,9 @@ public final class Stratega {
    * and retaken at once 0.52 vs 0.86 per game; British transports lost R5-R12 31 vs 40 PU; Allied
    * wins 42% and 46% vs 40%, not significant) + {@code attacchi_concentrati} (30/12, Matteo: 200
    * games vs 200, small US captures in the west R5-R12 0.7 vs 2.2 per game, US+UK units in the west
-   * at R12 55 vs 48; Allied wins 52% vs 45%, not significant).
+   * at R12 55 vs 48; Allied wins 52% vs 45%, not significant) + {@code navi_per_truppe} (1/1,
+   * Matteo: 200 games vs 400, orders of 5+ transports at R4 10% vs 70%, empty ones at home at R5 4
+   * vs 7.5, troops landed by R8 23.3 vs 22.0; Allied wins 50% vs 48%, not significant).
    */
   public static final List<StrategaInterruttori> ALLEATI_CONSIGLIATI =
       List.of(
@@ -226,7 +228,8 @@ public final class Stratega {
           StrategaInterruttori.AVANZATA_PRUDENTE,
           StrategaInterruttori.PARTENZA_DIFESA,
           StrategaInterruttori.SCORTA_SCARICO,
-          StrategaInterruttori.ATTACCHI_CONCENTRATI);
+          StrategaInterruttori.ATTACCHI_CONCENTRATI,
+          StrategaInterruttori.NAVI_PER_TRUPPE);
 
   /** 26/12 (Matteo): the levers of the US and British landing, all in the Allies box. */
   static final List<StrategaInterruttori> SBARCO_USA_UK =
@@ -245,7 +248,8 @@ public final class Stratega {
           StrategaInterruttori.AVANZATA_PRUDENTE,
           StrategaInterruttori.PARTENZA_DIFESA,
           StrategaInterruttori.SCORTA_SCARICO,
-          StrategaInterruttori.ATTACCHI_CONCENTRATI);
+          StrategaInterruttori.ATTACCHI_CONCENTRATI,
+          StrategaInterruttori.NAVI_PER_TRUPPE);
 
   /**
    * Step PF1: "Asse consigliato" = impegno + assedio (step P11); step P16b: + germania_veloce

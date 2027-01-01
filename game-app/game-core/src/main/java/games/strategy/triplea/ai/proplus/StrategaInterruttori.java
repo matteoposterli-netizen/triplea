@@ -276,6 +276,30 @@ public enum StrategaInterruttori {
    */
   ATTACCHI_CONCENTRATI("attacchi_concentrati", false),
   /**
+   * 31/12 (Matteo): the force the USA buy above the minimum never costs more than what is at sea
+   * and each enemy unit asks for it once ({@link ScortaMinaccia}); in no box.
+   */
+  SCORTA_PROPORZIONATA("scorta_proporzionata", false),
+  /**
+   * 31/12 (Matteo): the USA buy ships only for the troops that exist or are bought this turn, not
+   * for those of the next turns ({@link ForzaStabile}); in the Allies box since 1/1.
+   */
+  NAVI_PER_TRUPPE("navi_per_truppe", false),
+  /** 31/12 (Matteo): the USA defend their home first ({@link CasaUsa}); in no box. */
+  DIFESA_CASA_USA("difesa_casa_usa", false),
+  /**
+   * 31/12 (Matteo): the British warships cover the loaded and the own transports before the empty
+   * American ones ({@link SbarcoComune}, {@link ScortaScarico}); in no box.
+   */
+  SCORTA_CARICHI("scorta_carichi", false),
+  /**
+   * 31/12 (Matteo): the shuttle counts the warships bought this turn for the home port ({@link
+   * Spola}); in no box.
+   */
+  SPOLA_NAVI_COMPRATE("spola_navi_comprate", false),
+  /** 31/12 (Matteo): the army of Leningrad does not go into Karelia ({@link Leningrado}). */
+  LENINGRADO("leningrado_non_in_carelia", false),
+  /**
    * 27/12 (Matteo): the fighters go where they can escort ({@link ScortaBombardieri}); Allies box.
    */
   SCORTA_BOMBARDIERI("scorta_bombardieri", false);

@@ -210,6 +210,24 @@ class ScortaMinacciaTest extends AbstractClientSettingTestCase {
   }
 
   @Test
+  void theEscortOfAPointNeverCostsMoreThanWhatItProtects() {
+    assertThat(ScortaMinaccia.conviene(20, 20, 40, 1)).isTrue();
+    assertThat(ScortaMinaccia.conviene(20, 28, 40, 1)).isFalse();
+    assertThat(ScortaMinaccia.conviene(0, 8, 7, 1)).isFalse();
+    assertThat(ScortaMinaccia.Config.get().fattoreValore()).isEqualTo(1.0);
+    for (final StrategaInterruttori s :
+        List.of(StrategaInterruttori.SCORTA_PROPORZIONATA, StrategaInterruttori.NAVI_PER_TRUPPE)) {
+      assertThat(s.predefinito()).isFalse();
+      assertThat(StrategaInterruttori.of(s.id())).contains(s);
+    }
+    on("forza_stabile_usa,scorta_minaccia_usa");
+    assertThat(ScortaMinaccia.proporzionata(data, player("Americans"))).isFalse();
+    on("forza_stabile_usa,scorta_minaccia_usa,scorta_proporzionata");
+    assertThat(ScortaMinaccia.proporzionata(data, player("Americans"))).isTrue();
+    assertThat(ScortaMinaccia.proporzionata(data, player("British"))).isFalse();
+  }
+
+  @Test
   void theBombersComeBackFromTheirRound() {
     final ProPurchaseOrders.Mandatory two =
         new ProPurchaseOrders.Mandatory("bomber", List.of("bomber"), 2, "Eastern United States");

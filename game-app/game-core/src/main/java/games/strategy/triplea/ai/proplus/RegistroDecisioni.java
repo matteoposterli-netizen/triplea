@@ -162,6 +162,8 @@ public final class RegistroDecisioni {
           "aerei_spiaggia",
           "scorta_scarico",
           "attacchi_concentrati",
+          "difesa_casa_usa",
+          "leningrado",
           "avanzata_massa");
 
   /** The closed list of reason codes. */
@@ -345,6 +347,15 @@ public final class RegistroDecisioni {
           "SCORTA_SCARICO",
           "SCORTA_SCARICO_NESSUNA",
           "LOGORAMENTO_FERMATO",
+          // step PARTITA VERA (31/12)
+          "CASA_CONTRATTACCO",
+          "CASA_MINACCIATA",
+          "CASA_ACQUISTO",
+          "SCORTA_VUOTI_DOPO",
+          "LENINGRADO_ESCLUSO",
+          "LENINGRADO_RESTA",
+          "LENINGRADO_RITIRATA",
+          "LENINGRADO_ERRORE",
           "DISTACCO_FERMATO",
           "AVANZATA_RINUNCIA",
           "AVANZATA_ATTESA",
