@@ -1,19 +1,16 @@
 {
-  "nome": "PV-SN",
+  "nome": "PN",
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
   "prove": [
     {
-      "nome": "PV",
-      "semi": [10968, 11167],
-      "acceso": "Allies=scorta_proporzionata"
-    },
-    {
-      "nome": "SN",
-      "semi": [11168, 11367],
-      "acceso": "Allies=spola_navi_comprate"
+      "nome": "PN",
+      "semi": [
+        11368,
+        11567
+      ]
     }
   ]
 }
