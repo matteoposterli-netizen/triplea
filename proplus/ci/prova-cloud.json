@@ -1,19 +1,19 @@
 {
-  "nome": "PT-CT",
+  "nome": "PV-SN",
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
   "prove": [
     {
-      "nome": "PT",
-      "semi": [10568, 10767],
+      "nome": "PV",
+      "semi": [10968, 11167],
       "acceso": "Allies=scorta_proporzionata"
     },
     {
-      "nome": "CT",
-      "semi": [10768, 10967],
-      "acceso": "Allies=scorta_carichi+spola_navi_comprate"
+      "nome": "SN",
+      "semi": [11168, 11367],
+      "acceso": "Allies=spola_navi_comprate"
     }
   ]
 }
