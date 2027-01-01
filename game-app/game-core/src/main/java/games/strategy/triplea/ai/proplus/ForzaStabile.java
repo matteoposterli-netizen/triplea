@@ -381,22 +381,25 @@ public final class ForzaStabile {
     final int per = c.truppePerTrasporto();
     final boolean byTurn =
         TrasportiUsa.acceso(data, player, StrategaInterruttori.TRASPORTI_RITORNO_USA);
-    final int[] back = byTurn ? trasportiPerTurno(data, player, c) : new int[] {near};
-    // the troops of a turn that also buys their ships
-    final double each = troopCost + (double) transportCost / per;
     // NAVI PER TRUPPE: no ship for the troops of the next turns, still to be bought (switch off:
-    // they count)
+    // they count); the troops that exist have a place next turn, the ships back later do not count
     final boolean onlyReal =
         TrasportiUsa.acceso(data, player, StrategaInterruttori.NAVI_PER_TRUPPE);
+    final int[] back = byTurn ? trasportiPerTurno(data, player, c, !onlyReal) : new int[] {near};
+    // the troops of a turn that also buys their ships
+    final double each = troopCost + (double) transportCost / per;
     final int perTurn =
         byTurn && each > 0 && !onlyReal ? (int) Math.round(Math.max(0, left) / each) : 0;
+    // the British troops in America take the empty US ships in their own turn (ponte_alleato):
+    // they exist, so their places are ordered too
+    final int british = onlyReal ? PonteAlleato.inAttesa(data, player, per) : 0;
     final Coppie wantedPairs =
         coppie(
             Math.max(0, left),
-            waiting,
+            waiting + british,
             java.util.Arrays.stream(back).map(n -> n * per).toArray(),
             perTurn,
-            byTurn ? 1 : 0,
+            byTurn && !onlyReal ? 1 : 0,
             per,
             transportCost,
             troopCosts);
@@ -429,6 +432,7 @@ public final class ForzaStabile {
     row.addProperty("forza_ordinata_pu", forcePus);
     row.add("truppe_fabbriche_fuori", abroad);
     row.addProperty("truppe_in_costa", waiting);
+    row.addProperty("inglesi_in_attesa", british);
     row.addProperty("guardia_porto", guards);
     row.addProperty("guardia_porto_ordinata", ordered);
     row.add("tipi_truppe", new Gson().toJsonTree(troops));
@@ -540,6 +544,15 @@ public final class ForzaStabile {
    * back: element {@code k} = those in port within {@code k + 1} turns.
    */
   static int[] trasportiPerTurno(final GameState data, final GamePlayer player, final Config c) {
+    return trasportiPerTurno(data, player, c, true);
+  }
+
+  /**
+   * As above; without {@code portBonus} the ships in a far port do not count one zone more: those
+   * of a landing of this turn are often still away the next one (NAVI PER TRUPPE).
+   */
+  static int[] trasportiPerTurno(
+      final GameState data, final GamePlayer player, final Config c, final boolean portBonus) {
     final int[] out = new int[TURNI_RITORNO];
     final Set<Territory> ports = porti(data, c.casa());
     final Map<Territory, Integer> steps =
@@ -554,7 +567,11 @@ public final class ForzaStabile {
                   Matches.unitIsOwnedBy(player)
                       .and(Matches.unitIsSeaTransportButNotCombatSeaTransport())
                       .and(t -> !t.isTransporting()))) {
-        final int turn = turno(z.getValue(), Portata.movimento(data, u, z.getKey()));
+        final int movement =
+            portBonus
+                ? Portata.movimento(data, u, z.getKey())
+                : u.getUnitAttachment().getMovement(player);
+        final int turn = turno(z.getValue(), movement);
         for (int k = turn - 1; k < out.length; k++) {
           out[k]++;
         }

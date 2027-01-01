@@ -1,19 +1,23 @@
 {
-  "nome": "LG-CS",
+  "nome": "CO-NT-PR",
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
   "prove": [
     {
-      "nome": "LG",
-      "semi": [9560, 9759],
-      "acceso": "Allies=leningrado_non_in_carelia"
+      "nome": "CO",
+      "semi": [9965, 10164]
     },
     {
-      "nome": "CS",
-      "semi": [9760, 9959],
-      "acceso": "Allies=scorta_carichi+spola_navi_comprate+difesa_casa_usa"
+      "nome": "NT",
+      "semi": [10165, 10364],
+      "acceso": "Allies=navi_per_truppe"
+    },
+    {
+      "nome": "PR",
+      "semi": [10365, 10564],
+      "acceso": "Allies=scorta_proporzionata"
     }
   ]
 }
