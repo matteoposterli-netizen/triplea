@@ -324,6 +324,7 @@ public class ProPlusAi extends ProAi {
     }
     if (nonCombat) {
       playPv1AfterHard(moveDel, data, player);
+      playAmericanEscorts(moveDel, data, player);
     } else {
       playUkraineCounterattack(moveDel, data, player);
       playFortressCounterattack(moveDel, data, player);
@@ -860,10 +861,28 @@ public class ProPlusAi extends ProAi {
     return held;
   }
 
+  /** SCORTA SCARICO USA: after every other move (switch off: nothing). */
+  private void playAmericanEscorts(
+      final IMoveDelegate moveDel, final GameData data, final GamePlayer player) {
+    if (!ScortaScarico.ancheVuoti(data, player)) {
+      return;
+    }
+    try {
+      initializeData();
+      prepareData(data);
+      attendiCalcolatore(data, player);
+      initializeData();
+      ScortaScarico.ridistribuisci(getProData(), getCalc(), moveDel);
+    } catch (final RuntimeException e) {
+      ProLogger.warn(LOG_PREFIX + "scorta scarico usa failed: " + e);
+    }
+  }
+
   /** SCORTA SCARICO: the free British warships that wait for the end of Hard's move. */
   private java.util.Set<games.strategy.engine.data.Unit> reserveUnloadEscorts(
       final GameData data, final GamePlayer player) {
     if (!ScortaScarico.attiva(data, player)
+        || ScortaScarico.ancheVuoti(data, player)
         || !(ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning tuning)) {
       return java.util.Set.of();
     }

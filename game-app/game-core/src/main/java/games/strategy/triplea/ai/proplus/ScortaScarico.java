@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.GameState;
+import games.strategy.engine.data.MoveDescription;
 import games.strategy.engine.data.Territory;
 import games.strategy.engine.data.Unit;
 import games.strategy.triplea.ai.pro.ProData;
@@ -13,6 +14,7 @@ import games.strategy.triplea.ai.pro.data.ProBattleResult;
 import games.strategy.triplea.ai.pro.data.ProTerritoryManager;
 import games.strategy.triplea.ai.pro.util.ProOddsCalculator;
 import games.strategy.triplea.delegate.Matches;
+import games.strategy.triplea.delegate.UndoableMove;
 import games.strategy.triplea.delegate.remote.IMoveDelegate;
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,6 +39,11 @@ import javax.annotation.Nullable;
  * one plane then sinks them all. With {@code scorta_scarico} on, the free warships wait for the end
  * of Hard's non-combat move, then go where the loss the enemy is expected to inflict falls most
  * (the escort's own loss included); the others go back to Hard. Switch off: nothing.
+ *
+ * <p>{@code scorta_scarico_usa} (2/1, Matteo): the same for the American transports, empty ones
+ * included. There the warships have already sailed with the convoy when the transports are in their
+ * last zone, so after every other move {@link #ridistribuisci} calls back those whose move can be
+ * undone: one changes zone only if the total expected loss, cargo included, falls.
  */
 final class ScortaScarico {
   private ScortaScarico() {}
@@ -44,7 +51,12 @@ final class ScortaScarico {
   static final String RESOURCE = "proplus/strategia/scorta-scarico.json";
   static final String TIPO = "scorta_scarico";
 
-  record Config(Set<String> nazioni, List<Double> quote, double guadagnoMinimo) {
+  record Config(
+      Set<String> nazioni,
+      Set<String> nazioniVuoti,
+      List<Double> quote,
+      double pesoSingolo,
+      double guadagnoMinimo) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -57,18 +69,16 @@ final class ScortaScarico {
               JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
                   .getAsJsonObject();
           final JsonObject p = o.getAsJsonObject("parametri");
-          final Set<String> nations = new LinkedHashSet<>();
-          o.getAsJsonObject("nazioni")
-              .getAsJsonArray("valore")
-              .forEach(e -> nations.add(e.getAsString()));
           final List<Double> shares = new ArrayList<>();
           p.getAsJsonObject("quote_minaccia")
               .getAsJsonArray("valore")
               .forEach(e -> shares.add(e.getAsDouble()));
           cache =
               new Config(
-                  Set.copyOf(nations),
+                  nomi(o, "nazioni"),
+                  nomi(o, "nazioni_vuoti"),
                   List.copyOf(shares),
+                  p.getAsJsonObject("peso_attacco_singolo").get("valore").getAsDouble(),
                   p.getAsJsonObject("guadagno_minimo").get("valore").getAsDouble());
         } catch (final IOException e) {
           throw new IllegalStateException("File di scorta_scarico non valido: " + e, e);
@@ -76,13 +86,26 @@ final class ScortaScarico {
       }
       return cache;
     }
+
+    private static Set<String> nomi(final JsonObject o, final String key) {
+      final Set<String> out = new LinkedHashSet<>();
+      o.getAsJsonObject(key).getAsJsonArray("valore").forEach(e -> out.add(e.getAsString()));
+      return Set.copyOf(out);
+    }
   }
 
   static boolean attiva(@Nullable final GameState data, @Nullable final GamePlayer player) {
     return data != null
         && player != null
-        && Config.get().nazioni().contains(player.getName())
-        && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_SCARICO);
+        && ((Config.get().nazioni().contains(player.getName())
+                && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_SCARICO))
+            || ancheVuoti(data, player));
+  }
+
+  /** The empty transports count too, and the warships held by other rules cover them. */
+  static boolean ancheVuoti(final GameState data, final GamePlayer player) {
+    return Config.get().nazioniVuoti().contains(player.getName())
+        && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_SCARICO_USA);
   }
 
   // ============================================================================ pure rules
@@ -321,7 +344,8 @@ final class ScortaScarico {
                         z,
                         threat.get(z),
                         difensori(data, player, z, from, ships),
-                        loadedFirst ? carico(proData, z) : 0));
+                        loadedFirst ? carico(proData, z) : 0,
+                        false));
     final Map<Unit, Territory> plan = assegna(from, reach, targets, loss, cfg.guadagnoMinimo());
 
     final Set<Unit> used = new LinkedHashSet<>();
@@ -351,6 +375,8 @@ final class ScortaScarico {
       row.addProperty("perdita_prima", AlleatiR5.round1(loss.applyAsDouble(z, before)));
       row.addProperty("perdita_dopo", AlleatiR5.round1(loss.applyAsDouble(z, stay)));
       row.add("navi", TrasportiProtetti.perTipo(arrived));
+      row.addProperty(
+          "navi_in_portata", reach.values().stream().filter(zs -> zs.contains(z)).count());
       rows.add(row);
     }
     final Set<Unit> back = new LinkedHashSet<>(from.keySet());
@@ -373,6 +399,193 @@ final class ScortaScarico {
       back.removeAll(SbarcoComune.copriVuoti(proData, calc, del, back));
     }
     return back;
+  }
+
+  /** A warship after all the moves: where it is, where it started, the one move it made. */
+  private record Nave(Territory at, Territory start, int movement, @Nullable UndoableMove move) {}
+
+  /**
+   * After every other non-combat move: the American warships, moved this turn or not, go where the
+   * total expected loss falls most. The guards of the home port stay.
+   */
+  static void ridistribuisci(
+      final ProData proData, final ProOddsCalculator calc, final IMoveDelegate del) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    final Set<Territory> targets = new LinkedHashSet<>();
+    for (final Unit tr : ForzaSbarco.trasporti(data, player)) {
+      final Territory t = proData.getUnitTerritory(tr);
+      if (t != null && t.isWater()) {
+        targets.add(t);
+      }
+    }
+    final Map<Unit, Nave> ships = navi(proData, del);
+    if (targets.isEmpty() || ships.isEmpty()) {
+      return;
+    }
+    final Map<Unit, Territory> from = new LinkedHashMap<>();
+    final Map<Unit, Set<Territory>> reach = new LinkedHashMap<>();
+    ships.forEach(
+        (u, n) -> {
+          from.put(u, n.at());
+          final Set<Territory> zs =
+              new LinkedHashSet<>(portata(data, player, n.start(), n.movement()));
+          zs.add(n.at());
+          zs.retainAll(targets);
+          if (!zs.isEmpty()) {
+            reach.put(u, zs);
+          }
+        });
+    final Set<Territory> all = new LinkedHashSet<>(targets);
+    all.addAll(from.values());
+    final ProTerritoryManager tm = new ProTerritoryManager(calc, proData);
+    tm.populateEnemyAttackOptionsOfEveryEnemy(all, all);
+    final Map<Territory, List<List<Unit>>> threat = new HashMap<>();
+    all.forEach(z -> threat.put(z, minacce(data, player, tm, z)));
+    final Map<String, Double> memo = new HashMap<>();
+    final ToDoubleBiFunction<Territory, Set<Unit>> loss =
+        (z, in) ->
+            memo.computeIfAbsent(
+                z.getName()
+                    + in.stream().map(u -> u.getType().getName() + u.getHits()).sorted().toList(),
+                k ->
+                    perdita(
+                        proData,
+                        calc,
+                        z,
+                        threat.get(z),
+                        difensori(data, player, z, from, in),
+                        carico(proData, z),
+                        true));
+    final Map<Unit, Territory> plan =
+        assegna(from, reach, targets, loss, Config.get().guadagnoMinimo());
+    plan.entrySet().removeIf(e -> e.getValue().equals(from.get(e.getKey())));
+    final Map<Unit, Territory> at = new LinkedHashMap<>(from);
+    final int recalled = esegui(data, player, del, ships, plan, at);
+
+    final JsonArray rows = new JsonArray();
+    for (final Territory z : all) {
+      final double before = loss.applyAsDouble(z, in(from, z));
+      final double after = loss.applyAsDouble(z, in(at, z));
+      if (before <= 0 && after <= 0) {
+        continue;
+      }
+      final JsonObject row = new JsonObject();
+      row.addProperty("zona", z.getName());
+      row.addProperty(
+          "trasporti",
+          z.getMatches(Matches.unitIsOwnedBy(player).and(Matches.unitIsSeaTransport())).size());
+      row.addProperty("carico_a_bordo", carico(proData, z));
+      row.addProperty("minaccia", threat.get(z).stream().mapToInt(List::size).max().orElse(0));
+      row.addProperty("perdita_prima", AlleatiR5.round1(before));
+      row.addProperty("perdita_dopo", AlleatiR5.round1(after));
+      row.add("navi_prima", TrasportiProtetti.perTipo(List.copyOf(in(from, z))));
+      row.add("navi", TrasportiProtetti.perTipo(List.copyOf(in(at, z))));
+      row.addProperty(
+          "navi_in_portata", reach.values().stream().filter(zs -> zs.contains(z)).count());
+      rows.add(row);
+    }
+    final long changed =
+        at.entrySet().stream().filter(e -> !e.getValue().equals(from.get(e.getKey()))).count();
+    final JsonObject o = new JsonObject();
+    o.add("zone", rows);
+    o.add("navi_libere", TrasportiProtetti.perTipo(List.copyOf(from.keySet())));
+    o.addProperty("navi_in_scorta", changed);
+    o.addProperty("navi_rese", 0);
+    o.addProperty("navi_previste", plan.size());
+    o.addProperty("mosse_annullate", recalled);
+    IndicazioniP6.registra(
+        data,
+        player,
+        TIPO,
+        changed == 0 ? "SCORTA_SCARICO_NESSUNA" : "SCORTA_SCARICO",
+        changed == 0
+            ? "nessuna nave libera riduce la perdita attesa dei trasporti"
+            : "le navi libere restano con i trasporti dove la perdita attesa cala di piu'",
+        o);
+  }
+
+  /** The warships that can still change zone: one move that can be undone, or none. */
+  private static Map<Unit, Nave> navi(final ProData proData, final IMoveDelegate del) {
+    final GameData data = proData.getData();
+    final GamePlayer player = proData.getPlayer();
+    final List<UndoableMove> moves = del.getMovesMade();
+    final Set<Unit> guards = new LinkedHashSet<>(ForzaStabile.guardiaPorto(data, player));
+    final Map<Unit, Nave> out = new LinkedHashMap<>();
+    for (final Territory t : data.getMap().getTerritories()) {
+      if (!t.isWater()) {
+        continue;
+      }
+      for (final Unit u : t.getMatches(Matches.unitIsOwnedBy(player))) {
+        if (!nave(u) || guards.contains(u)) {
+          continue;
+        }
+        final List<UndoableMove> mine =
+            moves.stream().filter(m -> m.getUnits().contains(u)).toList();
+        final int left = u.getMovementLeft().intValue();
+        if (mine.isEmpty()) {
+          out.put(u, new Nave(t, t, left, null));
+        } else if (mine.size() == 1
+            && mine.get(0).getCanUndo()
+            && mine.get(0).getUnits().stream()
+                .allMatch(
+                    x -> Matches.unitIsSea().test(x) && !Matches.unitIsSeaTransport().test(x))) {
+          final var route = mine.get(0).getRoute();
+          out.put(u, new Nave(t, route.getStart(), left + route.numberOfSteps(), mine.get(0)));
+        }
+      }
+    }
+    return out;
+  }
+
+  /** Moves the ships of {@code plan}; {@code at} says where each one is at the end. */
+  private static int esegui(
+      final GameData data,
+      final GamePlayer player,
+      final IMoveDelegate del,
+      final Map<Unit, Nave> ships,
+      final Map<Unit, Territory> plan,
+      final Map<Unit, Territory> at) {
+    int undone = 0;
+    final Set<UndoableMove> moves = new LinkedHashSet<>();
+    plan.keySet().stream()
+        .map(u -> ships.get(u).move())
+        .filter(java.util.Objects::nonNull)
+        .forEach(moves::add);
+    final Set<Unit> stuck = new LinkedHashSet<>();
+    for (final UndoableMove m : moves) {
+      final List<Unit> units = List.copyOf(m.getUnits());
+      final int index = del.getMovesMade().indexOf(m);
+      if (index < 0 || del.undoMove(index) != null) {
+        stuck.addAll(units);
+        continue;
+      }
+      undone++;
+      // the others of the same move sail again as before
+      final List<Unit> rest = units.stream().filter(u -> !plan.containsKey(u)).toList();
+      if (!rest.isEmpty()) {
+        del.performMove(new MoveDescription(rest, m.getRoute()));
+      }
+    }
+    final Map<Territory, List<Unit>> byZone = new LinkedHashMap<>();
+    plan.forEach(
+        (u, z) -> {
+          if (!stuck.contains(u)) {
+            byZone.computeIfAbsent(z, k -> new ArrayList<>()).add(u);
+          }
+        });
+    byZone.forEach(
+        (z, units) -> {
+          final List<Unit> arrived = SbarcoConcentrato.muovi(data, player, del, units, z);
+          arrived.forEach(u -> at.put(u, z));
+          for (final Unit u : units) {
+            final Nave n = ships.get(u);
+            if (!arrived.contains(u) && n.move() != null) {
+              del.performMove(new MoveDescription(List.of(u), n.move().getRoute()));
+            }
+          }
+        });
+    return undone;
   }
 
   /** The ships and planes of each enemy in reach of {@code z}, ordered by type. */
@@ -439,20 +652,47 @@ final class ScortaScarico {
       final Territory z,
       final List<List<Unit>> threats,
       final List<Unit> def,
-      final double cargo) {
+      final double cargo,
+      final boolean oneOrAll) {
     if (def.isEmpty()) {
       return 0;
+    }
+    if (oneOrAll) {
+      // one unit most of the times, seldom everything: two small ships stop the first
+      final double one = Config.get().pesoSingolo();
+      double most = 0;
+      for (final List<Unit> all : threats) {
+        final double alone = attacco(proData, calc, z, List.of(piuForte(all)), def, cargo);
+        final double together = attacco(proData, calc, z, all, def, cargo);
+        most = Math.max(most, one * alone + (1 - one) * together);
+      }
+      return most;
     }
     double worst = 0;
     for (final List<Unit> all : threats) {
       double sum = 0;
       for (final double share : Config.get().quote()) {
-        final ProBattleResult r =
-            calc.calculateBattleResults(proData, z, quota(all, share), def, List.of());
-        sum += Math.max(0, r.getTuvSwing()) + cargo * r.getWinPercentage() / 100;
+        sum += attacco(proData, calc, z, quota(all, share), def, cargo);
       }
       worst = Math.max(worst, sum / Config.get().quote().size());
     }
     return worst;
+  }
+
+  private static double attacco(
+      final ProData proData,
+      final ProOddsCalculator calc,
+      final Territory z,
+      final List<Unit> att,
+      final List<Unit> def,
+      final double cargo) {
+    final ProBattleResult r = calc.calculateBattleResults(proData, z, att, def, List.of());
+    return Math.max(0, r.getTuvSwing()) + cargo * r.getWinPercentage() / 100;
+  }
+
+  private static Unit piuForte(final List<Unit> units) {
+    return units.stream()
+        .max(Comparator.comparingInt(u -> u.getUnitAttachment().getAttack(u.getOwner())))
+        .orElseThrow();
   }
 }
