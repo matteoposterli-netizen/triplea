@@ -324,6 +324,7 @@ public class ProPlusAi extends ProAi {
     }
     if (nonCombat) {
       playPv1AfterHard(moveDel, data, player);
+      playAmericanEscorts(moveDel, data, player);
     } else {
       playUkraineCounterattack(moveDel, data, player);
       playFortressCounterattack(moveDel, data, player);
@@ -860,13 +861,28 @@ public class ProPlusAi extends ProAi {
     return held;
   }
 
-  /** SCORTA SCARICO: what the other rules held when the reserve was taken (not saved). */
-  private java.util.Set<games.strategy.engine.data.Unit> escortsHeldBefore = java.util.Set.of();
+  /** SCORTA SCARICO USA: after every other move (switch off: nothing). */
+  private void playAmericanEscorts(
+      final IMoveDelegate moveDel, final GameData data, final GamePlayer player) {
+    if (!ScortaScarico.ancheVuoti(data, player)) {
+      return;
+    }
+    try {
+      initializeData();
+      prepareData(data);
+      attendiCalcolatore(data, player);
+      initializeData();
+      ScortaScarico.ridistribuisci(getProData(), getCalc(), moveDel);
+    } catch (final RuntimeException e) {
+      ProLogger.warn(LOG_PREFIX + "scorta scarico usa failed: " + e);
+    }
+  }
 
   /** SCORTA SCARICO: the free British warships that wait for the end of Hard's move. */
   private java.util.Set<games.strategy.engine.data.Unit> reserveUnloadEscorts(
       final GameData data, final GamePlayer player) {
     if (!ScortaScarico.attiva(data, player)
+        || ScortaScarico.ancheVuoti(data, player)
         || !(ProPlusTuning.unwrap(getProData().getTuning()) instanceof ProPlusTuning tuning)) {
       return java.util.Set.of();
     }
@@ -875,9 +891,7 @@ public class ProPlusAi extends ProAi {
       prepareData(data);
       attendiCalcolatore(data, player);
       initializeData();
-      final var before = java.util.Set.copyOf(tuning.heldUnits(getProData()));
-      final var ships = ScortaScarico.riserva(getProData(), before);
-      escortsHeldBefore = before;
+      final var ships = ScortaScarico.riserva(getProData(), tuning.heldUnits(getProData()));
       if (!ships.isEmpty()) {
         tuning.holdForOperation(data, player, ships);
       }
@@ -907,9 +921,6 @@ public class ProPlusAi extends ProAi {
     } catch (final RuntimeException e) {
       ProLogger.warn(LOG_PREFIX + "scorta scarico failed: " + e);
     }
-    // the ships that another rule held stay where that rule left them, never Hard's
-    back = new java.util.LinkedHashSet<>(back);
-    back.removeAll(escortsHeldBefore);
     if (!back.isEmpty()) {
       final java.util.Set<games.strategy.engine.data.Unit> still = new java.util.LinkedHashSet<>();
       for (final var t : data.getMap().getTerritories()) {

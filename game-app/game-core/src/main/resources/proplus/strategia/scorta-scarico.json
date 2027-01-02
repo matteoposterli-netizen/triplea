@@ -13,6 +13,10 @@
       "valore": [1.0, 0.5, 0.25],
       "perche": "l'Asse non manda mai tutto cio' che arriva in portata: nel 75% dei casi ha attaccato una sola unita'. La perdita attesa e' la media di queste quote"
     },
+    "peso_attacco_singolo": {
+      "valore": 0.75,
+      "perche": "solo scorta_scarico_usa: tre attacchi su quattro ai trasporti soli sono di una sola unita', gli altri contano tutti i nemici in portata. Su 400 partite, nelle zone esposte, 2 navi piccole portano i trasporti persi dal 20% al 3%, una sola dal 20% al 16%"
+    },
     "guadagno_minimo": {
       "valore": 3,
       "perche": "PU: sotto, la differenza e' rumore della stima e le navi restano a Hard"

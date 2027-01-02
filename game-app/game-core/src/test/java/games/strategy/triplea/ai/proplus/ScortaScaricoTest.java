@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.MoveDescription;
+import games.strategy.engine.data.Route;
 import games.strategy.engine.data.Territory;
 import games.strategy.engine.data.Unit;
 import games.strategy.engine.data.changefactory.ChangeFactory;
@@ -16,6 +17,7 @@ import games.strategy.triplea.ai.pro.ProData;
 import games.strategy.triplea.ai.pro.util.ProOddsCalculator;
 import games.strategy.triplea.ai.proplus.strategia.llm.ProfiloStratega;
 import games.strategy.triplea.delegate.Matches;
+import games.strategy.triplea.delegate.UndoableMove;
 import games.strategy.triplea.delegate.remote.IMoveDelegate;
 import games.strategy.triplea.odds.calculator.SeededBattleCalculator;
 import games.strategy.triplea.settings.AbstractClientSettingTestCase;
@@ -157,19 +159,58 @@ class ScortaScaricoTest extends AbstractClientSettingTestCase {
   }
 
   @Test
-  void theHeldAmericanWarshipsCoverTheEmptyTransportsToo() {
+  void twoAmericanShipsCoverEmptyTransportsEvenWithManyEnemiesInReach() {
+    final GamePlayer usa = americansAtWar();
+    add(CHANNEL, "transport", 3, usa);
+    final List<Unit> ships = add(NEAR, "destroyer", 2, usa);
+    add("Normandy Bordeaux", "fighter", 7, germans);
+    redistribute(usa, recorder());
+    assertThat(moved.keySet()).containsExactlyInAnyOrderElementsOf(ships);
+  }
+
+  @Test
+  void theShipsThatSailedWithTheConvoyAreCalledBackAndTheOthersSailAgain() {
+    final GamePlayer usa = americansAtWar();
+    final Territory far = territory("104 Sea Zone");
+    add(CHANNEL, "transport", 3, usa);
+    add("Normandy Bordeaux", "fighter", 1, germans);
+    final List<Unit> group = new java.util.ArrayList<>(add(far.getName(), "destroyer", 2, usa));
+    group.addAll(add(far.getName(), "carrier", 1, usa));
+    final UndoableMove made = new UndoableMove(group, new Route(territory(NEAR), far));
+    final IMoveDelegate recording = recorder();
+    when(recording.getMovesMade()).thenReturn(List.of(made));
+    when(recording.undoMove(0))
+        .thenAnswer(
+            i -> {
+              data.performChange(ChangeFactory.moveUnits(far, territory(NEAR), group));
+              return null;
+            });
+    redistribute(usa, recording);
+    assertThat(moved.get(group.get(0))).isEqualTo(territory(CHANNEL));
+    assertThat(moved.get(group.get(1))).isEqualTo(territory(CHANNEL));
+    assertThat(moved.get(group.get(2))).isEqualTo(far);
+  }
+
+  private GamePlayer americansAtWar() {
     final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
     Stratega.registra(data, usa);
     StrategaInterruttori.accendi(data.getProperties(), "Allies", "scorta_scarico_usa");
-    add(CHANNEL, "transport", 2, usa);
-    final List<Unit> ships = add(NEAR, "destroyer", 2, usa);
-    assertThat(ScortaScarico.riserva(proData(usa), Set.copyOf(ships)))
-        .containsExactlyInAnyOrderElementsOf(ships);
+    data.performChange(
+        ChangeFactory.relationshipChange(
+            usa,
+            germans,
+            data.getRelationshipTracker().getRelationshipType(usa, germans),
+            data.getRelationshipTypeList().getDefaultWarRelationship()));
+    return usa;
   }
 
-  private Set<Unit> cover(final List<Unit> ships) {
+  private void redistribute(final GamePlayer usa, final IMoveDelegate recording) {
     final SeededBattleCalculator calculator = new SeededBattleCalculator(SEED);
     calculator.setGameData(data).join();
+    ScortaScarico.ridistribuisci(proData(usa), new ProOddsCalculator(calculator), recording);
+  }
+
+  private IMoveDelegate recorder() {
     final IMoveDelegate recording = mock(IMoveDelegate.class);
     when(recording.performMove(any()))
         .thenAnswer(
@@ -178,8 +219,14 @@ class ScortaScaricoTest extends AbstractClientSettingTestCase {
               m.getUnits().forEach(u -> moved.put(u, m.getRoute().getEnd()));
               return Optional.empty();
             });
+    return recording;
+  }
+
+  private Set<Unit> cover(final List<Unit> ships) {
+    final SeededBattleCalculator calculator = new SeededBattleCalculator(SEED);
+    calculator.setGameData(data).join();
     return ScortaScarico.copri(
-        proData(), new ProOddsCalculator(calculator), recording, Set.copyOf(ships));
+        proData(), new ProOddsCalculator(calculator), recorder(), Set.copyOf(ships));
   }
 
   private ProData proData() {

@@ -1,15 +1,15 @@
 {
-  "nome": "ST",
+  "nome": "S3",
   "per_job": 4,
   "paralleli": 20,
   "round": 60,
   "caselle": "Allies=si,Axis=si",
   "prove": [
     {
-      "nome": "ST",
+      "nome": "S3",
       "semi": [
-        11580,
-        11779
+        11790,
+        11989
       ],
       "acceso": "Allies=scorta_scarico_usa"
     }
