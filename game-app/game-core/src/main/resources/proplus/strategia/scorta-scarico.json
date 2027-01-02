@@ -4,6 +4,10 @@
     "valore": ["British"],
     "perche": "gli USA perdono meno dell'1% dei trasporti dopo lo sbarco"
   },
+  "nazioni_vuoti": {
+    "valore": ["Americans"],
+    "perche": "interruttore scorta_scarico_usa (2/1, spento): su 200 partite il 60% dei trasporti USA persi e' vuoto e senza navi; valgono anche i vuoti e le navi trattenute dalle altre regole"
+  },
   "parametri": {
     "quote_minaccia": {
       "valore": [1.0, 0.5, 0.25],

@@ -271,6 +271,11 @@ public enum StrategaInterruttori {
    */
   SCORTA_SCARICO("scorta_scarico", false),
   /**
+   * 2/1 (Matteo): the American warships cover the American transports left alone, empty ones too
+   * ({@link ScortaScarico}); in no box.
+   */
+  SCORTA_SCARICO_USA("scorta_scarico_usa", false),
+  /**
    * 30/12: no hopeless attack and no small detachment out of the place where the US or British
    * force gathers ({@link AttacchiConcentrati}); in the Allies box.
    */

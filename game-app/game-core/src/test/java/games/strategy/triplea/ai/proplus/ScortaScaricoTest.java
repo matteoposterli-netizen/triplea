@@ -143,6 +143,30 @@ class ScortaScaricoTest extends AbstractClientSettingTestCase {
         .containsExactly(ships.get(1));
   }
 
+  @Test
+  void theAmericanSwitchIsOffInNoBoxAndOnlyForTheUsa() {
+    final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
+    final StrategaInterruttori s = StrategaInterruttori.SCORTA_SCARICO_USA;
+    assertThat(s.predefinito()).isFalse();
+    assertThat(Stratega.ALLEATI_CONSIGLIATI).doesNotContain(s);
+    Stratega.registra(data, usa);
+    assertThat(ScortaScarico.attiva(data, usa)).isFalse();
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", "scorta_scarico_usa");
+    assertThat(ScortaScarico.attiva(data, usa)).isTrue();
+    assertThat(ScortaScarico.attiva(data, british)).isFalse();
+  }
+
+  @Test
+  void theHeldAmericanWarshipsCoverTheEmptyTransportsToo() {
+    final GamePlayer usa = data.getPlayerList().getPlayerId("Americans");
+    Stratega.registra(data, usa);
+    StrategaInterruttori.accendi(data.getProperties(), "Allies", "scorta_scarico_usa");
+    add(CHANNEL, "transport", 2, usa);
+    final List<Unit> ships = add(NEAR, "destroyer", 2, usa);
+    assertThat(ScortaScarico.riserva(proData(usa), Set.copyOf(ships)))
+        .containsExactlyInAnyOrderElementsOf(ships);
+  }
+
   private Set<Unit> cover(final List<Unit> ships) {
     final SeededBattleCalculator calculator = new SeededBattleCalculator(SEED);
     calculator.setGameData(data).join();
@@ -159,11 +183,15 @@ class ScortaScaricoTest extends AbstractClientSettingTestCase {
   }
 
   private ProData proData() {
+    return proData(british);
+  }
+
+  private ProData proData(final GamePlayer player) {
     final ProPlusTuning tuning = new ProPlusTuning();
     final ProData proData = new ProData(false, tuning);
     tuning.attach(proData);
     proData.initializeSimulation(
-        new TestAi(proData, new SeededBattleCalculator(SEED)), data, british);
+        new TestAi(proData, new SeededBattleCalculator(SEED)), data, player);
     return proData;
   }
 

@@ -37,6 +37,11 @@ import javax.annotation.Nullable;
  * one plane then sinks them all. With {@code scorta_scarico} on, the free warships wait for the end
  * of Hard's non-combat move, then go where the loss the enemy is expected to inflict falls most
  * (the escort's own loss included); the others go back to Hard. Switch off: nothing.
+ *
+ * <p>{@code scorta_scarico_usa} (2/1, Matteo): the same for the American transports, empty ones
+ * included. There most warships are held by the landing's rules, so they are counted too: one
+ * leaves its zone only if the total expected loss, cargo included, falls; those left never go to
+ * Hard.
  */
 final class ScortaScarico {
   private ScortaScarico() {}
@@ -44,7 +49,8 @@ final class ScortaScarico {
   static final String RESOURCE = "proplus/strategia/scorta-scarico.json";
   static final String TIPO = "scorta_scarico";
 
-  record Config(Set<String> nazioni, List<Double> quote, double guadagnoMinimo) {
+  record Config(
+      Set<String> nazioni, Set<String> nazioniVuoti, List<Double> quote, double guadagnoMinimo) {
     private static @Nullable Config cache;
 
     static synchronized Config get() {
@@ -57,17 +63,14 @@ final class ScortaScarico {
               JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
                   .getAsJsonObject();
           final JsonObject p = o.getAsJsonObject("parametri");
-          final Set<String> nations = new LinkedHashSet<>();
-          o.getAsJsonObject("nazioni")
-              .getAsJsonArray("valore")
-              .forEach(e -> nations.add(e.getAsString()));
           final List<Double> shares = new ArrayList<>();
           p.getAsJsonObject("quote_minaccia")
               .getAsJsonArray("valore")
               .forEach(e -> shares.add(e.getAsDouble()));
           cache =
               new Config(
-                  Set.copyOf(nations),
+                  nomi(o, "nazioni"),
+                  nomi(o, "nazioni_vuoti"),
                   List.copyOf(shares),
                   p.getAsJsonObject("guadagno_minimo").get("valore").getAsDouble());
         } catch (final IOException e) {
@@ -76,13 +79,26 @@ final class ScortaScarico {
       }
       return cache;
     }
+
+    private static Set<String> nomi(final JsonObject o, final String key) {
+      final Set<String> out = new LinkedHashSet<>();
+      o.getAsJsonObject(key).getAsJsonArray("valore").forEach(e -> out.add(e.getAsString()));
+      return Set.copyOf(out);
+    }
   }
 
   static boolean attiva(@Nullable final GameState data, @Nullable final GamePlayer player) {
     return data != null
         && player != null
-        && Config.get().nazioni().contains(player.getName())
-        && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_SCARICO);
+        && ((Config.get().nazioni().contains(player.getName())
+                && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_SCARICO))
+            || ancheVuoti(data, player));
+  }
+
+  /** The empty transports count too, and the warships held by other rules cover them. */
+  static boolean ancheVuoti(final GameState data, final GamePlayer player) {
+    return Config.get().nazioniVuoti().contains(player.getName())
+        && TrasportiUsa.acceso(data, player, StrategaInterruttori.SCORTA_SCARICO_USA);
   }
 
   // ============================================================================ pure rules
@@ -196,6 +212,7 @@ final class ScortaScarico {
   static Set<Unit> riserva(final ProData proData, final Set<Unit> held) {
     final GameData data = proData.getData();
     final GamePlayer player = proData.getPlayer();
+    final boolean empties = ancheVuoti(data, player);
     final Set<Territory> zones = new LinkedHashSet<>();
     for (final Unit tr : ForzaSbarco.trasporti(data, player)) {
       final Territory at = proData.getUnitTerritory(tr);
@@ -204,7 +221,7 @@ final class ScortaScarico {
       }
       if (!tr.getUnloaded().isEmpty()) {
         zones.add(at);
-      } else if (!tr.getTransporting().isEmpty() || puoCaricare(data, player, at)) {
+      } else if (empties || !tr.getTransporting().isEmpty() || puoCaricare(data, player, at)) {
         zones.addAll(
             SbarcoConcentrato.distanze(
                     data,
@@ -225,7 +242,7 @@ final class ScortaScarico {
       final Map<Integer, Set<Territory>> reach = new HashMap<>();
       for (final Unit u : t.getMatches(Matches.unitIsOwnedBy(player))) {
         if (nave(u)
-            && !held.contains(u)
+            && (empties || !held.contains(u))
             && u.getMovementLeft().intValue() > 0
             && reach
                 .computeIfAbsent(u.getMovementLeft().intValue(), m -> portata(data, player, t, m))
@@ -278,7 +295,8 @@ final class ScortaScarico {
         targets.add(t);
       }
     }
-    final boolean loadedFirst = SbarcoComune.caricatiPrima(data, player);
+    final boolean loadedFirst =
+        ancheVuoti(data, player) || SbarcoComune.caricatiPrima(data, player);
     if (from.isEmpty() || targets.isEmpty()) {
       final Set<Unit> rest = new LinkedHashSet<>(from.keySet());
       if (loadedFirst) {
